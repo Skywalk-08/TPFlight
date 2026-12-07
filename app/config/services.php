@@ -118,6 +118,14 @@ $app->map('render', function (string $template, array $data = []) use ($app, $vi
         ->write($html);
 });
 
+// Render a project page for URLs that do not match any route.
+$app->map('notFound', function () use ($app, $config) {
+    $app->response()->clearBody()->status(404);
+    $app->render('clients/erreur', [
+        'base_url' => $config->baseUrl(),
+    ]);
+});
+
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------
