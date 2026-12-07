@@ -92,6 +92,32 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
     $app->response()->write($twig->render($template, $data));
 });
 
+// Optional PHP view renderer for projects that use PHP templates.
+$app->map('renderPhp', function (string $template, array $data = []) use ($app, $viewsPath) {
+    if (preg_match('#^[a-zA-Z0-9_/-]+$#', $template) !== 1 || strpos($template, '..') !== false) {
+        throw new InvalidArgumentException('Invalid PHP view name: ' . $template);
+    }
+
+    $viewPath = $viewsPath . DIRECTORY_SEPARATOR . $template . '.php';
+    if (!is_file($viewPath)) {
+        throw new RuntimeException('PHP view not found: ' . $template);
+    }
+
+    extract($data, EXTR_SKIP);
+    ob_start();
+    try {
+        require $viewPath;
+        $html = (string) ob_get_clean();
+    } catch (Throwable $exception) {
+        ob_end_clean();
+        throw $exception;
+    }
+
+    $app->response()
+        ->header('Content-Type', 'text/html; charset=utf-8')
+        ->write($html);
+});
+
 // ---------------------------------------------------------------------------
 // Session (flightphp/session)
 // ---------------------------------------------------------------------------

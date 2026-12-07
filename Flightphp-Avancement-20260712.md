@@ -127,7 +127,7 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
+| Liste | [X] | 7/12/2026 | 3901 |
 | Pagination | [ ] | … | … |
 | Détail | [ ] | … | … |
 | Page 404 pour un identifiant inexistant | [ ] | … | … |
@@ -208,10 +208,7 @@ Une ligne par séance de travail.
 
 **Points à reprendre avec l'enseignant :** …
 
-Liste 
+
 Pagination 
 Détail
 Page 404 pour un identifiant inexistant 
-Formulaire de création avec validation côté serveur 
-Modification 
-Suppression avec confirmation 
