@@ -207,3 +207,11 @@ Une ligne par séance de travail.
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
 **Points à reprendre avec l'enseignant :** …
+
+Liste 
+Pagination 
+Détail
+Page 404 pour un identifiant inexistant 
+Formulaire de création avec validation côté serveur 
+Modification 
+Suppression avec confirmation 
