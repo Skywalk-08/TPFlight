@@ -64,11 +64,13 @@
 - [X] FlightPHP installé
 - [X] Une première route répond dans le navigateur
 - [X] Choix de départ : ~~minimal~~ / squelette (barrer la mention inutile)
-- [ ] Le rôle de chaque dossier ou fichier principal est compris
+- [X] Le rôle de chaque dossier ou fichier principal est compris
 
 **Explication, en 3 lignes, du chemin parcouru par une requête (navigateur, route, réponse) :**
 
-…
+navigateur envoie une requete HTTP au serveur web
+le serveur transmet la requete au framework qui cherche la route correspondat à l'url et execute le code associé
+le framework renvoye le resultat au serveur pour l'afficher dans le navigateur
 
 ---
 
@@ -105,15 +107,19 @@
 - [X] Attributs, types, clés et contraintes définis pour chaque entité
 - [X] Schéma du modèle dessiné (image ou fichier ajouté au dépôt)
 - [X] Fichier `schema.sql` écrit
-- [ ] Fichier `seed.sql` avec des données de démonstration
-- [ ] Base SQLite créée à partir des scripts
-- [ ] Connexion PDO fonctionnelle
+- [X] Fichier `seed.sql` avec des données de démonstration
+- [X] Base SQLite créée à partir des scripts
+- [X] Connexion PDO fonctionnelle
 
 **Entités retenues et choix importants (clés, contraintes, suppression logique ou non) :**
 
-…
+Les entités sont : utilisateur, role, fiche_client, service, rendez_vous, rendez_vous_statut, historique_rendez_vous, chaque table possèdent une clé primaire
+les clé etrangères relient les utilisateurs à leur role, les fiches aux clients, les rendez_vous aux clients, services aux statut, historique aux rendez_vous et statut
+Des contraintes vérifient l'unicité de l'email, l'impossibilité d'associer une fiche à un role autre que 'client'
+Aucune suppression logique
 
-**Difficultés rencontrées :** …
+**Difficultés rencontrées :** 
+Mise en place des contraintes sur la date de naissance et sur l'association d'une fiche à un utilisateur client
 
 ---
 
