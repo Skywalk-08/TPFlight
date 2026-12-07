@@ -21,14 +21,29 @@ class ClientController
 
     public function index(): void
     {
+        $parPage = 2;
+        $pagedmd = (int) ($this->app->request()->query->page ?? 1);
+        $page = max(1, $pagedmd);
+
+        $totalClients = (new ClientModel($this->db))
+            ->eq('role_id', 'client')
+            ->count();
+        $totalPages = max(1, (int) ceil($totalClients / $parPage));
+        $page = min($page, $totalPages);
+
         $clients = (new ClientModel($this->db))
             ->eq('role_id', 'client')
+            ->order('nom asc, prenom asc, id asc')
+            ->limit($parPage)
+            ->offset(($page - 1) * $parPage)
             ->with('fiche')
             ->findAll();
 
-        $this->app->renderPhp('clients/liste', [
+        $this->app->render('clients/liste', [
             'clients' => $clients,
+            'page' => $page,
+            'totalPages' => $totalPages,
         ]);
     }
-    
+
 }

@@ -84,7 +84,7 @@ $twig->addGlobal('app_env', $config->env());
 $twig->addGlobal('base_url', $config->baseUrl());
 
 // Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
+$app->map('renderTwig', function (string $template, array $data = []) use ($app, $twig) {
     // Allow "welcome" or "welcome.twig"
     if (substr($template, -5) !== '.twig') {
         $template .= '.twig';
@@ -93,7 +93,7 @@ $app->map('render', function (string $template, array $data = []) use ($app, $tw
 });
 
 // Optional PHP view renderer for projects that use PHP templates.
-$app->map('renderPhp', function (string $template, array $data = []) use ($app, $viewsPath) {
+$app->map('render', function (string $template, array $data = []) use ($app, $viewsPath) {
     if (preg_match('#^[a-zA-Z0-9_/-]+$#', $template) !== 1 || strpos($template, '..') !== false) {
         throw new InvalidArgumentException('Invalid PHP view name: ' . $template);
     }
