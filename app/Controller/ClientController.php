@@ -46,4 +46,27 @@ class ClientController
         ]);
     }
 
+    public function clientDetails(string $id): void
+    {
+        if (ctype_digit($id) === false || (int) $id < 1) {
+            $this->app->notFound();
+            return;
+        }
+
+        $client = (new ClientModel($this->db))
+            ->eq('role_id', 'client')
+            ->eq('id', (int) $id)
+            ->with('fiche')
+            ->find();
+
+        if (!$client->isHydrated() || !$client->fiche->isHydrated()) {
+            $this->app->notFound();
+            return;
+        }
+
+        $this->app->render('clients/details', [
+            'client' => $client,
+        ]);
+    }
+
 }

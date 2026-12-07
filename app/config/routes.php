@@ -15,4 +15,5 @@ use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
     $router->get('/clients', [ClientController::class, "index"]);
+    $router->get('/clients/@id', [ClientController::class, "clientDetails"]);
 });
