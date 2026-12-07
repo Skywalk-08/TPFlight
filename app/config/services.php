@@ -84,12 +84,46 @@ $twig->addGlobal('app_env', $config->env());
 $twig->addGlobal('base_url', $config->baseUrl());
 
 // Map Flight render → Twig (single documented view path)
-$app->map('render', function (string $template, array $data = []) use ($app, $twig) {
+$app->map('renderTwig', function (string $template, array $data = []) use ($app, $twig) {
     // Allow "welcome" or "welcome.twig"
     if (substr($template, -5) !== '.twig') {
         $template .= '.twig';
     }
     $app->response()->write($twig->render($template, $data));
+});
+
+// Optional PHP view renderer for projects that use PHP templates.
+$app->map('render', function (string $template, array $data = []) use ($app, $viewsPath) {
+    if (preg_match('#^[a-zA-Z0-9_/-]+$#', $template) !== 1 || strpos($template, '..') !== false) {
+        throw new InvalidArgumentException('Invalid PHP view name: ' . $template);
+    }
+
+    $viewPath = $viewsPath . DIRECTORY_SEPARATOR . $template . '.php';
+    if (!is_file($viewPath)) {
+        throw new RuntimeException('PHP view not found: ' . $template);
+    }
+
+    extract($data, EXTR_SKIP);
+    ob_start();
+    try {
+        require $viewPath;
+        $html = (string) ob_get_clean();
+    } catch (Throwable $exception) {
+        ob_end_clean();
+        throw $exception;
+    }
+
+    $app->response()
+        ->header('Content-Type', 'text/html; charset=utf-8')
+        ->write($html);
+});
+
+// Render a project page for URLs that do not match any route.
+$app->map('notFound', function () use ($app, $config) {
+    $app->response()->clearBody()->status(404);
+    $app->render('clients/erreur', [
+        'base_url' => $config->baseUrl(),
+    ]);
 });
 
 // ---------------------------------------------------------------------------

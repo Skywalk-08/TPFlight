@@ -127,10 +127,10 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
+| Liste | [X] | 7/12/2026 | 3901 |
+| Pagination | [X] | 7/12/2026 | 3901 |
+| Détail | [X] | 7/12/2026 | 3901 |
+| Page 404 pour un identifiant inexistant | [X] | 7/12/2026 | 3901 |
 | Formulaire de création avec validation côté serveur | [ ] | … | … |
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
@@ -207,11 +207,3 @@ Une ligne par séance de travail.
 **Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
 
 **Points à reprendre avec l'enseignant :** …
-
-Liste 
-Pagination 
-Détail
-Page 404 pour un identifiant inexistant 
-Formulaire de création avec validation côté serveur 
-Modification 
-Suppression avec confirmation 
