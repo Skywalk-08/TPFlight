@@ -52,14 +52,10 @@ class AuthController
             $this->session->set('user_id', $utilisateur->id);
             $this->session->set('user_role', $utilisateur->role_id);
 
-            if ($utilisateur->role_id === 'admin') {
-                $this->app->redirect('/admin');
-            } if( $utilisateur->role_id === 'dentiste') {
-                $this->app->redirect('/dentiste');
-            } else if ($utilisateur->role_id === 'secretaire') {
-                $this->app->redirect('/secretaire');
-            } else {
+            if (in_array($utilisateur->role_id, ['admin', 'praticien', 'secretaire'], true)) {
                 $this->app->redirect('/clients');
+            } else {
+                $this->app->redirect('/clients/dashboard');
             }
         } else {
             $error = $this->session->get('auth_error');
@@ -131,7 +127,7 @@ class AuthController
             $this->session->set('user_id', $utilisateur->id);
             $this->session->set('user_role', 'client');
 
-            $this->app->redirect('/clients');
+            $this->app->redirect('/clients/dashboard');
         } else {
             $error = $this->session->get('auth_error');
             $this->session->delete('auth_error');
