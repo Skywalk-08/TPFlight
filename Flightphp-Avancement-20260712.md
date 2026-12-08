@@ -30,7 +30,7 @@
 | 5 | Modèle de données et base SQLite | Terminé | 7/12/2026 |
 | 6 | Première entité de bout en bout (clients) | En cours | … |
 | 7 | Authentification et rôles | Terminé | 8/12/2026 |
-| 8 | Maquettes et retours visuels | En cours | … |
+| 8 | Maquettes et retours visuels | Terminé | 8/12/2026 |
 | 9 | Jalon de fin de séance | En cours | … |
 
 ---
@@ -98,7 +98,8 @@ le framework renvoye le resultat au serveur pour l'afficher dans le navigateur
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Gestion des sessions et authentification | Les sessions permettent de conserver l'identité d'un utilisateur entre plusieurs requete après une connexion réussie, nous pouvons stocker son identifiant et son rôle dans la session | ancien code |
+| Gestion des autorisations selon les rôles | Chaque utilisateur possède un rôle qui détermine les fonctionnalités auxquelles il peut accéder il faut vérifier les autorisations côté serveur avant d'exécuter une action ou d'afficher une page protégée | ancien code |
 
 ---
 
@@ -131,7 +132,7 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 | Pagination | [X] | 7/12/2026 | 3901 |
 | Détail | [X] | 7/12/2026 | 3901 |
 | Page 404 pour un identifiant inexistant | [X] | 7/12/2026 | 3901 |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
+| Formulaire de création avec validation côté serveur | [X] | 8/12/2026 | 3901 |
 | Modification | [ ] | … | … |
 | Suppression avec confirmation | [ ] | … | … |
 
@@ -148,32 +149,43 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 | Inscription | [X] | 8/12/2026 | 3901 |
 | Connexion avec mot de passe haché | [X] | 8/12/2026 | 3901 |
 | Déconnexion | [X] | 8/12/2026 | 3901 |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Protection des pages selon le rôle | [X] | 8/12/2026 | 3901 |
+| Contrôle des droits sur chaque route | [X] | 8/12/2026 | 3901 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
-
-…
+changer l'id sur /clients/id avec un id autre que celui qui est connecté, ca renvoye un code http 403 forbidden en console
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [X] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [X] Messages de succès et d'erreur présents
+- [X] État « liste vide » présent
+- [X] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
+Police : Inter
+Couleurs :
+ #0A6A73 pour les actions principales, avec #0A3D45 pour le menu latéral.
+Fond : #F5F9F9, 
+Texte : #12303A, texte secondaire #5B7480.
+Erreur en rouge #A12626, succès en vert #1B5E4B.
+Planning : trois états de créneau (Libre en vert, RDV en bleu, Indisponible en gris)
+Composants :
+Cartes arrondies (12 px), boutons de 44 px de haut avec variante contour.
+Tableaux simples avec actions texte (Voir, Modifier, Supprimer).
+Tag de statut « En attente ».
+Navigation : barre du haut pour visiteur et client, menu latéral pour le personnel.
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` expliquant comment installer et lancer le projet
+- [X] Base SQLite créée par script
+- [X] Liste des clients affichée depuis la base
 
 **Adresse du dernier commit : …**
 
@@ -185,7 +197,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 7/12/2026 | 4h | modele de base de données liste clients avec pagination et page d'erreur 404 | CRUD client | reflexion sur le modele de base de données |
+| 8/12/2026 |  | CRUD client et authentification | css des pages et adaptation de la maquette | création d'un client et protection des routes |
 
 ---
 
@@ -194,7 +207,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 | … |
-| Membre 2 | … |
+| Membre 2 | liste clients et authentification |
 
 ---
 
