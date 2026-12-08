@@ -128,13 +128,13 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [X] | 7/12/2026 | 3901 |
-| Pagination | [X] | 7/12/2026 | 3901 |
-| Détail | [X] | 7/12/2026 | 3901 |
-| Page 404 pour un identifiant inexistant | [X] | 7/12/2026 | 3901 |
-| Formulaire de création avec validation côté serveur | [X] | 8/12/2026 | 3901 |
-| Modification | [X] | 8/12/2026 | 4365 |
-| Suppression avec confirmation | [X] | 8/12/2026 | 4365 |
+| Liste | [X] | 7/12/2026 | ETU 2 |
+| Pagination | [X] | 7/12/2026 | ETU 2 |
+| Détail | [X] | 7/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [X] | 7/12/2026 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [X] | 8/12/2026 | ETU 2 |
+| Modification | [X] | 8/12/2026 | ETU 1 |
+| Suppression avec confirmation | [X] | 8/12/2026 | ETU 1 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -146,11 +146,11 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [X] | 8/12/2026 | 3901 |
-| Connexion avec mot de passe haché | [X] | 8/12/2026 | 3901 |
-| Déconnexion | [X] | 8/12/2026 | 3901 |
-| Protection des pages selon le rôle | [X] | 08/12/2026 | 4365 |
-| Contrôle des droits sur chaque route | [X] | 08/12/2026 | 4365 |
+| Inscription | [X] | 8/12/2026 | ETU 2 |
+| Connexion avec mot de passe haché | [X] | 8/12/2026 | ETU 2 |
+| Déconnexion | [X] | 8/12/2026 | ETU 2 |
+| Protection des pages selon le rôle | [X] | 08/12/2026 | ETU 1 |
+| Contrôle des droits sur chaque route | [X] | 08/12/2026 | ETU 1 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 changer l'id sur /clients/id avec un id autre que celui qui est connecté, ca renvoye un code http 403 forbidden en console
