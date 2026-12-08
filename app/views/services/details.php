@@ -8,6 +8,7 @@
 <body>
     <main>
         <p><a href="/services">Retour à la liste des services</a></p>
+        <p><a href="/services/<?= (int) $service->id ?>/edit">Modifier ce service</a></p>
         <h1><?= htmlspecialchars((string) $service->libelle, ENT_QUOTES, 'UTF-8') ?></h1>
 
         <dl>
