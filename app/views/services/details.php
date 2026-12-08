@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Détail du service</title>
+</head>
+<body>
+    <main>
+        <p><a href="/services">Retour à la liste des services</a></p>
+        <h1><?= htmlspecialchars((string) $service->libelle, ENT_QUOTES, 'UTF-8') ?></h1>
+
+        <dl>
+            <dt>Catégorie</dt>
+            <dd><?= htmlspecialchars((string) $service->categorie_libelle, ENT_QUOTES, 'UTF-8') ?></dd>
+
+            <dt>Description de la catégorie</dt>
+            <dd><?= htmlspecialchars((string) ($service->categorie_description ?? ''), ENT_QUOTES, 'UTF-8') ?></dd>
+
+            <dt>Prix</dt>
+            <dd><?= number_format((float) $service->prix, 0, ',', ' ') ?> Ar</dd>
+        </dl>
+    </main>
+</body>
+</html>
