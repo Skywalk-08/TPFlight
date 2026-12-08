@@ -10,6 +10,7 @@
 
 use App\Controller\ClientController;
 use App\Controller\AuthController;
+use App\Controller\ServiceController;
 use App\Middleware\AuthenticatedMiddleware;
 use App\Middleware\ClientAccessMiddleware;
 use App\Middleware\ClientsAccessMiddleware;
@@ -18,6 +19,9 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
+    $router->get('/services/@id', [ServiceController::class, 'details']);
+    $router->get('/services', [ServiceController::class, 'index']);
+
     $router->get('/', [AuthController::class, "login"]);
     $router->get('/auth/login', [AuthController::class, "login"]);
     $router->post('/auth/login', [AuthController::class, "login"]);
