@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mon espace client</title>
+</head>
+<body>
+    <main>
+        <h1>Bienvenue <?= htmlspecialchars($client->prenom, ENT_QUOTES, 'UTF-8') ?></h1>
+        <h2>Mes informations</h2>
+        <dl>
+            <dt>Nom</dt>
+            <dd><?= htmlspecialchars($client->nom, ENT_QUOTES, 'UTF-8') ?></dd>
+            <dt>Prénom</dt>
+            <dd><?= htmlspecialchars($client->prenom, ENT_QUOTES, 'UTF-8') ?></dd>
+            <dt>Adresse e-mail</dt>
+            <dd><?= htmlspecialchars($client->email, ENT_QUOTES, 'UTF-8') ?></dd>
+            <dt>Genre</dt>
+            <dd><?= htmlspecialchars($fiche->genre ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
+            <dt>Date de naissance</dt>
+            <dd><?= htmlspecialchars($fiche->date_naissance ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
+            <dt>Description</dt>
+            <dd><?= htmlspecialchars($fiche !== null ? ($fiche->description ?? '') : '', ENT_QUOTES, 'UTF-8') ?></dd>
+        </dl>
+        <p><a href="/auth/logout">Se déconnecter</a></p>
+    </main>
+</body>
+</html>
