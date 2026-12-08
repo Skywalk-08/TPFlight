@@ -149,8 +149,8 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 | Inscription | [X] | 8/12/2026 | 3901 |
 | Connexion avec mot de passe haché | [X] | 8/12/2026 | 3901 |
 | Déconnexion | [X] | 8/12/2026 | 3901 |
-| Protection des pages selon le rôle | [X] | 8/12/2026 | 3901 |
-| Contrôle des droits sur chaque route | [X] | 8/12/2026 | 3901 |
+| Protection des pages selon le rôle | [X] | 08/12/2026 | 4365 |
+| Contrôle des droits sur chaque route | [X] | 08/12/2026 | 4365 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
 changer l'id sur /clients/id avec un id autre que celui qui est connecté, ca renvoye un code http 403 forbidden en console

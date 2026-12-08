@@ -27,11 +27,18 @@ CREATE TABLE fiche_client(
     FOREIGN KEY (client_id, role_id) REFERENCES utilisateur(id, role_id)
 );
 
+CREATE TABLE categorie(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle VARCHAR(60) NOT NULL UNIQUE,
+    description TEXT
+);
+
 CREATE TABLE service(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle VARCHAR(50) NOT NULL,
-    description TEXT,
-    prix DECIMAL(10, 2) NOT NULL
+    prix DECIMAL(10, 2) NOT NULL,
+    categorie_id INT NOT NULL,
+    FOREIGN KEY (categorie_id) REFERENCES categorie(id)
 );
 
 CREATE TABLE rendez_vous_statut(

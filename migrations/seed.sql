@@ -29,13 +29,59 @@ INSERT INTO fiche_client (id, genre, client_id, date_naissance, description) VAL
     (5, 'Femme', 8, '2012-09-14', 'Patiente mineure, accompagnée de son parent.'),
     (6, 'Homme', 9, '1996-06-30', 'Détartrage effectué récemment.');
 
-INSERT INTO service (id, libelle, description, prix) VALUES
-    (1, 'Consultation', 'Examen bucco-dentaire et plan de soins.', 30000.00),
-    (2, 'Détartrage', 'Détartrage et polissage.', 80000.00),
-    (3, 'Soin de carie', 'Traitement d’une carie et restauration simple.', 120000.00),
-    (4, 'Extraction', 'Extraction dentaire simple après examen.', 150000.00),
-    (5, 'Dévitalisation', 'Traitement endodontique.', 250000.00),
-    (6, 'Contrôle orthodontique', 'Visite de suivi orthodontique.', 50000.00);
+INSERT INTO categorie (id, libelle, description) VALUES
+    (1, 'Consultation et diagnostic', 'Examen de la dentition et évaluation de l''état de santé bucco-dentaire.'),
+    (2, 'Soins préventifs', 'Prévention des caries et des maladies des gencives.'),
+    (3, 'Soins conservateurs', 'Traitement et réparation des dents endommagées.'),
+    (4, 'Endodontie', 'Traitement de l''intérieur de la dent, notamment de la pulpe dentaire.'),
+    (5, 'Chirurgie dentaire', 'Interventions chirurgicales sur les dents et les tissus environnants.'),
+    (6, 'Soins parodontaux', 'Traitement des maladies des gencives et des tissus qui soutiennent les dents.'),
+    (7, 'Orthodontie', 'Correction de l''alignement des dents et des mâchoires.'),
+    (8, 'Prothèses dentaires', 'Remplacement ou restauration des dents absentes ou très endommagées.'),
+    (9, 'Soins esthétiques', 'Amélioration de l''apparence du sourire et des dents.'),
+    (10, 'Radiologie dentaire', 'Examens radiologiques permettant d''observer les dents et les structures osseuses.'),
+    (11, 'Implantologie', 'Remplacement des dents manquantes par des implants.'),
+    (12, 'Urgences dentaires', 'Prise en charge des problèmes dentaires nécessitant une intervention rapide.');
+
+-- Tarifs indicatifs en ariary; à ajuster selon les tarifs du cabinet.
+-- Les identifiants 1 à 6 restent associés aux rendez-vous de démonstration ci-dessous.
+INSERT INTO service (id, libelle, prix, categorie_id) VALUES
+    (1, 'Consultation initiale', 30000.00, 1),
+    (2, 'Détartrage', 80000.00, 2),
+    (3, 'Traitement des caries', 120000.00, 3),
+    (4, 'Extraction simple', 150000.00, 5),
+    (5, 'Dévitalisation', 250000.00, 4),
+    (6, 'Suivi orthodontique', 50000.00, 7),
+    (7, 'Bilan bucco-dentaire', 30000.00, 1),
+    (8, 'Contrôle dentaire', 20000.00, 1),
+    (9, 'Polissage dentaire', 25000.00, 2),
+    (10, 'Application de fluor', 25000.00, 2),
+    (11, 'Scellement des sillons', 40000.00, 2),
+    (12, 'Obturation dentaire', 150000.00, 3),
+    (13, 'Restauration dentaire', 180000.00, 3),
+    (14, 'Traitement de canal', 180000.00, 4),
+    (15, 'Retraitement endodontique', 250000.00, 4),
+    (16, 'Extraction complexe', 200000.00, 5),
+    (17, 'Extraction des dents de sagesse', 250000.00, 5),
+    (18, 'Traitement de la gingivite', 60000.00, 6),
+    (19, 'Surfaçage radiculaire', 100000.00, 6),
+    (20, 'Traitement parodontal', 150000.00, 6),
+    (21, 'Pose d''appareil dentaire', 800000.00, 7),
+    (22, 'Ajustement d''appareil', 50000.00, 7),
+    (23, 'Couronne dentaire', 600000.00, 8),
+    (24, 'Bridge', 1200000.00, 8),
+    (25, 'Prothèse amovible', 500000.00, 8),
+    (26, 'Prothèse complète', 900000.00, 8),
+    (27, 'Blanchiment dentaire', 300000.00, 9),
+    (28, 'Facettes dentaires', 600000.00, 9),
+    (29, 'Remodelage esthétique', 150000.00, 9),
+    (30, 'Radiographie rétroalvéolaire', 40000.00, 10),
+    (31, 'Radiographie panoramique', 100000.00, 10),
+    (32, 'Pose d''implant dentaire', 2500000.00, 11),
+    (33, 'Contrôle implantaire', 30000.00, 11),
+    (34, 'Traitement d''une douleur aiguë', 50000.00, 12),
+    (35, 'Prise en charge d''un abcès', 120000.00, 12),
+    (36, 'Traumatisme dentaire', 150000.00, 12);
 
 INSERT INTO rendez_vous_statut (id, libelle) VALUES
     (1, 'Planifié'),
