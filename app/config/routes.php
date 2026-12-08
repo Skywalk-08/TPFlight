@@ -23,6 +23,7 @@ $router->group('', function (Router $router) use ($config) {
     $router->post('/services/new', [ServiceController::class, 'create']);
     $router->get('/services/@id/edit', [ServiceController::class, 'edit']);
     $router->post('/services/@id/edit', [ServiceController::class, 'edit']);
+    $router->post('/services/@id/delete', [ServiceController::class, 'delete']);
     $router->get('/services/@id', [ServiceController::class, 'details']);
     $router->get('/services', [ServiceController::class, 'index']);
 

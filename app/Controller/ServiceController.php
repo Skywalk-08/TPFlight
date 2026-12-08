@@ -7,27 +7,41 @@ namespace App\Controller;
 use App\Model\ServiceModel;
 use flight\database\SimplePdo;
 use flight\Engine;
+use flight\Session;
 
 class ServiceController
 {
     private Engine $app;
     private SimplePdo $db;
     private ServiceModel $services;
+    private Session $session;
 
-    public function __construct(Engine $app, SimplePdo $db)
+    public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
         $this->services = new ServiceModel($db);
+        $this->session = $session;
     }
 
     public function index(): void
     {
-        $this->app->render('services/index', ['services' => $this->services->findAllWithCategory()]);
+        if (!$this->authorize(['client', 'secretaire', 'admin', 'praticien'])) {
+            return;
+        }
+        $this->app->render('services/index', [
+            'services' => $this->services->findAllWithCategory(),
+            'canWrite' => $this->canWrite(),
+            'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
+            'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
+        ]);
     }
 
     public function details(string $id): void
     {
+        if (!$this->authorize(['client', 'secretaire', 'admin', 'praticien'])) {
+            return;
+        }
         if (!ctype_digit($id) || (int) $id < 1) {
             $this->app->notFound();
             return;
@@ -37,11 +51,14 @@ class ServiceController
             $this->app->notFound();
             return;
         }
-        $this->app->render('services/details', ['service' => $service]);
+        $this->app->render('services/details', ['service' => $service, 'canWrite' => $this->canWrite()]);
     }
 
     public function create(): void
     {
+        if (!$this->authorize(['admin', 'praticien'])) {
+            return;
+        }
         if ($this->app->request()->method === 'POST') {
             $this->saveService(new ServiceModel($this->db));
             return;
@@ -51,6 +68,9 @@ class ServiceController
 
     public function edit(string $id): void
     {
+        if (!$this->authorize(['admin', 'praticien'])) {
+            return;
+        }
         if (!ctype_digit($id) || (int) $id < 1) {
             $this->app->notFound();
             return;
@@ -65,6 +85,49 @@ class ServiceController
             return;
         }
         $this->renderForm($service, null, null);
+    }
+
+    public function delete(string $id): void
+    {
+        if (!$this->authorize(['admin', 'praticien'])) {
+            return;
+        }
+        if (!ctype_digit($id) || (int) $id < 1) {
+            $this->app->notFound();
+            return;
+        }
+
+        $service = (new ServiceModel($this->db))->find((int) $id);
+        if (!$service->isHydrated()) {
+            $this->app->notFound();
+            return;
+        }
+        if ($this->services->hasAppointments((int) $id)) {
+            $this->app->redirect('/services?delete_error=appointments');
+            return;
+        }
+
+        $service->delete();
+        $this->app->redirect('/services?deleted=1');
+    }
+
+    /** @param array<int, string> $roles */
+    private function authorize(array $roles): bool
+    {
+        if (empty($this->session->get('user_id'))) {
+            $this->app->redirect('/auth/login');
+            return false;
+        }
+        if (!in_array($this->session->get('user_role'), $roles, true)) {
+            $this->app->halt(403, 'Accès interdit.', false);
+            return false;
+        }
+        return true;
+    }
+
+    private function canWrite(): bool
+    {
+        return in_array($this->session->get('user_role'), ['admin', 'praticien'], true);
     }
 
     private function saveService(ServiceModel $service): void
