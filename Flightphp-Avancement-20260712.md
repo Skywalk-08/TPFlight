@@ -187,7 +187,7 @@ Navigation : barre du haut pour visiteur et client, menu latéral pour le person
 - [X] Base SQLite créée par script
 - [X] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** `8b75757e062d046a1e7850664622637caa781e0e`
 
 ---
 
@@ -213,10 +213,10 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** mise en place de l’inscription, de la connexion et de la déconnexion, ainsi que de la gestion des clients.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** travail avec Git en équipe (branches, pull requests et résolution des conflits) et compréhension du code déjà écrit par le binôme.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** création de routes GET et POST, récupération et validation des données envoyées par les formulaires, requêtes préparées et accès à SQLite, gestion des sessions, hachage des mots de passe et contrôle des accès selon le rôle.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** compréhension des fonctions existantes dans FlightPHP, résolution des conflits Git et vérification des autorisations sur les routes avec des tests de sécurité.
