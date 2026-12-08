@@ -8,33 +8,33 @@ $escape = static function ($value): string {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Détails du client — <?= $escape($client->prenom . ' ' . $client->nom) ?></title>
+    <title>Détails du client — <?= $escape($client['prenom'] . ' ' . $client['nom']) ?></title>
    
 </head>
 <body>
     <main>
         <p><a href="/clients">← Retour à la liste des clients</a></p>
-        <h1><?= $escape($client->prenom . ' ' . $client->nom) ?></h1>
+        <h1><?= $escape($client['prenom'] . ' ' . $client['nom']) ?></h1>
 
         <h2>Informations du compte</h2>
         <dl>
             <dt>Identifiant</dt>
-            <dd><?= (int) $client->id ?></dd>
+            <dd><?= (int) $client['id'] ?></dd>
 
             <dt>Adresse e-mail</dt>
-            <dd><?= $escape($client->email) ?></dd>
+            <dd><?= $escape($client['email']) ?></dd>
         </dl>
 
         <h2>Fiche client</h2>
         <dl>
             <dt>Genre</dt>
-            <dd><?= $escape($client->fiche->genre) ?></dd>
+            <dd><?= $escape($client['genre']) ?></dd>
 
             <dt>Date de naissance</dt>
-            <dd><?= $escape($client->fiche->date_naissance) ?></dd>
+            <dd><?= $escape($client['date_naissance']) ?></dd>
 
             <dt>Description</dt>
-            <dd><?= nl2br($escape($client->fiche->description ?? 'Aucune description.')) ?></dd>
+            <dd><?= nl2br($escape($client['description'] ?? 'Aucune description.')) ?></dd>
         </dl>
     </main>
 </body>

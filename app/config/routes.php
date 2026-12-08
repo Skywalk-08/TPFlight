@@ -30,6 +30,8 @@ $router->group('', function (Router $router) use ($config) {
 
     $router->group('/clients', function (Router $router) {
         $router->get('', [ClientController::class, 'index']);
+        $router->get('/@id/edit', [ClientController::class, 'edit']);
+        $router->post('/@id/edit', [ClientController::class, 'update']);
         $router->get('/@id', [ClientController::class, 'clientDetails']);
     }, [ClientsAccessMiddleware::class]);
 
