@@ -19,6 +19,10 @@ use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
+    $router->get('/services/new', [ServiceController::class, 'create']);
+    $router->post('/services/new', [ServiceController::class, 'create']);
+    $router->get('/services/@id/edit', [ServiceController::class, 'edit']);
+    $router->post('/services/@id/edit', [ServiceController::class, 'edit']);
     $router->get('/services/@id', [ServiceController::class, 'details']);
     $router->get('/services', [ServiceController::class, 'index']);
 

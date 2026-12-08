@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace app\Model;
+namespace App\Model;
 
 use flight\ActiveRecord;
 
@@ -18,9 +18,21 @@ use flight\ActiveRecord;
  */
 class ServiceModel extends ActiveRecord
 {
+
     public function __construct($databaseConnection)
     {
         parent::__construct($databaseConnection, 'service');
+    }
+
+    /** @return array<int, ActiveRecord> */
+    public function categories(): array
+    {
+        return (new CategorieModel($this->databaseConnection))->orderByColumn('libelle')->findAll();
+    }
+
+    public function categoryExists(int $id): bool
+    {
+        return (new CategorieModel($this->databaseConnection))->find($id)->isHydrated();
     }
 
     /** @return array<int, ActiveRecord> */

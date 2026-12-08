@@ -20,7 +20,7 @@ INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, role_id) VALUES
     (7, 'Razafindrakoto', 'Mamy', 'mamy.razafindrakoto@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
     (8, 'Ranaivo', 'Soa', 'soa.ranaivo@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
     (9, 'Rakotomalala', 'Haja', 'haja.rakotomalala@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
-    (10, 'Admin', 'Local', 'admin.local@dentexemple.test', '$2y$10$Gl1dFERYWAzhW0iyMOoNNeIN39MJb7s4OpehmxSB0U7jNvuOODtlu', 'admin');
+    (10, 'Admin', 'Local', 'admin.local@dentexemple.test', '$2y$10$Nw0vbfgGB4JXebSTwsBgdudQa62iP/kalrapddqIZ/U5l18ZAf07.', 'admin');
 
 INSERT INTO fiche_client (id, genre, client_id, date_naissance, description) VALUES
     (1, 'Femme', 4, '1992-04-18', 'Patiente régulière, contrôle annuel.'),
