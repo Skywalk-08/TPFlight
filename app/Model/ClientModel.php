@@ -120,4 +120,43 @@ class ClientModel
             throw $exception;
         }
     }
+
+    public function deleteClient(int $id): bool
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $stmt = $this->db->prepare('SELECT COUNT(*) FROM rendez_vous WHERE client_id = :id');
+            $stmt->execute(['id' => $id]);
+
+            if ((int) $stmt->fetchColumn() > 0) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $stmt = $this->db->prepare('DELETE FROM fiche_client WHERE client_id = :id');
+            $stmt->execute(['id' => $id]);
+
+            $stmt = $this->db->prepare(
+                'DELETE FROM utilisateur WHERE id = :id AND role_id = :role'
+            );
+            $stmt->execute([
+                'id' => $id,
+                'role' => 'client',
+            ]);
+
+            if ($stmt->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
+    }
 }

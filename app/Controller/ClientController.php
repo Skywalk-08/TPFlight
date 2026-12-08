@@ -39,6 +39,9 @@ class ClientController
             'page' => $page,
             'totalPages' => $totalPages,
             'updated' => (string) ($this->app->request()->query->updated ?? '') === '1',
+            'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
+            'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
+            'csrfToken' => $this->getCsrfToken(),
         ]);
     }
 
@@ -90,6 +93,12 @@ class ClientController
 
     public function update(string $id): void
     {
+        $data = $this->app->request()->data;
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            $this->app->halt(403, 'Jeton de securite invalide.', false);
+            return;
+        }
+
         $client = $this->findClient($id);
         if ($client === null) {
             $this->app->notFound();
@@ -101,7 +110,6 @@ class ClientController
             return;
         }
 
-        $data = $this->app->request()->data;
         $old = [
             'nom' => trim((string) ($data->nom ?? '')),
             'prenom' => trim((string) ($data->prenom ?? '')),
@@ -131,6 +139,33 @@ class ClientController
         $this->app->redirect('/clients?updated=1');
     }
 
+    public function delete(string $id): void
+    {
+        $data = $this->app->request()->data;
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            $this->app->halt(403, 'Jeton de securite invalide.', false);
+            return;
+        }
+
+        if ($this->session->get('user_role') === 'client') {
+            $this->app->halt(403, 'Acces interdit.', false);
+            return;
+        }
+
+        $client = $this->findClient($id);
+        if ($client === null) {
+            $this->app->notFound();
+            return;
+        }
+
+        if (!$this->clients->deleteClient((int) $client['id'])) {
+            $this->app->redirect('/clients?delete_error=appointments');
+            return;
+        }
+
+        $this->app->redirect('/clients?deleted=1');
+    }
+
     /** @return array<string, mixed>|null */
     private function findClient(string $id): ?array
     {
@@ -157,6 +192,28 @@ class ClientController
             'client' => $client,
             'old' => $old,
             'error' => $error,
+            'csrfToken' => $this->getCsrfToken(),
         ]);
+    }
+
+    private function getCsrfToken(): string
+    {
+        $token = $this->session->get('csrf_token');
+        if (!is_string($token) || $token === '') {
+            $token = bin2hex(random_bytes(32));
+            $this->session->set('csrf_token', $token);
+        }
+
+        return $token;
+    }
+
+    /** @param mixed $token */
+    private function hasValidCsrfToken($token): bool
+    {
+        $savedToken = $this->session->get('csrf_token');
+
+        return is_string($token)
+            && is_string($savedToken)
+            && hash_equals($savedToken, $token);
     }
 }
