@@ -27,11 +27,11 @@
 | 2 | Environnement installé | Terminé | 4/12/2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 4/12/2026 |
 | 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | En cours | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 5 | Modèle de données et base SQLite | Terminé | 7/12/2026 |
+| 6 | Première entité de bout en bout (clients) | En cours | … |
+| 7 | Authentification et rôles | Terminé | 8/12/2026 |
+| 8 | Maquettes et retours visuels | En cours | … |
+| 9 | Jalon de fin de séance | En cours | … |
 
 ---
 
@@ -145,9 +145,9 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
+| Inscription | [X] | 8/12/2026 | 3901 |
+| Connexion avec mot de passe haché | [X] | 8/12/2026 | 3901 |
+| Déconnexion | [X] | 8/12/2026 | 3901 |
 | Protection des pages selon le rôle | [ ] | … | … |
 | Contrôle des droits sur chaque route | [ ] | … | … |
 
