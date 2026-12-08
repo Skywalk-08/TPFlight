@@ -26,9 +26,9 @@
 | 1 | Organisation du binôme | Terminé | 5/12/2026 |
 | 2 | Environnement installé | Terminé | 4/12/2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 4/12/2026 |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 8/12/2026 |
 | 5 | Modèle de données et base SQLite | Terminé | 7/12/2026 |
-| 6 | Première entité de bout en bout (clients) | En cours | … |
+| 6 | Première entité de bout en bout (clients) | Terminé | 8/12/2026 |
 | 7 | Authentification et rôles | Terminé | 8/12/2026 |
 | 8 | Maquettes et retours visuels | Terminé | 8/12/2026 |
 | 9 | Jalon de fin de séance | En cours | … |
@@ -78,7 +78,7 @@ le framework renvoye le resultat au serveur pour l'afficher dans le navigateur
 
 - [X] Cahier des charges lu par les deux membres
 - [X] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [X] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -133,8 +133,8 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 | Détail | [X] | 7/12/2026 | 3901 |
 | Page 404 pour un identifiant inexistant | [X] | 7/12/2026 | 3901 |
 | Formulaire de création avec validation côté serveur | [X] | 8/12/2026 | 3901 |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Modification | [X] | 8/12/2026 | 4365 |
+| Suppression avec confirmation | [X] | 8/12/2026 | 4365 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -206,7 +206,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
+| Membre 1 | CRUD clients |
 | Membre 2 | liste clients et authentification |
 
 ---
