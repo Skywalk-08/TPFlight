@@ -53,11 +53,11 @@ class AuthController
             $this->session->set('user_role', $utilisateur->role_id);
 
             if ($utilisateur->role_id === 'admin') {
-                $this->app->redirect('/admin/dashboard');
+                $this->app->redirect('/admin');
             } if( $utilisateur->role_id === 'dentiste') {
-                $this->app->redirect('/dentiste/dashboard');
+                $this->app->redirect('/dentiste');
             } else if ($utilisateur->role_id === 'secretaire') {
-                $this->app->redirect('/secretaire/dashboard');
+                $this->app->redirect('/secretaire');
             } else {
                 $this->app->redirect('/clients');
             }
@@ -103,21 +103,30 @@ class AuthController
                 return;
             }
 
-            $utilisateur = new UtilisateurModel($this->db);
-            $utilisateur->nom = $nom;
-            $utilisateur->prenom = $prenom;
-            $utilisateur->email = $email;
-            $utilisateur->mot_de_passe = password_hash($mot_de_passe, PASSWORD_DEFAULT);
-            $utilisateur->role_id = 'client';
-            $utilisateur->save();
+            try {
+                $utilisateur = new UtilisateurModel($this->db);
+                $utilisateur->nom = $nom;
+                $utilisateur->prenom = $prenom;
+                $utilisateur->email = $email;
+                $utilisateur->mot_de_passe = password_hash($mot_de_passe, PASSWORD_DEFAULT);
+                $utilisateur->role_id = 'client';
 
-            $ficheClient = new FicheClientModel($this->db);
-            $ficheClient->role_id = 'client';
-            $ficheClient->client_id = $utilisateur->id;
-            $ficheClient->genre = $genre;
-            $ficheClient->date_naissance = $date_naissance;
-            $ficheClient->description = $description;
-            $ficheClient->save();   
+                $this->db->transaction(function () use ($utilisateur, $genre, $date_naissance, $description): void {
+                    $utilisateur->save();
+
+                    $ficheClient = new FicheClientModel($this->db);
+                    $ficheClient->role_id = 'client';
+                    $ficheClient->client_id = $utilisateur->id;
+                    $ficheClient->genre = $genre;
+                    $ficheClient->date_naissance = $date_naissance;
+                    $ficheClient->description = $description;
+                    $ficheClient->save();
+                });
+            } catch (\Throwable $exception) {
+                $this->session->set('auth_error', 'La création du compte a échoué. Veuillez réessayer.');
+                $this->app->redirect('/auth/inscription');
+                return;
+            }
 
             $this->session->set('user_id', $utilisateur->id);
             $this->session->set('user_role', 'client');
