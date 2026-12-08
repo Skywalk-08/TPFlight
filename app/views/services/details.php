@@ -8,7 +8,12 @@
 <body>
     <main>
         <p><a href="/services">Retour à la liste des services</a></p>
-        <p><a href="/services/<?= (int) $service->id ?>/edit">Modifier ce service</a></p>
+        <?php if ($canWrite): ?>
+            <p><a href="/services/<?= (int) $service->id ?>/edit">Modifier ce service</a></p>
+            <form method="post" action="/services/<?= (int) $service->id ?>/delete" onsubmit="return confirm('Voulez-vous vraiment supprimer ce service ?');">
+                <button type="submit">Supprimer ce service</button>
+            </form>
+        <?php endif; ?>
         <h1><?= htmlspecialchars((string) $service->libelle, ENT_QUOTES, 'UTF-8') ?></h1>
 
         <dl>

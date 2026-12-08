@@ -18,9 +18,11 @@ use flight\ActiveRecord;
  */
 class ServiceModel extends ActiveRecord
 {
+    private $databaseConnection;
 
     public function __construct($databaseConnection)
     {
+        $this->databaseConnection = $databaseConnection;
         parent::__construct($databaseConnection, 'service');
     }
 
@@ -33,6 +35,13 @@ class ServiceModel extends ActiveRecord
     public function categoryExists(int $id): bool
     {
         return (new CategorieModel($this->databaseConnection))->find($id)->isHydrated();
+    }
+
+    public function hasAppointments(int $id): bool
+    {
+        return (new RendezVousModel($this->databaseConnection))
+            ->eq('service_id', $id)
+            ->count() > 0;
     }
 
     /** @return array<int, ActiveRecord> */
