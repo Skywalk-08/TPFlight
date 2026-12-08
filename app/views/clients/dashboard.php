@@ -7,21 +7,21 @@
 </head>
 <body>
     <main>
-        <h1>Bienvenue <?= htmlspecialchars($client->prenom, ENT_QUOTES, 'UTF-8') ?></h1>
+        <h1>Bienvenue <?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></h1>
         <h2>Mes informations</h2>
         <dl>
             <dt>Nom</dt>
-            <dd><?= htmlspecialchars($client->nom, ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd><?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?></dd>
             <dt>Prénom</dt>
-            <dd><?= htmlspecialchars($client->prenom, ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd><?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></dd>
             <dt>Adresse e-mail</dt>
-            <dd><?= htmlspecialchars($client->email, ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd><?= htmlspecialchars($client['email'], ENT_QUOTES, 'UTF-8') ?></dd>
             <dt>Genre</dt>
-            <dd><?= htmlspecialchars($fiche->genre ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd><?= htmlspecialchars($fiche['genre'] ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
             <dt>Date de naissance</dt>
-            <dd><?= htmlspecialchars($fiche->date_naissance ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd><?= htmlspecialchars($fiche['date_naissance'] ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
             <dt>Description</dt>
-            <dd><?= htmlspecialchars($fiche !== null ? ($fiche->description ?? '') : '', ENT_QUOTES, 'UTF-8') ?></dd>
+            <dd><?= htmlspecialchars($fiche['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
         </dl>
         <p><a href="/auth/logout">Se déconnecter</a></p>
     </main>

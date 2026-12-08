@@ -10,6 +10,12 @@
     <?php if ($updated): ?>
         <p role="status">Le client a ete modifie avec succes.</p>
     <?php endif; ?>
+    <?php if ($deleted ?? false): ?>
+        <p role="status">Le client a ete supprime.</p>
+    <?php endif; ?>
+    <?php if ($deleteError ?? false): ?>
+        <p role="alert">Ce client a des rendez-vous associes et ne peut pas etre supprime.</p>
+    <?php endif; ?>
 
     <?php if (empty($clients)): ?>
         <p>Aucun client enregistré.</p>
@@ -33,7 +39,14 @@
                     <td><?= htmlspecialchars($client['genre'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['date_naissance'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
-                    <td><a href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a></td>
+                    <td>
+                        <a href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>
+                        <form method="post" action="/clients/<?= (int) $client['id'] ?>/delete"
+                              onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
+                            <button type="submit">Supprimer</button>
+                        </form>
+                    </td>
                 </tr>
             <?php endforeach; ?>
             </tbody>
