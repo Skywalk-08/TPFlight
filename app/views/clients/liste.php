@@ -7,6 +7,7 @@
 </head>
 <body>
     <h1>Liste des clients</h1>
+    <p><a href="/rendez-vous">Gérer les rendez-vous</a></p>
 
     <?php if ($updated): ?>
         <p role="status">Le client a ete modifie avec succes.</p>

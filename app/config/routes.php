@@ -10,6 +10,7 @@
 
 use App\Controller\ClientController;
 use App\Controller\AuthController;
+use App\Controller\AssetController;
 use App\Controller\RendezVousController;
 use App\Controller\ServiceController;
 use App\Middleware\AuthenticatedMiddleware;
@@ -29,9 +30,19 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/services', [ServiceController::class, 'index']);
 
     $router->group('/rendez-vous', function (Router $router) {
+        $router->get('', [RendezVousController::class, 'index']);
+        $router->get('/@id/status', [RendezVousController::class, 'statusGet']);
+        $router->post('/@id/status', [RendezVousController::class, 'changeStatus']);
+    }, [AuthenticatedMiddleware::class]);
+
+    $router->group('/rendez-vous', function (Router $router) {
         $router->get('/booking', [RendezVousController::class, 'booking']);
         $router->post('/booking', [RendezVousController::class, 'booking']);
     }, [ClientAccessMiddleware::class]);
+
+    $router->group('/rendez-vous', function (Router $router) {
+        $router->get('/@id', [RendezVousController::class, 'details']);
+    }, [AuthenticatedMiddleware::class]);
 
     $router->get('/', [AuthController::class, "login"]);
     $router->get('/auth/login', [AuthController::class, "login"]);

@@ -17,6 +17,9 @@ if ($selectedServiceIds === []) {
 
 <?php if (!empty($created)): ?>
     <p role="status">Votre demande de rendez-vous a été enregistrée.</p>
+    <?php if (isset($bookingTotal) && is_string($bookingTotal)): ?>
+        <p>Total des services : <?= $escape(number_format((float) $bookingTotal, 2, ',', ' ')) ?> Ar</p>
+    <?php endif; ?>
 <?php endif; ?>
 
 <?php if (isset($error) && is_string($error) && $error !== ''): ?>
