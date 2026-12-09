@@ -42,6 +42,8 @@ class ClientController
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
             'csrfToken' => $this->getCsrfToken(),
+            'sidebarRole' => (string) $this->session->get('user_role'),
+            'activeNav' => 'clients',
         ]);
     }
 
@@ -56,6 +58,8 @@ class ClientController
         $this->app->render('clients/dashboard', [
             'client' => $client,
             'fiche' => $client,
+            'sidebarRole' => 'client',
+            'activeNav' => 'dashboard',
         ]);
     }
 
@@ -72,7 +76,11 @@ class ClientController
             return;
         }
 
-        $this->app->render('clients/details', ['client' => $client]);
+        $this->app->render('clients/details', [
+            'client' => $client,
+            'sidebarRole' => (string) $this->session->get('user_role'),
+            'activeNav' => 'clients',
+        ]);
     }
 
     public function edit(string $id): void
@@ -193,6 +201,8 @@ class ClientController
             'old' => $old,
             'error' => $error,
             'csrfToken' => $this->getCsrfToken(),
+            'sidebarRole' => (string) $this->session->get('user_role'),
+            'activeNav' => 'clients',
         ]);
     }
 

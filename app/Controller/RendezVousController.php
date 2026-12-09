@@ -110,6 +110,8 @@ class RendezVousController
             'csrfToken' => $this->getCsrfToken(),
             'message' => is_string($message) ? $message : null,
             'isClient' => $role === 'client',
+            'sidebarRole' => (string) $role,
+            'activeNav' => 'appointments',
         ]);
     }
 
@@ -174,6 +176,8 @@ class RendezVousController
             'csrfToken' => $this->getCsrfToken(),
             'message' => is_string($message) ? $message : null,
             'isClient' => $role === 'client',
+            'sidebarRole' => (string) $role,
+            'activeNav' => 'appointments',
         ]);
     }
 
@@ -406,6 +410,8 @@ class RendezVousController
             'error' => $error,
             'created' => $created,
             'bookingTotal' => $bookingTotal,
+            'sidebarRole' => 'client',
+            'activeNav' => 'booking',
         ]);
     }
 
