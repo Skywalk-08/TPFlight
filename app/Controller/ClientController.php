@@ -126,20 +126,40 @@ class ClientController
             'date_naissance' => trim((string) ($data->date_naissance ?? '')),
             'description' => trim((string) ($data->description ?? '')),
         ];
+        $errors = [];
+        foreach (['nom', 'prenom'] as $field) {
+            if ($old[$field] === '') {
+                $errors[$field] = 'Ce champ est obligatoire.';
+            } elseif (strlen($old[$field]) > 50) {
+                $errors[$field] = 'Ce champ ne doit pas dépasser 50 caractères.';
+            }
+        }
+        if ($old['email'] === '') {
+            $errors['email'] = 'Saisissez une adresse e-mail.';
+        } elseif (filter_var($old['email'], FILTER_VALIDATE_EMAIL) === false || strlen($old['email']) > 100) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide de 100 caractères maximum.';
+        }
+        $genreLabels = ['homme' => 'Homme', 'femme' => 'Femme', 'autre' => 'Autre'];
+        $old['genre'] = $genreLabels[strtolower($old['genre'])] ?? $old['genre'];
+        if (!in_array($old['genre'], array_values($genreLabels), true)) {
+            $errors['genre'] = 'Sélectionnez un genre valide.';
+        }
+        $birthDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $old['date_naissance']);
+        $birthDateErrors = \DateTimeImmutable::getLastErrors();
+        if ($birthDate === false || ($birthDateErrors !== false && ($birthDateErrors['warning_count'] > 0 || $birthDateErrors['error_count'] > 0)) || $birthDate->format('Y-m-d') !== $old['date_naissance']) {
+            $errors['date_naissance'] = 'Saisissez une date de naissance valide.';
+        }
+        if (strlen($old['description']) > 2000) {
+            $errors['description'] = 'La description ne doit pas dépasser 2000 caractères.';
+        }
 
-        if (
-            $old['nom'] === ''
-            || $old['prenom'] === ''
-            || filter_var($old['email'], FILTER_VALIDATE_EMAIL) === false
-            || $old['genre'] === ''
-            || $old['date_naissance'] === ''
-        ) {
-            $this->renderEditForm($client, $old, 'Veuillez remplir correctement les champs obligatoires.');
+        if ($errors !== []) {
+            $this->renderEditForm($client, $old, $errors);
             return;
         }
 
         if ($this->clients->emailExists($old['email'], (int) $client['id'])) {
-            $this->renderEditForm($client, $old, 'Cette adresse e-mail est deja utilisee.');
+            $this->renderEditForm($client, $old, ['email' => 'Cette adresse e-mail est déjà utilisée.']);
             return;
         }
 
@@ -194,12 +214,14 @@ class ClientController
      * @param array<string, mixed> $client
      * @param array<string, mixed> $old
      */
-    private function renderEditForm(array $client, array $old, ?string $error = null): void
+    private function renderEditForm(array $client, array $old, array $errors = []): void
     {
+        $genreLabels = ['homme' => 'Homme', 'femme' => 'Femme', 'autre' => 'Autre'];
+        $old['genre'] = $genreLabels[strtolower((string) ($old['genre'] ?? ''))] ?? ($old['genre'] ?? '');
         $this->app->render('clients/modifier', [
             'client' => $client,
             'old' => $old,
-            'error' => $error,
+            'errors' => $errors,
             'csrfToken' => $this->getCsrfToken(),
             'sidebarRole' => (string) $this->session->get('user_role'),
             'activeNav' => 'clients',

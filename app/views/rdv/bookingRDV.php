@@ -11,6 +11,7 @@ $selectedServiceIds = isset($selectedServiceIds) && is_array($selectedServiceIds
 if ($selectedServiceIds === []) {
     $selectedServiceIds = [''];
 }
+$errors = isset($errors) && is_array($errors) ? $errors : [];
 ?>
 <!doctype html>
 <html lang="fr">
@@ -37,9 +38,7 @@ if ($selectedServiceIds === []) {
     <?php endif; ?>
 <?php endif; ?>
 
-<?php if (isset($error) && is_string($error) && $error !== ''): ?>
-    <p role="alert"><?= $escape($error) ?></p>
-<?php endif; ?>
+<?php if (!empty($formError)): ?><p role="alert"><?= $escape($formError) ?></p><?php endif; ?>
 
 <form method="post" action="">
     <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken ?? '') ?>">
@@ -52,7 +51,10 @@ if ($selectedServiceIds === []) {
             type="date"
             value="<?= $escape($date ?? '') ?>"
             required
+            aria-invalid="<?= isset($errors['date']) ? 'true' : 'false' ?>"
+            <?= isset($errors['date']) ? 'aria-describedby="date-error"' : '' ?>
         >
+        <?php if (isset($errors['date'])): ?><span class="field-error" id="date-error" role="alert"><?= $escape($errors['date']) ?></span><?php endif; ?>
     </div>
 
     <div>
@@ -63,18 +65,22 @@ if ($selectedServiceIds === []) {
             type="time"
             value="<?= $escape($heure ?? '') ?>"
             required
+            aria-invalid="<?= isset($errors['heure']) ? 'true' : 'false' ?>"
+            <?= isset($errors['heure']) ? 'aria-describedby="heure-error"' : '' ?>
         >
+        <?php if (isset($errors['heure'])): ?><span class="field-error" id="heure-error" role="alert"><?= $escape($errors['heure']) ?></span><?php endif; ?>
     </div>
 
     <fieldset>
         <legend>Services souhaités</legend>
+        <?php if (isset($errors['service_ids'])): ?><span class="field-error" id="service-ids-error" role="alert"><?= $escape($errors['service_ids']) ?></span><?php endif; ?>
         <?php if (!empty($services)): ?>
             <div id="service-rows" data-service-count="<?= count($services) ?>">
                 <?php foreach ($selectedServiceIds as $selectedServiceId): ?>
                     <div class="service-row">
                         <label>
                             Service
-                            <select name="service_ids[]" required>
+                            <select name="service_ids[]" required aria-invalid="<?= isset($errors['service_ids']) ? 'true' : 'false' ?>" <?= isset($errors['service_ids']) ? 'aria-describedby="service-ids-error"' : '' ?>>
                                 <option value="">Choisir un service</option>
                                 <?php foreach ($services as $service): ?>
                                     <?php $serviceId = (string) $service->id; ?>

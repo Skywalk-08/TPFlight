@@ -18,19 +18,19 @@
     <main>
         <h1>Connexion</h1>
 
-        <?php if (!empty($error)): ?>
-            <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
-        <?php endif; ?>
+        <?php $errors = isset($errors) && is_array($errors) ? $errors : []; $values = isset($values) && is_array($values) ? $values : []; ?>
 
         <form action="/auth/login" method="post">
             <p>
                 <label for="email">Adresse e-mail</label><br>
-                <input type="email" id="email" name="email"  required>
+                <input type="email" id="email" name="email" required value="<?= htmlspecialchars((string) ($values['email'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" aria-invalid="<?= isset($errors['email']) ? 'true' : 'false' ?>" <?= isset($errors['email']) ? 'aria-describedby="email-error"' : '' ?>>
+                <?php if (isset($errors['email'])): ?><span class="field-error" id="email-error" role="alert"><?= htmlspecialchars((string) $errors['email'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
             </p>
 
             <p>
                 <label for="mot_de_passe">Mot de passe</label><br>
-                <input type="password" id="mot_de_passe" name="mot_de_passe"  required>
+                <input type="password" id="mot_de_passe" name="mot_de_passe" required aria-invalid="<?= isset($errors['mot_de_passe']) ? 'true' : 'false' ?>" <?= isset($errors['mot_de_passe']) ? 'aria-describedby="mot-de-passe-error"' : '' ?>>
+                <?php if (isset($errors['mot_de_passe'])): ?><span class="field-error" id="mot-de-passe-error" role="alert"><?= htmlspecialchars((string) $errors['mot_de_passe'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
             </p>
 
             <button type="submit">Se connecter</button>

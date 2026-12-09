@@ -5,6 +5,8 @@ declare(strict_types=1);
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
+$statusErrors = isset($statusErrors) && is_array($statusErrors) ? $statusErrors : [];
+$statusValues = isset($statusValues) && is_array($statusValues) ? $statusValues : [];
 ?>
 <!doctype html>
 <html lang="fr">
@@ -21,6 +23,8 @@ $escape = static function ($value): string {
     <div class="app-main">
 <header class="app-topbar"><span>Détail du rendez-vous</span><span class="topbar-caption">Cabinet dentaire</span></header>
 <main class="page-content">
+    <?php $statusError = $statusErrors[(string) $appointment->id] ?? null; ?>
+    <?php $statusValue = $statusValues[(string) $appointment->id] ?? ''; ?>
     <p><a href="/rendez-vous">Retour à la liste des rendez-vous</a></p>
     <h1>Rendez-vous #<?= $escape($appointment->id) ?></h1>
 
@@ -71,14 +75,18 @@ $escape = static function ($value): string {
     <?php if ($availableStatuses !== []): ?>
         <form method="post" action="/rendez-vous/<?= $escape($appointment->id) ?>/status">
             <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken ?? '') ?>">
+            <input type="hidden" name="return_to" value="/rendez-vous/<?= $escape($appointment->id) ?>">
             <label for="status">Changer le statut</label>
-            <select id="status" name="status_id" required>
+            <select id="status" name="status_id" required aria-invalid="<?= is_string($statusError) ? 'true' : 'false' ?>" <?= is_string($statusError) ? 'aria-describedby="status-error"' : '' ?>>
                 <?php foreach ($availableStatuses as $status): ?>
-                    <option value="<?= $escape($status['id']) ?>"><?= $escape($status['libelle']) ?></option>
+                    <option value="<?= $escape($status['id']) ?>" <?= (string) $statusValue === (string) $status['id'] ? 'selected' : '' ?>><?= $escape($status['libelle']) ?></option>
                 <?php endforeach; ?>
             </select>
+            <?php if (is_string($statusError)): ?><span class="field-error" id="status-error" role="alert"><?= $escape($statusError) ?></span><?php endif; ?>
             <button type="submit">Mettre à jour</button>
         </form>
+    <?php elseif (is_string($statusError)): ?>
+        <p class="field-error" role="alert"><?= $escape($statusError) ?></p>
     <?php endif; ?>
 
     <section>

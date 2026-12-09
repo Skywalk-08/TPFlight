@@ -50,7 +50,7 @@ class RendezVousController
             $bookingTotal = is_string($savedTotal) ? $savedTotal : null;
         }
 
-        $this->renderForm('', '', [], null, $created, $bookingTotal);
+        $this->renderForm('', '', [], [], null, $created, $bookingTotal);
     }
 
     public function index(): void
@@ -103,6 +103,10 @@ class RendezVousController
 
         $message = $this->session->get('rdv_status_message');
         $this->session->delete('rdv_status_message');
+        $statusErrors = $this->session->get('rdv_status_errors');
+        $this->session->delete('rdv_status_errors');
+        $statusValues = $this->session->get('rdv_status_values');
+        $this->session->delete('rdv_status_values');
 
         $this->app->render('rdv/index', [
             'appointments' => $appointmentRows,
@@ -112,6 +116,8 @@ class RendezVousController
             'isClient' => $role === 'client',
             'sidebarRole' => (string) $role,
             'activeNav' => 'appointments',
+            'statusErrors' => is_array($statusErrors) ? $statusErrors : [],
+            'statusValues' => is_array($statusValues) ? $statusValues : [],
         ]);
     }
 
@@ -164,6 +170,10 @@ class RendezVousController
             ->findAll();
         $message = $this->session->get('rdv_status_message');
         $this->session->delete('rdv_status_message');
+        $statusErrors = $this->session->get('rdv_status_errors');
+        $this->session->delete('rdv_status_errors');
+        $statusValues = $this->session->get('rdv_status_values');
+        $this->session->delete('rdv_status_values');
 
         $this->app->render('rdv/details', [
             'appointment' => $appointment,
@@ -178,6 +188,8 @@ class RendezVousController
             'isClient' => $role === 'client',
             'sidebarRole' => (string) $role,
             'activeNav' => 'appointments',
+            'statusErrors' => is_array($statusErrors) ? $statusErrors : [],
+            'statusValues' => is_array($statusValues) ? $statusValues : [],
         ]);
     }
 
@@ -204,11 +216,14 @@ class RendezVousController
             $this->app->halt(403, 'Jeton de sécurité invalide.', false);
             return;
         }
+        $detailsPath = '/rendez-vous/' . $id;
+        $returnTo = (string) ($data->return_to ?? '') === $detailsPath ? $detailsPath : '/rendez-vous';
 
-        $targetStatusId = filter_var($data->status_id ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
+        $submittedStatusId = $data->status_id ?? null;
+        $targetStatusId = filter_var($submittedStatusId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
         if ($targetStatusId === false) {
-            $this->setStatusMessage('Le statut demandé est invalide.');
-            $this->app->redirect('/rendez-vous');
+            $this->setStatusFieldError($id, 'Sélectionnez un statut valide.', $submittedStatusId);
+            $this->app->redirect($returnTo);
             return;
         }
 
@@ -226,15 +241,15 @@ class RendezVousController
         $currentStatus = (new RendezVousStatutModel($this->db))->find((int) $appointment->rendez_vous_statut_id);
         $targetStatus = (new RendezVousStatutModel($this->db))->find((int) $targetStatusId);
         if (!$currentStatus->isHydrated() || !$targetStatus->isHydrated()) {
-            $this->setStatusMessage('Le statut demandé est introuvable.');
-            $this->app->redirect('/rendez-vous');
+            $this->setStatusFieldError($id, 'Le statut sélectionné est introuvable. Choisissez une autre option.', $submittedStatusId);
+            $this->app->redirect($returnTo);
             return;
         }
 
         $allowed = $this->allowedTransitions((string) $currentStatus->libelle, $role);
         if (!in_array((string) $targetStatus->libelle, $allowed, true)) {
-            $this->setStatusMessage('Cette transition de statut n’est pas autorisée.');
-            $this->app->redirect('/rendez-vous');
+            $this->setStatusFieldError($id, 'Cette transition n’est pas autorisée. Choisissez un statut proposé.', $submittedStatusId);
+            $this->app->redirect($returnTo);
             return;
         }
 
@@ -250,13 +265,13 @@ class RendezVousController
                 $history->insert();
             });
         } catch (\Throwable $exception) {
-            $this->setStatusMessage('Le statut n’a pas pu être mis à jour.');
-            $this->app->redirect('/rendez-vous');
+            $this->setStatusFieldError($id, 'Le statut n’a pas pu être enregistré. Réessayez.', $submittedStatusId);
+            $this->app->redirect($returnTo);
             return;
         }
 
         $this->setStatusMessage('Le statut du rendez-vous a été mis à jour.');
-        $this->app->redirect('/rendez-vous');
+        $this->app->redirect($returnTo);
     }
 
     public function statusGet(string $id): void
@@ -283,20 +298,31 @@ class RendezVousController
 
         $serviceIds = $this->normalizeServiceIds($rawServiceIds);
         if ($serviceIds === null || $serviceIds === []) {
-            $this->renderForm($date, $time, [], 'Choisissez au moins un service valide.');
+            $this->renderForm($date, $time, $serviceIds ?? [], ['service_ids' => 'Choisissez au moins un service valide.']);
             return;
         }
 
-        $dateTime = DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date . ' ' . $time);
-        $dateErrors = DateTimeImmutable::getLastErrors();
-        if (
-            $dateTime === false
-            || ($dateErrors !== false && ($dateErrors['warning_count'] > 0 || $dateErrors['error_count'] > 0))
-            || $dateTime->format('Y-m-d') !== $date
-            || $dateTime->format('H:i') !== $time
-            || $dateTime <= new DateTimeImmutable('now', new DateTimeZone(date_default_timezone_get()))
-        ) {
-            $this->renderForm($date, $time, $serviceIds, 'Choisissez une date et une heure futures valides.');
+        $errors = [];
+        $dateValue = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $dateParseErrors = DateTimeImmutable::getLastErrors();
+        if ($dateValue === false || ($dateParseErrors !== false && ($dateParseErrors['warning_count'] > 0 || $dateParseErrors['error_count'] > 0)) || $dateValue->format('Y-m-d') !== $date) {
+            $errors['date'] = 'Saisissez une date valide.';
+        }
+        if (preg_match('/^(?:[01]\d|2[0-3]):[0-5]\d$/', $time) !== 1) {
+            $errors['heure'] = 'Saisissez une heure valide.';
+        }
+        $dateTime = $errors === [] ? DateTimeImmutable::createFromFormat('!Y-m-d H:i', $date . ' ' . $time) : false;
+        if ($dateTime === false && $errors === []) {
+            $errors['date'] = 'Saisissez une date et une heure valides.';
+        } elseif ($dateTime !== false && $dateTime <= new DateTimeImmutable('now', new DateTimeZone(date_default_timezone_get()))) {
+            $errors['date'] = 'Le rendez-vous doit être fixé dans le futur.';
+        }
+        if ($errors !== []) {
+            $this->renderForm($date, $time, $serviceIds, $errors);
+            return;
+        }
+        if (!($dateTime instanceof DateTimeImmutable)) {
+            $this->renderForm($date, $time, $serviceIds, ['date' => 'Saisissez une date et une heure valides.']);
             return;
         }
 
@@ -304,7 +330,7 @@ class RendezVousController
         foreach ($serviceIds as $serviceId) {
             $service = (new ServiceModel($this->db))->find($serviceId);
             if (!$service->isHydrated()) {
-                $this->renderForm($date, $time, $serviceIds, 'Un des services sélectionnés n’existe plus.');
+                $this->renderForm($date, $time, $serviceIds, ['service_ids' => 'Un des services sélectionnés n’existe plus.']);
                 return;
             }
             $servicePrices[$serviceId] = (float) $service->prix;
@@ -314,7 +340,7 @@ class RendezVousController
             ->eq('libelle', 'Planifié')
             ->find();
         if (!$status->isHydrated()) {
-            $this->renderForm($date, $time, $serviceIds, 'Le statut initial du rendez-vous est indisponible.');
+            $this->renderForm($date, $time, $serviceIds, [], 'Le statut initial du rendez-vous est indisponible.');
             return;
         }
 
@@ -346,7 +372,7 @@ class RendezVousController
                 return $bookingTotal;
             });
         } catch (\Throwable $exception) {
-            $this->renderForm($date, $time, $serviceIds, 'La réservation a échoué. Veuillez réessayer.');
+            $this->renderForm($date, $time, $serviceIds, [], 'La réservation a échoué. Veuillez réessayer.');
             return;
         }
 
@@ -398,8 +424,25 @@ class RendezVousController
         $this->session->set('rdv_status_message', $message);
     }
 
+    /** @param mixed $selectedStatusId */
+    private function setStatusFieldError(string $appointmentId, string $message, $selectedStatusId): void
+    {
+        $errors = $this->session->get('rdv_status_errors');
+        $errors = is_array($errors) ? $errors : [];
+        $errors[$appointmentId] = $message;
+        $this->session->set('rdv_status_errors', $errors);
+
+        $values = $this->session->get('rdv_status_values');
+        $values = is_array($values) ? $values : [];
+        $values[$appointmentId] = (is_string($selectedStatusId) || is_int($selectedStatusId))
+            && ctype_digit((string) $selectedStatusId)
+            ? (string) $selectedStatusId
+            : '';
+        $this->session->set('rdv_status_values', $values);
+    }
+
     /** @param array<int, int> $selectedServiceIds */
-    private function renderForm(string $date,string $time,array $selectedServiceIds,?string $error,bool $created = false,?string $bookingTotal = null): void
+    private function renderForm(string $date,string $time,array $selectedServiceIds,array $errors = [],?string $formError = null,bool $created = false,?string $bookingTotal = null): void
     {
         $this->app->render('rdv/bookingRDV', [
             'services' => $this->services->findAllWithCategory(),
@@ -407,7 +450,8 @@ class RendezVousController
             'heure' => $time,
             'selectedServiceIds' => array_map('strval', $selectedServiceIds),
             'csrfToken' => $this->getCsrfToken(),
-            'error' => $error,
+            'errors' => $errors,
+            'formError' => $formError,
             'created' => $created,
             'bookingTotal' => $bookingTotal,
             'sidebarRole' => 'client',

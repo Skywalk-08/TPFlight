@@ -70,7 +70,7 @@ class ServiceController
             $this->saveService(new ServiceModel($this->db));
             return;
         }
-        $this->renderForm(null, null, null);
+        $this->renderForm(null, null);
     }
 
     public function edit(string $id): void
@@ -91,7 +91,7 @@ class ServiceController
             $this->saveService($service);
             return;
         }
-        $this->renderForm($service, null, null);
+        $this->renderForm($service, null);
     }
 
     public function delete(string $id): void
@@ -148,20 +148,36 @@ class ServiceController
 
         $prix = filter_var($values['prix'], FILTER_VALIDATE_FLOAT);
         $categorieId = filter_var($values['categorie_id'], FILTER_VALIDATE_INT);
-        if ($values['libelle'] === '' || strlen($values['libelle']) > 50 || $prix === false || $prix < 0
-            || $categorieId === false || !$this->services->categoryExists((int) $categorieId)) {
-            $this->renderForm($service, $values, 'Vérifiez le nom, le prix et la catégorie.');
+        $errors = [];
+        if ($values['libelle'] === '') {
+            $errors['libelle'] = 'Saisissez le nom du service.';
+        } elseif (strlen($values['libelle']) > 50) {
+            $errors['libelle'] = 'Le nom ne doit pas dépasser 50 caractères.';
+        }
+        if ($values['prix'] === '' || $prix === false || $prix < 0) {
+            $errors['prix'] = 'Saisissez un prix valide, égal ou supérieur à zéro.';
+        }
+        if ($categorieId === false || !$this->services->categoryExists((int) $categorieId)) {
+            $errors['categorie_id'] = 'Sélectionnez une catégorie valide.';
+        }
+        if ($errors !== []) {
+            $this->renderForm($service, $values, $errors);
             return;
         }
 
         $service->libelle = $values['libelle'];
         $service->prix = (float) $prix;
         $service->categorie_id = (int) $categorieId;
-        $service->save();
+        try {
+            $service->save();
+        } catch (\Throwable $exception) {
+            $this->renderForm($service, $values, [], 'Le service n’a pas pu être enregistré. Réessayez.');
+            return;
+        }
         $this->app->redirect('/services');
     }
 
-    private function renderForm($service, ?array $values, ?string $error): void
+    private function renderForm($service, ?array $values, array $errors = [], ?string $formError = null): void
     {
         $values = $values ?? [
             'libelle' => (string) ($service->libelle ?? ''),
@@ -172,7 +188,8 @@ class ServiceController
             'service' => $service,
             'values' => $values,
             'categories' => $this->services->categories(),
-            'error' => $error,
+            'errors' => $errors,
+            'formError' => $formError,
             'sidebarRole' => (string) $this->session->get('user_role'),
             'activeNav' => 'services',
         ]);
