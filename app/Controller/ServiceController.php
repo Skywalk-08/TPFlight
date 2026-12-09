@@ -34,6 +34,8 @@ class ServiceController
             'canWrite' => $this->canWrite(),
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
+            'sidebarRole' => (string) $this->session->get('user_role'),
+            'activeNav' => 'services',
         ]);
     }
 
@@ -51,7 +53,12 @@ class ServiceController
             $this->app->notFound();
             return;
         }
-        $this->app->render('services/details', ['service' => $service, 'canWrite' => $this->canWrite()]);
+        $this->app->render('services/details', [
+            'service' => $service,
+            'canWrite' => $this->canWrite(),
+            'sidebarRole' => (string) $this->session->get('user_role'),
+            'activeNav' => 'services',
+        ]);
     }
 
     public function create(): void
@@ -166,6 +173,8 @@ class ServiceController
             'values' => $values,
             'categories' => $this->services->categories(),
             'error' => $error,
+            'sidebarRole' => (string) $this->session->get('user_role'),
+            'activeNav' => 'services',
         ]);
     }
 }

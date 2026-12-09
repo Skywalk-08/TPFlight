@@ -10,6 +10,7 @@
 
 use App\Controller\ClientController;
 use App\Controller\AuthController;
+use App\Controller\DashboardController;
 use App\Controller\AssetController;
 use App\Controller\RendezVousController;
 use App\Controller\ServiceController;
@@ -49,6 +50,12 @@ $router->group('', function (Router $router) use ($config) {
     $router->post('/auth/login', [AuthController::class, "login"]);
     $router->get('/auth/inscription', [AuthController::class, "inscription"]);
     $router->post('/auth/inscription', [AuthController::class, "inscription"]);
+
+    $router->group('', function (Router $router) {
+        $router->get('/admin/dashboard', [DashboardController::class, 'admin']);
+        $router->get('/secretaire/dashboard', [DashboardController::class, 'secretaire']);
+        $router->get('/praticien/dashboard', [DashboardController::class, 'praticien']);
+    }, [AuthenticatedMiddleware::class]);
 
     $router->group('/clients', function (Router $router) {
         $router->get('/dashboard', [ClientController::class, 'dashboard']);

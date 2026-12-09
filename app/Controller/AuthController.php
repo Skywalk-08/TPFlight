@@ -52,11 +52,13 @@ class AuthController
             $this->session->set('user_id', $utilisateur->id);
             $this->session->set('user_role', $utilisateur->role_id);
 
-            if (in_array($utilisateur->role_id, ['admin', 'praticien', 'secretaire'], true)) {
-                $this->app->redirect('/clients');
-            } else {
-                $this->app->redirect('/clients/dashboard');
-            }
+            $dashboardByRole = [
+                'admin' => '/admin/dashboard',
+                'secretaire' => '/secretaire/dashboard',
+                'praticien' => '/praticien/dashboard',
+                'client' => '/clients/dashboard',
+            ];
+            $this->app->redirect($dashboardByRole[$utilisateur->role_id] ?? '/auth/login');
         } else {
             $error = $this->session->get('auth_error');
             $this->session->delete('auth_error');

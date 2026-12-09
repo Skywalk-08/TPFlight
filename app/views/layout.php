@@ -3,6 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="<?= htmlspecialchars(($base_url ?? '/') . 'css/app.css', ENT_QUOTES, 'UTF-8') ?>">
     <title><?= htmlspecialchars($title ?? 'FlightPHP Skeleton') ?></title>
     <style nonce="<?= htmlspecialchars($csp_nonce ?? '') ?>">
         :root {

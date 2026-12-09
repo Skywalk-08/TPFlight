@@ -12,10 +12,15 @@ $escape = static function ($value): string {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
     <title>Détail du rendez-vous #<?= $escape($appointment->id) ?></title>
 </head>
-<body>
-<main>
+<body class="app-page">
+<div class="app-layout">
+    <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+    <div class="app-main">
+<header class="app-topbar"><span>Détail du rendez-vous</span><span class="topbar-caption">Cabinet dentaire</span></header>
+<main class="page-content">
     <p><a href="/rendez-vous">Retour à la liste des rendez-vous</a></p>
     <h1>Rendez-vous #<?= $escape($appointment->id) ?></h1>
 
@@ -34,7 +39,7 @@ $escape = static function ($value): string {
     <section>
         <h2>Rendez-vous</h2>
         <p>Date et heure : <?= $escape($appointment->date_heure) ?></p>
-        <p>Statut : <?= $escape($statusLabel) ?></p>
+        <p>Statut : <span class="status-badge"><?= $escape($statusLabel) ?></span></p>
     </section>
 
     <section>
@@ -86,12 +91,14 @@ $escape = static function ($value): string {
                     <?php $eventStatus = $event->status; ?>
                     <li>
                         <?= $escape($event->date_heure) ?> —
-                        <?= $escape($eventStatus ? $eventStatus->libelle : 'Statut inconnu') ?>
+                        <span class="status-badge"><?= $escape($eventStatus ? $eventStatus->libelle : 'Statut inconnu') ?></span>
                     </li>
                 <?php endforeach; ?>
             </ul>
         <?php endif; ?>
     </section>
 </main>
+</div>
+</div>
 </body>
 </html>

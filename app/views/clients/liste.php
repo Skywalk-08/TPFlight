@@ -2,10 +2,17 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
     <title>Liste des clients</title>
 </head>
-<body>
+<body class="app-page">
+    <div class="app-layout">
+        <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Gestion des clients</span><span class="topbar-caption">Espace équipe</span></header>
+    <main class="page-content">
     <h1>Liste des clients</h1>
     <p><a href="/rendez-vous">Gérer les rendez-vous</a></p>
 
@@ -66,5 +73,8 @@
             <?php endif; ?>
         </nav>
     <?php endif; ?>
+    </main>
+        </div>
+    </div>
 </body>
 </html>
