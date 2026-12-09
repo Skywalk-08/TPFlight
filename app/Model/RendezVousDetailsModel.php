@@ -10,6 +10,7 @@ use flight\ActiveRecord;
  * @property int $id
  * @property int $rendez_vous_id
  * @property int $service_id
+ * @property float $unit_price
  */
 class RendezVousDetailsModel extends ActiveRecord
 {
