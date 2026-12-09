@@ -41,7 +41,15 @@ class RendezVousController
             return;
         }
 
-        $this->renderForm('', '', [], null, (string) ($this->app->request()->query->created ?? '') === '1');
+        $created = (string) ($this->app->request()->query->created ?? '') === '1';
+        $bookingTotal = null;
+        if ($created) {
+            $savedTotal = $this->session->get('booking_total');
+            $this->session->delete('booking_total');
+            $bookingTotal = is_string($savedTotal) ? $savedTotal : null;
+        }
+
+        $this->renderForm('', '', [], null, $created, $bookingTotal);
     }
 
     private function create(): void
@@ -94,26 +102,32 @@ class RendezVousController
         }
 
         try {
-            $this->db->transaction(function () use ($dateTime, $serviceIds, $servicePrices, $status): void {
+            $bookingTotal = (string) $this->db->transaction(function () use ($dateTime, $serviceIds, $servicePrices, $status): string {
                 $rendezVous = new RendezVousModel($this->db);
                 $rendezVous->client_id = (int) $this->session->get('user_id');
                 $rendezVous->date_heure = $dateTime->format('Y-m-d H:i:s');
                 $rendezVous->rendez_vous_statut_id = (int) $status->id;
                 $rendezVous->insert();
 
+                $bookingTotal = '0.00';
                 foreach ($serviceIds as $serviceId) {
                     $detail = new RendezVousDetailsModel($this->db);
                     $detail->rendez_vous_id = (int) $rendezVous->id;
                     $detail->service_id = $serviceId;
                     $detail->unit_price = $servicePrices[$serviceId];
                     $detail->insert();
+
+                    $bookingTotal = $detail->calculateTotalForAppointment((int) $rendezVous->id);
                 }
+
+                return $bookingTotal;
             });
         } catch (\Throwable $exception) {
             $this->renderForm($date, $time, $serviceIds, 'La réservation a échoué. Veuillez réessayer.');
             return;
         }
 
+        $this->session->set('booking_total', $bookingTotal);
         $this->app->redirect('/rendez-vous/booking?created=1');
     }
 
@@ -139,7 +153,7 @@ class RendezVousController
     }
 
     /** @param array<int, int> $selectedServiceIds */
-    private function renderForm(string $date, string $time, array $selectedServiceIds, ?string $error, bool $created = false): void
+    private function renderForm(string $date,string $time,array $selectedServiceIds,?string $error,bool $created = false,?string $bookingTotal = null): void
     {
         $this->app->render('rdv/bookingRDV', [
             'services' => $this->services->findAllWithCategory(),
@@ -149,6 +163,7 @@ class RendezVousController
             'csrfToken' => $this->getCsrfToken(),
             'error' => $error,
             'created' => $created,
+            'bookingTotal' => $bookingTotal,
         ]);
     }
 
