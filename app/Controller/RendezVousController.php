@@ -75,11 +75,14 @@ class RendezVousController
             return;
         }
 
+        $servicePrices = [];
         foreach ($serviceIds as $serviceId) {
-            if (!(new ServiceModel($this->db))->find($serviceId)->isHydrated()) {
+            $service = (new ServiceModel($this->db))->find($serviceId);
+            if (!$service->isHydrated()) {
                 $this->renderForm($date, $time, $serviceIds, 'Un des services sélectionnés n’existe plus.');
                 return;
             }
+            $servicePrices[$serviceId] = (float) $service->prix;
         }
 
         $status = (new RendezVousStatutModel($this->db))
@@ -91,7 +94,7 @@ class RendezVousController
         }
 
         try {
-            $this->db->transaction(function () use ($dateTime, $serviceIds, $status): void {
+            $this->db->transaction(function () use ($dateTime, $serviceIds, $servicePrices, $status): void {
                 $rendezVous = new RendezVousModel($this->db);
                 $rendezVous->client_id = (int) $this->session->get('user_id');
                 $rendezVous->date_heure = $dateTime->format('Y-m-d H:i:s');
@@ -102,6 +105,7 @@ class RendezVousController
                     $detail = new RendezVousDetailsModel($this->db);
                     $detail->rendez_vous_id = (int) $rendezVous->id;
                     $detail->service_id = $serviceId;
+                    $detail->unit_price = $servicePrices[$serviceId];
                     $detail->insert();
                 }
             });
