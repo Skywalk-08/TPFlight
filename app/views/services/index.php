@@ -1,3 +1,9 @@
+<?php
+$sortUrl = static function (string $column) use ($sort, $direction): string {
+    $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection]);
+};
+?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -28,9 +34,9 @@
                     <caption class="sr-only">Catalogue des services dentaires</caption>
                     <thead>
                         <tr>
-                            <th scope="col">Catégorie</th>
-                            <th scope="col">Service</th>
-                            <th scope="col">Prix</th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('categorie'), ENT_QUOTES, 'UTF-8') ?>">Catégorie<?= $sort === 'categorie' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('libelle'), ENT_QUOTES, 'UTF-8') ?>">Service<?= $sort === 'libelle' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('prix'), ENT_QUOTES, 'UTF-8') ?>">Prix<?= $sort === 'prix' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                             <th scope="col">Détail</th>
                             <?php if ($canWrite): ?><th scope="col">Actions</th><?php endif; ?>
                         </tr>

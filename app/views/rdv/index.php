@@ -5,6 +5,13 @@ declare(strict_types=1);
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
+$sortUrl = static function (string $column) use ($sort, $direction): string {
+    $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection]);
+};
+$sortLabel = static function (string $column, string $label) use ($sort, $direction): string {
+    return $label . ($sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '');
+};
 ?>
 <!doctype html>
 <html lang="fr">
@@ -39,12 +46,12 @@ $escape = static function ($value): string {
                 <caption class="sr-only"><?= !empty($isClient) ? 'Liste de mes rendez-vous' : 'Liste des rendez-vous du cabinet' ?></caption>
                 <thead>
                     <tr>
-                        <th scope="col">Rendez-vous</th>
-                        <th scope="col">Date et heure</th>
-                        <?php if (empty($isClient)): ?><th scope="col">Client</th><?php endif; ?>
-                        <th scope="col">Services</th>
-                        <th scope="col">Total</th>
-                        <th scope="col">Statut</th>
+                        <th scope="col"><a href="<?= $escape($sortUrl('id')) ?>"><?= $escape($sortLabel('id', 'Rendez-vous')) ?></a></th>
+                        <th scope="col"><a href="<?= $escape($sortUrl('date_heure')) ?>"><?= $escape($sortLabel('date_heure', 'Date et heure')) ?></a></th>
+                        <?php if (empty($isClient)): ?><th scope="col"><a href="<?= $escape($sortUrl('client')) ?>"><?= $escape($sortLabel('client', 'Client')) ?></a></th><?php endif; ?>
+                        <th scope="col"><a href="<?= $escape($sortUrl('services')) ?>"><?= $escape($sortLabel('services', 'Services')) ?></a></th>
+                        <th scope="col"><a href="<?= $escape($sortUrl('total')) ?>"><?= $escape($sortLabel('total', 'Total')) ?></a></th>
+                        <th scope="col"><a href="<?= $escape($sortUrl('statut')) ?>"><?= $escape($sortLabel('statut', 'Statut')) ?></a></th>
                         <th scope="col">Détail<?= empty($isClient) ? ' / action' : '' ?></th>
                     </tr>
                 </thead>

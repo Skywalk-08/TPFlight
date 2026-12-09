@@ -65,11 +65,19 @@ class RendezVousController
             return;
         }
 
+        $sortColumns = ['id', 'date_heure', 'services', 'total', 'statut'];
+        if ($role !== 'client') {
+            $sortColumns[] = 'client';
+        }
+        $requestedSort = (string) ($this->app->request()->query->sort ?? 'date_heure');
+        $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'date_heure';
+        $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+
         $query = new RendezVousModel($this->db);
         if ($role === 'client') {
             $query->eq('client_id', (int) $this->session->get('user_id'));
         }
-        $appointments = $query->with(['status', 'details'])->orderByColumn('date_heure')->findAll();
+        $appointments = $query->with(['status', 'details', 'client'])->findAll();
 
         $statusesByLabel = [];
         foreach ((new RendezVousStatutModel($this->db))->findAll() as $status) {
@@ -101,6 +109,41 @@ class RendezVousController
             ];
         }
 
+        usort($appointmentRows, static function (array $left, array $right) use ($sort, $direction): int {
+            $leftAppointment = $left['appointment'];
+            $rightAppointment = $right['appointment'];
+            if ($sort === 'date_heure') {
+                $comparison = strcmp((string) $leftAppointment->date_heure, (string) $rightAppointment->date_heure);
+            } elseif ($sort === 'client') {
+                $leftClient = $leftAppointment->client;
+                $rightClient = $rightAppointment->client;
+                $leftName = $leftClient ? $leftClient->nom . ' ' . $leftClient->prenom : '';
+                $rightName = $rightClient ? $rightClient->nom . ' ' . $rightClient->prenom : '';
+                $comparison = strcasecmp((string) $leftName, (string) $rightName);
+            } elseif ($sort === 'services') {
+                $leftNames = [];
+                foreach ($left['details'] as $detail) {
+                    $leftNames[] = (string) ($detail->service ? $detail->service->libelle : '');
+                }
+                $rightNames = [];
+                foreach ($right['details'] as $detail) {
+                    $rightNames[] = (string) ($detail->service ? $detail->service->libelle : '');
+                }
+                $comparison = strcasecmp(implode(', ', $leftNames), implode(', ', $rightNames));
+            } elseif ($sort === 'total') {
+                $comparison = (float) $left['total'] <=> (float) $right['total'];
+            } elseif ($sort === 'statut') {
+                $comparison = strcasecmp((string) $left['statusLabel'], (string) $right['statusLabel']);
+            } else {
+                $comparison = (int) $leftAppointment->id <=> (int) $rightAppointment->id;
+            }
+
+            if ($comparison === 0) {
+                $comparison = (int) $leftAppointment->id <=> (int) $rightAppointment->id;
+            }
+            return $direction === 'desc' ? -$comparison : $comparison;
+        });
+
         $message = $this->session->get('rdv_status_message');
         $this->session->delete('rdv_status_message');
 
@@ -110,6 +153,8 @@ class RendezVousController
             'csrfToken' => $this->getCsrfToken(),
             'message' => is_string($message) ? $message : null,
             'isClient' => $role === 'client',
+            'sort' => $sort,
+            'direction' => $direction,
             'sidebarRole' => (string) $role,
             'activeNav' => 'appointments',
         ]);

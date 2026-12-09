@@ -29,9 +29,15 @@ class ServiceController
         if (!$this->authorize(['client', 'secretaire', 'admin', 'praticien'])) {
             return;
         }
+        $sortColumns = ['categorie', 'libelle', 'prix'];
+        $requestedSort = (string) ($this->app->request()->query->sort ?? 'categorie');
+        $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'categorie';
+        $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
         $this->app->render('services/index', [
-            'services' => $this->services->findAllWithCategory(),
+            'services' => $this->services->findAllWithCategory($sort, $direction),
             'canWrite' => $this->canWrite(),
+            'sort' => $sort,
+            'direction' => $direction,
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
             'sidebarRole' => (string) $this->session->get('user_role'),

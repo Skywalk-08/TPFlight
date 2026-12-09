@@ -45,12 +45,20 @@ class ServiceModel extends ActiveRecord
     }
 
     /** @return array<int, ActiveRecord> */
-    public function findAllWithCategory(): array
+    public function findAllWithCategory(string $sort, string $direction): array
     {
+        $columns = [
+            'categorie' => 'categorie.libelle',
+            'libelle' => 'service.libelle',
+            'prix' => 'service.prix',
+        ];
+        $orderBy = $columns[$sort] ?? $columns['categorie'];
+        $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
+
         return $this
             ->select('service.id, service.libelle, service.prix, categorie.libelle AS categorie_libelle, categorie.description AS categorie_description')
             ->join('categorie', 'categorie.id = service.categorie_id', 'INNER')
-            ->order('categorie.libelle ASC, service.libelle ASC')
+            ->order($orderBy . ' ' . $direction . ', service.id ASC')
             ->findAll();
     }
 

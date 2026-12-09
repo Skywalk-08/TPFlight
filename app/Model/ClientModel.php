@@ -25,14 +25,24 @@ class ClientModel
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function getClients(int $limit, int $offset): array
+    public function getClients(int $limit, int $offset, string $sort, string $direction): array
     {
+        $columns = [
+            'nom' => 'u.nom',
+            'prenom' => 'u.prenom',
+            'email' => 'u.email',
+            'genre' => 'f.genre',
+            'date_naissance' => 'f.date_naissance',
+            'description' => 'f.description',
+        ];
+        $orderBy = $columns[$sort] ?? $columns['nom'];
+        $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
         $stmt = $this->db->prepare(
             'SELECT u.id, u.nom, u.prenom, u.email, f.genre, f.date_naissance, f.description
              FROM utilisateur u
              INNER JOIN fiche_client f ON f.client_id = u.id
              WHERE u.role_id = :role
-             ORDER BY u.nom, u.prenom, u.id
+             ORDER BY ' . $orderBy . ' ' . $direction . ', u.id ASC
              LIMIT :limit OFFSET :offset'
         );
         $stmt->bindValue(':role', 'client', PDO::PARAM_STR);

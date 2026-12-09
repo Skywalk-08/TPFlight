@@ -1,3 +1,12 @@
+<?php
+$sortUrl = static function (string $column) use ($sort, $direction): string {
+    $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection]);
+};
+$pageUrl = static function (int $targetPage) use ($sort, $direction): string {
+    return '?' . http_build_query(['page' => $targetPage, 'sort' => $sort, 'direction' => $direction]);
+};
+?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -32,18 +41,20 @@
         <table>
             <thead>
                 <tr>
-                    <th scope="col">Nom & Prénom</th>
-                    <th scope="col">E-mail</th>
-                    <th scope="col">Genre</th>
-                    <th scope="col">Date de naissance</th>
-                    <th scope="col">Description</th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('nom'), ENT_QUOTES, 'UTF-8') ?>">Nom<?= $sort === 'nom' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('prenom'), ENT_QUOTES, 'UTF-8') ?>">Prénom<?= $sort === 'prenom' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('email'), ENT_QUOTES, 'UTF-8') ?>">E-mail<?= $sort === 'email' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('genre'), ENT_QUOTES, 'UTF-8') ?>">Genre<?= $sort === 'genre' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('date_naissance'), ENT_QUOTES, 'UTF-8') ?>">Date de naissance<?= $sort === 'date_naissance' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('description'), ENT_QUOTES, 'UTF-8') ?>">Description<?= $sort === 'description' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col">Actions</th>
                 </tr>
             </thead>
             <tbody>
             <?php foreach ($clients as $client): ?>
                 <tr>
-                    <td><a href="<?= htmlspecialchars("/clients/" . (int) $client['id'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?> <?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></a></td>
+                    <td><a href="<?= htmlspecialchars("/clients/" . (int) $client['id'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?></a></td>
+                    <td><?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['email'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['genre'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['date_naissance'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
@@ -52,7 +63,6 @@
                         <a href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>
                         <form method="post" action="/clients/<?= (int) $client['id'] ?>/delete"
                               onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
-                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars($csrfToken, ENT_QUOTES, 'UTF-8') ?>">
                             <button type="submit">Supprimer</button>
                         </form>
                     </td>
@@ -63,13 +73,13 @@
 
         <nav aria-label="Pagination">
             <?php if ($page > 1): ?>
-                <a href="?page=<?= $page - 1 ?>">Précédent</a>
+                <a href="<?= htmlspecialchars($pageUrl($page - 1), ENT_QUOTES, 'UTF-8') ?>">Précédent</a>
             <?php endif; ?>
 
             <span>Page <?= $page ?> sur <?= $totalPages ?></span>
 
             <?php if ($page < $totalPages): ?>
-                <a href="?page=<?= $page + 1 ?>">Suivant</a>
+                <a href="<?= htmlspecialchars($pageUrl($page + 1), ENT_QUOTES, 'UTF-8') ?>">Suivant</a>
             <?php endif; ?>
         </nav>
     <?php endif; ?>
