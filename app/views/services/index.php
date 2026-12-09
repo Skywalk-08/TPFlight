@@ -3,9 +3,20 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
     <title>Services dentaires</title>
 </head>
 <body>
+    <header class="site-header">
+        <a class="brand" href="/services">Cabinet dentaire</a>
+        <nav aria-label="Navigation principale">
+            <a href="/services">Soins</a>
+            <a href="/rendez-vous">Rendez-vous</a>
+            <?php if ($canWrite): ?><a href="/clients">Clients</a><?php endif; ?>
+            <a href="/auth/logout">Déconnexion</a>
+        </nav>
+    </header>
     <main>
         <h1>Services dentaires</h1>
         <?php if ($canWrite): ?>

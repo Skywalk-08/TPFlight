@@ -12,9 +12,23 @@ $escape = static function ($value): string {
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
     <title><?= !empty($isClient) ? 'Mes rendez-vous' : 'Gestion des rendez-vous' ?></title>
 </head>
 <body>
+<header class="site-header">
+    <a class="brand" href="/clients/dashboard">Cabinet dentaire</a>
+    <nav aria-label="Navigation principale">
+        <?php if (!empty($isClient)): ?>
+            <a href="/services">Soins</a>
+            <a href="/rendez-vous/booking">Demander un rendez-vous</a>
+        <?php else: ?>
+            <a href="/clients">Clients</a>
+            <a href="/services">Services</a>
+        <?php endif; ?>
+        <a href="/auth/logout">Déconnexion</a>
+    </nav>
+</header>
 <main>
     <h1><?= !empty($isClient) ? 'Mes rendez-vous' : 'Gestion des rendez-vous' ?></h1>
 
@@ -40,7 +54,7 @@ $escape = static function ($value): string {
                     <p>Client : <?= $escape($client->prenom . ' ' . $client->nom) ?> (<?= $escape($client->email) ?>)</p>
                 <?php endif; ?>
                 <p>Date : <?= $escape($appointment->date_heure) ?></p>
-                <p>Statut : <?= $escape($row['statusLabel']) ?></p>
+                <p>Statut : <span class="status-badge"><?= $escape($row['statusLabel']) ?></span></p>
 
                 <h3>Services</h3>
                 <ul>

@@ -12,6 +12,25 @@ if ($selectedServiceIds === []) {
     $selectedServiceIds = [''];
 }
 ?>
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
+    <title>Demander un rendez-vous</title>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" href="/clients/dashboard">Cabinet dentaire</a>
+    <nav aria-label="Navigation principale">
+        <a href="/services">Soins</a>
+        <a href="/rendez-vous">Mes rendez-vous</a>
+        <a href="/auth/logout">Déconnexion</a>
+    </nav>
+</header>
+<main>
 
 <h1>Demander un rendez-vous</h1>
 
@@ -109,3 +128,6 @@ if ($selectedServiceIds === []) {
 </form>
 
 <script src="/js/booking-rdv.js" defer></script>
+</main>
+</body>
+</html>

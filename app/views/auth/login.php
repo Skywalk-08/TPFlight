@@ -4,9 +4,17 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
     <title>Connexion</title>
 </head>
-<body>
+<body class="auth-page">
+    <header class="site-header">
+        <a class="brand" href="/">Cabinet dentaire</a>
+        <nav aria-label="Navigation principale">
+            <a href="/services">Soins</a>
+            <a href="/auth/inscription">Créer un compte</a>
+        </nav>
+    </header>
     <main>
         <h1>Connexion</h1>
 

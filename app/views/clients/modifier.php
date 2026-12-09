@@ -8,6 +8,8 @@ $escape = static function ($value): string {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
     <title>Modifier <?= $escape($client['prenom'] . ' ' . $client['nom']) ?></title>
 </head>
 <body>

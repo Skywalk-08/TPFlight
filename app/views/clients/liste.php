@@ -2,10 +2,21 @@
 <html lang="fr">
 <head>
     <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
     <title>Liste des clients</title>
 </head>
 <body>
+    <header class="site-header">
+        <a class="brand" href="/clients">Cabinet dentaire</a>
+        <nav aria-label="Navigation principale">
+            <a href="/clients">Clients</a>
+            <a href="/rendez-vous">Rendez-vous</a>
+            <a href="/services">Services</a>
+            <a href="/auth/logout">Déconnexion</a>
+        </nav>
+    </header>
     <h1>Liste des clients</h1>
     <p><a href="/rendez-vous">Gérer les rendez-vous</a></p>
 
