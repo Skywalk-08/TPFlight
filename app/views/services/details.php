@@ -7,8 +7,12 @@
     <link rel="stylesheet" href="/css/app.css">
     <title>Détail du service</title>
 </head>
-<body>
-    <main>
+<body class="app-page">
+    <div class="app-layout">
+        <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Détail du service</span><span class="topbar-caption">Catalogue des soins</span></header>
+    <main class="page-content">
         <p><a href="/services">Retour à la liste des services</a></p>
         <?php if ($canWrite): ?>
             <p><a href="/services/<?= (int) $service->id ?>/edit">Modifier ce service</a></p>
@@ -29,5 +33,7 @@
             <dd><?= number_format((float) $service->prix, 0, ',', ' ') ?> Ar</dd>
         </dl>
     </main>
+        </div>
+    </div>
 </body>
 </html>

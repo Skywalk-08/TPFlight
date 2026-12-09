@@ -13,8 +13,12 @@ $escape = static function ($value): string {
     <title>Détails du client — <?= $escape($client['prenom'] . ' ' . $client['nom']) ?></title>
    
 </head>
-<body>
-    <main>
+<body class="app-page">
+    <div class="app-layout">
+        <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Dossier client</span><span class="topbar-caption">Gestion des clients</span></header>
+    <main class="page-content">
         <p><a href="/clients">← Retour à la liste des clients</a></p>
         <h1><?= $escape($client['prenom'] . ' ' . $client['nom']) ?></h1>
 
@@ -39,5 +43,7 @@ $escape = static function ($value): string {
             <dd><?= nl2br($escape($client['description'] ?? 'Aucune description.')) ?></dd>
         </dl>
     </main>
+        </div>
+    </div>
 </body>
 </html>

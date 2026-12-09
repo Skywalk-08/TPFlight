@@ -21,16 +21,12 @@ if ($selectedServiceIds === []) {
     <link rel="stylesheet" href="/css/app.css">
     <title>Demander un rendez-vous</title>
 </head>
-<body>
-<header class="site-header">
-    <a class="brand" href="/clients/dashboard">Cabinet dentaire</a>
-    <nav aria-label="Navigation principale">
-        <a href="/services">Soins</a>
-        <a href="/rendez-vous">Mes rendez-vous</a>
-        <a href="/auth/logout">Déconnexion</a>
-    </nav>
-</header>
-<main>
+<body class="app-page">
+<div class="app-layout">
+    <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+    <div class="app-main">
+<header class="app-topbar"><span>Demander un rendez-vous</span><span class="topbar-caption">Espace client</span></header>
+<main class="page-content">
 
 <h1>Demander un rendez-vous</h1>
 
@@ -129,5 +125,7 @@ if ($selectedServiceIds === []) {
 
 <script src="/js/booking-rdv.js" defer></script>
 </main>
+</div>
+</div>
 </body>
 </html>

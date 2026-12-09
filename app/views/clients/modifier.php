@@ -12,8 +12,12 @@ $escape = static function ($value): string {
     <link rel="stylesheet" href="/css/app.css">
     <title>Modifier <?= $escape($client['prenom'] . ' ' . $client['nom']) ?></title>
 </head>
-<body>
-    <main>
+<body class="app-page">
+    <div class="app-layout">
+        <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Modifier un client</span><span class="topbar-caption">Gestion des clients</span></header>
+    <main class="page-content">
         <p><a href="/clients">← Retour à la liste des clients</a></p>
         <h1>Modifier <?= $escape($client['prenom'] . ' ' . $client['nom']) ?></h1>
 
@@ -68,5 +72,7 @@ $escape = static function ($value): string {
             <button type="submit">Enregistrer les modifications</button>
         </form>
     </main>
+        </div>
+    </div>
 </body>
 </html>

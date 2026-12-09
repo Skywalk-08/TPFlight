@@ -7,17 +7,12 @@
     <link rel="stylesheet" href="/css/app.css">
     <title>Espace administrateur</title>
 </head>
-<body>
-    <header class="site-header">
-        <a class="brand" href="/admin/dashboard">Cabinet dentaire</a>
-        <nav aria-label="Navigation principale">
-            <a href="/clients">Clients</a>
-            <a href="/rendez-vous">Rendez-vous</a>
-            <a href="/services">Services</a>
-            <a href="/auth/logout">Déconnexion</a>
-        </nav>
-    </header>
-    <main>
+<body class="app-page">
+    <div class="app-layout">
+        <?php $sidebarRole = 'admin'; $activeNav = 'dashboard'; require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Tableau de bord</span><span class="topbar-caption">Espace administrateur</span></header>
+    <main class="page-content">
         <p class="eyebrow">Espace administrateur</p>
         <h1>Bienvenue dans votre espace</h1>
         <p>Gérez les clients, les rendez-vous et les services du cabinet.</p>
@@ -39,5 +34,7 @@
             </article>
         </section>
     </main>
+        </div>
+    </div>
 </body>
 </html>

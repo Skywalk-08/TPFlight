@@ -7,16 +7,12 @@
     <link rel="stylesheet" href="/css/app.css">
     <title>Mon espace client</title>
 </head>
-<body>
-    <header class="site-header">
-        <a class="brand" href="/clients/dashboard">Cabinet dentaire</a>
-        <nav aria-label="Navigation principale">
-            <a href="/services">Soins</a>
-            <a href="/rendez-vous">Mes rendez-vous</a>
-            <a href="/auth/logout">Déconnexion</a>
-        </nav>
-    </header>
-    <main>
+<body class="app-page">
+    <div class="app-layout">
+        <?php $sidebarRole = 'client'; $activeNav = 'dashboard'; require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Tableau de bord</span><span class="topbar-caption">Espace client</span></header>
+    <main class="page-content">
         <h1>Bienvenue <?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></h1>
         <h2>Mes informations</h2>
         <dl>
@@ -36,5 +32,7 @@
         <p><a href="/rendez-vous">Mes rendez-vous</a> · <a href="/rendez-vous/booking">Demander un rendez-vous</a></p>
         <p><a href="/auth/logout">Se déconnecter</a></p>
     </main>
+        </div>
+    </div>
 </body>
 </html>

@@ -7,8 +7,12 @@
     <link rel="stylesheet" href="/css/app.css">
     <title><?= $service === null ? 'Créer un service' : 'Modifier un service' ?></title>
 </head>
-<body>
-    <main>
+<body class="app-page">
+    <div class="app-layout">
+        <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Gestion des services</span><span class="topbar-caption">Catalogue des soins</span></header>
+    <main class="page-content">
         <p><a href="/services">Retour à la liste des services</a></p>
         <h1><?= $service === null ? 'Créer un service' : 'Modifier un service' ?></h1>
 
@@ -42,5 +46,7 @@
             <button type="submit"><?= $service === null ? 'Créer' : 'Enregistrer' ?></button>
         </form>
     </main>
+        </div>
+    </div>
 </body>
 </html>

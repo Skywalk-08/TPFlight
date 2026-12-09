@@ -15,16 +15,12 @@ $escape = static function ($value): string {
     <link rel="stylesheet" href="/css/app.css">
     <title>Détail du rendez-vous #<?= $escape($appointment->id) ?></title>
 </head>
-<body>
-<header class="site-header">
-    <a class="brand" href="/clients/dashboard">Cabinet dentaire</a>
-    <nav aria-label="Navigation principale">
-        <a href="/rendez-vous">Rendez-vous</a>
-        <a href="/services">Services</a>
-        <a href="/auth/logout">Déconnexion</a>
-    </nav>
-</header>
-<main>
+<body class="app-page">
+<div class="app-layout">
+    <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+    <div class="app-main">
+<header class="app-topbar"><span>Détail du rendez-vous</span><span class="topbar-caption">Cabinet dentaire</span></header>
+<main class="page-content">
     <p><a href="/rendez-vous">Retour à la liste des rendez-vous</a></p>
     <h1>Rendez-vous #<?= $escape($appointment->id) ?></h1>
 
@@ -102,5 +98,7 @@ $escape = static function ($value): string {
         <?php endif; ?>
     </section>
 </main>
+</div>
+</div>
 </body>
 </html>
