@@ -74,5 +74,6 @@
 
         <p>Vous avez déjà un compte ? <a href="/auth/login">Se connecter</a></p>
     </main>
+    <script src="/js/form-submit.js" defer></script>
 </body>
 </html>

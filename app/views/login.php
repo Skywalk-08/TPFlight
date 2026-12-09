@@ -12,5 +12,6 @@
         <button type="submit">Se connecter</button>
     </form>
     <a href="">Créer un compte</a>
+    <script src="/js/form-submit.js" defer></script>
 </body>
 </html>

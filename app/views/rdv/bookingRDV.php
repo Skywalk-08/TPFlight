@@ -129,6 +129,7 @@ $errors = isset($errors) && is_array($errors) ? $errors : [];
     <button type="submit" <?= empty($services) ? 'disabled' : '' ?>>Envoyer la demande</button>
 </form>
 
+<script src="/js/form-submit.js" defer></script>
 <script src="/js/booking-rdv.js" defer></script>
 </main>
 </div>

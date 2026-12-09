@@ -38,5 +38,6 @@
 
         <p>Vous n'avez pas encore de compte ? <a href="/auth/inscription">Créer un compte</a></p>
     </main>
+    <script src="/js/form-submit.js" defer></script>
 </body>
 </html>

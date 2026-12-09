@@ -33,6 +33,7 @@
             <dd><?= number_format((float) $service->prix, 0, ',', ' ') ?> Ar</dd>
         </dl>
     </main>
+    <script src="/js/form-submit.js" defer></script>
         </div>
     </div>
 </body>

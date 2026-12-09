@@ -77,6 +77,7 @@ $escape = static function ($value): string {
             <button type="submit">Enregistrer les modifications</button>
         </form>
     </main>
+    <script src="/js/form-submit.js" defer></script>
         </div>
     </div>
 </body>

@@ -104,6 +104,7 @@ $statusValues = isset($statusValues) && is_array($statusValues) ? $statusValues 
         </div>
     <?php endif; ?>
 </main>
+<script src="/js/form-submit.js" defer></script>
 </div>
 </div>
 </body>

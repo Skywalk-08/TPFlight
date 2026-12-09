@@ -48,6 +48,7 @@
             <button type="submit"><?= $service === null ? 'Créer' : 'Enregistrer' ?></button>
         </form>
     </main>
+    <script src="/js/form-submit.js" defer></script>
         </div>
     </div>
 </body>
