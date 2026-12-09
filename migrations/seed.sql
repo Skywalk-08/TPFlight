@@ -91,17 +91,29 @@ INSERT INTO rendez_vous_statut (id, libelle) VALUES
     (4, 'Annulé'),
     (5, 'Absent');
 
-INSERT INTO rendez_vous (id, date_heure, client_id, service_id, rendez_vous_statut_id) VALUES
-    (1, '2026-12-02 09:00:00', 4, 2, 3),
-    (2, '2026-12-03 10:30:00', 5, 1, 3),
-    (3, '2026-12-05 14:00:00', 6, 3, 4),
-    (4, '2026-12-07 08:30:00', 7, 1, 5),
-    (5, '2026-12-08 09:30:00', 5, 3, 2),
-    (6, '2026-12-08 11:00:00', 8, 6, 2),
-    (7, '2026-12-09 15:00:00', 9, 2, 1),
-    (8, '2026-12-11 10:00:00', 4, 1, 1),
-    (9, '2026-12-12 13:30:00', 6, 1, 2),
-    (10, '2026-12-15 08:30:00', 7, 2, 1);
+INSERT INTO rendez_vous (id, date_heure, client_id, rendez_vous_statut_id) VALUES
+    (1, '2026-12-02 09:00:00', 4, 3),
+    (2, '2026-12-03 10:30:00', 5, 3),
+    (3, '2026-12-05 14:00:00', 6, 4),
+    (4, '2026-12-07 08:30:00', 7, 5),
+    (5, '2026-12-08 09:30:00', 5, 2),
+    (6, '2026-12-08 11:00:00', 8, 2),
+    (7, '2026-12-09 15:00:00', 9, 1),
+    (8, '2026-12-11 10:00:00', 4, 1),
+    (9, '2026-12-12 13:30:00', 6, 2),
+    (10, '2026-12-15 08:30:00', 7, 1);
+
+INSERT INTO rendez_vous_details (id, rendez_vous_id, service_id) VALUES
+    (1, 1, 2),
+    (2, 2, 1),
+    (3, 3, 3),
+    (4, 4, 1),
+    (5, 5, 3),
+    (6, 6, 6),
+    (7, 7, 2),
+    (8, 8, 1),
+    (9, 9, 1),
+    (10, 10, 2);
 
 -- Historique chronologique des changements de statut.
 INSERT INTO historique_rendez_vous (id, rendez_vous_id, date_heure, rendez_vous_statut_id) VALUES

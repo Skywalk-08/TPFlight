@@ -24,6 +24,7 @@
             <dt>Description</dt>
             <dd><?= htmlspecialchars($fiche['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></dd>
         </dl>
+        <p><a href="/rendez-vous">Mes rendez-vous</a> · <a href="/rendez-vous/booking">Demander un rendez-vous</a></p>
         <p><a href="/auth/logout">Se déconnecter</a></p>
     </main>
 </body>
