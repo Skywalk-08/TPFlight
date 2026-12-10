@@ -5,7 +5,7 @@ declare(strict_types=1);
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
-$sortUrl = static function (string $column) use ($sort, $direction, $statusFilter, $dateFrom, $dateTo, $timeFrom, $timeTo, $serviceFilter, $minTotal, $maxTotal): string {
+$sortUrl = static function (string $column) use ($sort, $direction, $statusFilter, $dateFrom, $dateTo, $timeFrom, $timeTo, $serviceFilter, $minTotal, $maxTotal, $search): string {
     $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
     return '?' . http_build_query([
         'sort' => $column,
@@ -18,6 +18,7 @@ $sortUrl = static function (string $column) use ($sort, $direction, $statusFilte
         'service_id' => $serviceFilter,
         'min_total' => $minTotal,
         'max_total' => $maxTotal,
+        'q' => $search,
     ]);
 };
 $sortLabel = static function (string $column, string $label) use ($sort, $direction): string {
@@ -52,6 +53,8 @@ $sortLabel = static function (string $column, string $label) use ($sort, $direct
     <form method="get" action="/rendez-vous">
         <input type="hidden" name="sort" value="<?= $escape($sort) ?>">
         <input type="hidden" name="direction" value="<?= $escape($direction) ?>">
+        <label for="search">Rechercher un rendez-vous</label>
+        <input type="search" id="search" name="q" value="<?= $escape($search) ?>" placeholder="Client, service, statut, numéro…">
         <label for="date_from">Date minimum</label>
         <input type="date" id="date_from" name="date_from" value="<?= $escape($dateFrom) ?>">
         <label for="date_to">Date maximum</label>
@@ -81,9 +84,18 @@ $sortLabel = static function (string $column, string $label) use ($sort, $direct
         <button type="submit">Filtrer</button>
         <a href="/rendez-vous">Effacer les filtres</a>
     </form>
+    <script>
+        const searchInput = document.getElementById('search');
+        let searchDelay;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchDelay);
+            searchDelay = setTimeout(() => searchInput.form.requestSubmit(), 400);
+        });
+    </script>
 
     <?php if (empty($appointments)): ?>
-        <p>Aucun rendez-vous à afficher.</p>
+        <?php $hasAppointmentCriteria = $search !== '' || $statusFilter !== null || $dateFrom !== '' || $dateTo !== '' || $timeFrom !== '' || $timeTo !== '' || $serviceFilter !== null || $minTotal !== null || $maxTotal !== null; ?>
+        <p><?= $hasAppointmentCriteria ? 'Aucun rendez-vous ne correspond à la recherche et aux filtres.' : 'Aucun rendez-vous à afficher.' ?></p>
     <?php else: ?>
         <div class="table-responsive">
             <table class="appointments-table">

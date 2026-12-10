@@ -33,6 +33,7 @@ class ServiceController
         $requestedSort = (string) ($this->app->request()->query->sort ?? 'categorie');
         $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'categorie';
         $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $search = substr(trim((string) ($this->app->request()->query->q ?? '')), 0, 100);
         $categories = $this->services->categories();
         $categoryId = filter_var($this->app->request()->query->categorie_id ?? null, FILTER_VALIDATE_INT);
         $categoryId = $categoryId !== false && $this->services->categoryExists((int) $categoryId)
@@ -46,11 +47,12 @@ class ServiceController
             [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
         }
         $this->app->render('services/index', [
-            'services' => $this->services->findAllWithCategory($sort, $direction, $categoryId, $minPrice, $maxPrice),
+            'services' => $this->services->findAllWithCategory($sort, $direction, $categoryId, $minPrice, $maxPrice, $search),
             'categories' => $categories,
             'categoryId' => $categoryId,
             'minPrice' => $minPrice,
             'maxPrice' => $maxPrice,
+            'search' => $search,
             'canWrite' => $this->canWrite(),
             'sort' => $sort,
             'direction' => $direction,

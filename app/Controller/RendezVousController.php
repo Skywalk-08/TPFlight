@@ -72,6 +72,7 @@ class RendezVousController
         $requestedSort = (string) ($this->app->request()->query->sort ?? 'date_heure');
         $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'date_heure';
         $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $search = substr(trim((string) ($this->app->request()->query->q ?? '')), 0, 100);
 
         $statusesByLabel = [];
         $statusIds = [];
@@ -159,6 +160,30 @@ class RendezVousController
                     continue;
                 }
             }
+            if ($search !== '') {
+                $client = $appointment->client;
+                $searchableValues = [
+                    (string) $appointment->id,
+                    (string) $appointment->date_heure,
+                    $currentLabel,
+                    $client ? (string) $client->nom : '',
+                    $client ? (string) $client->prenom : '',
+                    $client ? (string) $client->email : '',
+                ];
+                foreach ($details as $detail) {
+                    $searchableValues[] = $detail->service ? (string) $detail->service->libelle : '';
+                }
+                $matchesSearch = false;
+                foreach ($searchableValues as $searchableValue) {
+                    if (stripos($searchableValue, $search) !== false) {
+                        $matchesSearch = true;
+                        break;
+                    }
+                }
+                if (!$matchesSearch) {
+                    continue;
+                }
+            }
             $total = (new RendezVousDetailsModel($this->db))
                 ->calculateTotalForAppointment((int) $appointment->id);
             if ($minTotal !== null && (float) $total < $minTotal) {
@@ -227,6 +252,7 @@ class RendezVousController
             'isClient' => $role === 'client',
             'sort' => $sort,
             'direction' => $direction,
+            'search' => $search,
             'statusFilter' => $statusFilter,
             'dateFrom' => $dateFrom,
             'dateTo' => $dateTo,
