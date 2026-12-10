@@ -198,7 +198,7 @@ Une ligne par séance de travail.
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
 | 7/12/2026 | 4h | modele de base de données liste clients avec pagination et page d'erreur 404 | CRUD client | reflexion sur le modele de base de données |
-| 8/12/2026 |  | CRUD client et authentification | css des pages et adaptation de la maquette | création d'un client et protection des routes |
+| 8/12/2026 | 4h | CRUD client et authentification | css des pages et adaptation de la maquette | création d'un client et protection des routes |
 
 ---
 

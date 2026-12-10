@@ -16,26 +16,73 @@ class ClientModel
         $this->db = $db;
     }
 
-    public function countClients(): int
+    public function countClients(?string $genre = null, ?int $minAge = null, ?int $maxAge = null): int
     {
-        $stmt = $this->db->prepare('SELECT COUNT(*) FROM utilisateur WHERE role_id = :role');
-        $stmt->execute(['role' => 'client']);
+        $age = "(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', f.date_naissance) AS INTEGER) - (strftime('%m-%d', 'now') < strftime('%m-%d', f.date_naissance)))";
+        $sql = 'SELECT COUNT(*) FROM utilisateur u INNER JOIN fiche_client f ON f.client_id = u.id WHERE u.role_id = :role';
+        $params = ['role' => 'client'];
+        if ($genre !== null) {
+            $sql .= ' AND f.genre = :genre';
+            $params['genre'] = $genre;
+        }
+        if ($minAge !== null) {
+            $sql .= ' AND ' . $age . ' >= :min_age';
+            $params['min_age'] = $minAge;
+        }
+        if ($maxAge !== null) {
+            $sql .= ' AND ' . $age . ' <= :max_age';
+            $params['max_age'] = $maxAge;
+        }
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
 
         return (int) $stmt->fetchColumn();
     }
 
     /** @return array<int, array<string, mixed>> */
-    public function getClients(int $limit, int $offset): array
+    public function getClients(
+        int $limit,
+        int $offset,
+        string $sort,
+        string $direction,
+        ?string $genre = null,
+        ?int $minAge = null,
+        ?int $maxAge = null
+    ): array
     {
-        $stmt = $this->db->prepare(
-            'SELECT u.id, u.nom, u.prenom, u.email, f.genre, f.date_naissance, f.description
+        $age = "(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', f.date_naissance) AS INTEGER) - (strftime('%m-%d', 'now') < strftime('%m-%d', f.date_naissance)))";
+        $columns = [
+            'nom' => 'u.nom',
+            'prenom' => 'u.prenom',
+            'email' => 'u.email',
+            'genre' => 'f.genre',
+            'age' => 'age',
+            'description' => 'f.description',
+        ];
+        $orderBy = $columns[$sort] ?? $columns['nom'];
+        $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, f.genre, f.date_naissance, ' . $age . ' AS age, f.description
              FROM utilisateur u
              INNER JOIN fiche_client f ON f.client_id = u.id
-             WHERE u.role_id = :role
-             ORDER BY u.nom, u.prenom, u.id
-             LIMIT :limit OFFSET :offset'
-        );
-        $stmt->bindValue(':role', 'client', PDO::PARAM_STR);
+             WHERE u.role_id = :role';
+        $params = ['role' => 'client'];
+        if ($genre !== null) {
+            $sql .= ' AND f.genre = :genre';
+            $params['genre'] = $genre;
+        }
+        if ($minAge !== null) {
+            $sql .= ' AND ' . $age . ' >= :min_age';
+            $params['min_age'] = $minAge;
+        }
+        if ($maxAge !== null) {
+            $sql .= ' AND ' . $age . ' <= :max_age';
+            $params['max_age'] = $maxAge;
+        }
+        $sql .= ' ORDER BY ' . $orderBy . ' ' . $direction . ', u.id ASC LIMIT :limit OFFSET :offset';
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
