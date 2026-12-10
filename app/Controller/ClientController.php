@@ -35,6 +35,7 @@ class ClientController
         $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'nom';
         $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
         $page = max(1, (int) ($this->app->request()->query->page ?? 1));
+        $search = substr(trim((string) ($this->app->request()->query->q ?? '')), 0, 100);
         $genre = strtolower((string) ($this->app->request()->query->genre ?? ''));
         $genreFilter = in_array($genre, ['femme', 'homme', 'autre'], true) ? $genre : '';
         $minAge = filter_var($this->app->request()->query->min_age ?? null, FILTER_VALIDATE_INT);
@@ -44,11 +45,11 @@ class ClientController
         if ($minAge !== null && $maxAge !== null && $minAge > $maxAge) {
             [$minAge, $maxAge] = [$maxAge, $minAge];
         }
-        $totalPages = max(1, (int) ceil($this->clients->countClients($genreFilter ?: null, $minAge, $maxAge) / $perPage));
+        $totalPages = max(1, (int) ceil($this->clients->countClients($genreFilter ?: null, $minAge, $maxAge, $search) / $perPage));
         $page = min($page, $totalPages);
 
         $this->app->render('clients/liste', [
-            'clients' => $this->clients->getClients($perPage, ($page - 1) * $perPage, $sort, $direction, $genreFilter ?: null, $minAge, $maxAge),
+            'clients' => $this->clients->getClients($perPage, ($page - 1) * $perPage, $sort, $direction, $genreFilter ?: null, $minAge, $maxAge, $search),
             'page' => $page,
             'totalPages' => $totalPages,
             'sort' => $sort,
@@ -56,6 +57,7 @@ class ClientController
             'genreFilter' => $genreFilter,
             'minAge' => $minAge,
             'maxAge' => $maxAge,
+            'search' => $search,
             'updated' => (string) ($this->app->request()->query->updated ?? '') === '1',
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',

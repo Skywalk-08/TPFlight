@@ -95,8 +95,8 @@ un utilisateur ne peut voir et modifier uniquement ses réservations
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
 | Tri par colonne sur l'ensemble des données (côté serveur) | [X] | 09/12/2026 | ETU 1 |
-| Recherche textuelle avec délai de déclenchement | [ ] | … | … |
-| Filtres (statut, date, catégorie) | [ ] | … | … |
+| Recherche textuelle avec délai de déclenchement | [X] | 10/12/2026 | ETU 1 |
+| Filtres (statut, date, catégorie) | [X] | 10/12/2026 | ETU 1 |
 | Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
 | Message clair quand aucun résultat ne correspond | [ ] | … | … |
 

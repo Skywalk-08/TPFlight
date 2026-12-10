@@ -45,7 +45,7 @@ class ServiceModel extends ActiveRecord
     }
 
     /** @return array<int, ActiveRecord> */
-    public function findAllWithCategory(string $sort, string $direction, ?int $categoryId = null, ?float $minPrice = null, ?float $maxPrice = null): array
+    public function findAllWithCategory(string $sort, string $direction, ?int $categoryId = null, ?float $minPrice = null, ?float $maxPrice = null, string $search = ''): array
     {
         $columns = [
             'categorie' => 'categorie.libelle',
@@ -67,6 +67,12 @@ class ServiceModel extends ActiveRecord
         }
         if ($maxPrice !== null) {
             $query->lte('prix', $maxPrice);
+        }
+        if ($search !== '') {
+            $query->startWrap()
+                ->like('service.libelle', '%' . $search . '%', 'OR')
+                ->like('categorie.libelle', '%' . $search . '%', 'OR')
+                ->endWrap('AND');
         }
         return $query->findAll();
     }

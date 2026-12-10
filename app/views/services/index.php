@@ -1,7 +1,7 @@
 <?php
-$sortUrl = static function (string $column) use ($sort, $direction, $categoryId, $minPrice, $maxPrice): string {
+$sortUrl = static function (string $column) use ($sort, $direction, $categoryId, $minPrice, $maxPrice, $search): string {
     $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
-    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection, 'categorie_id' => $categoryId, 'min_price' => $minPrice, 'max_price' => $maxPrice]);
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection, 'categorie_id' => $categoryId, 'min_price' => $minPrice, 'max_price' => $maxPrice, 'q' => $search]);
 };
 ?>
 <!doctype html>
@@ -29,6 +29,8 @@ $sortUrl = static function (string $column) use ($sort, $direction, $categoryId,
         <form method="get" action="/services">
             <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
             <input type="hidden" name="direction" value="<?= htmlspecialchars($direction, ENT_QUOTES, 'UTF-8') ?>">
+            <label for="search">Rechercher un service</label>
+            <input type="search" id="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom du service ou catégorie…">
             <label for="categorie_id">Filtrer par catégorie</label>
             <select id="categorie_id" name="categorie_id">
                 <option value="">Toutes les catégories</option>
@@ -45,9 +47,17 @@ $sortUrl = static function (string $column) use ($sort, $direction, $categoryId,
             <button type="submit">Filtrer</button>
             <a href="/services">Effacer les filtres</a>
         </form>
+        <script>
+            const searchInput = document.getElementById('search');
+            let searchDelay;
+            searchInput.addEventListener('input', () => {
+                clearTimeout(searchDelay);
+                searchDelay = setTimeout(() => searchInput.form.requestSubmit(), 400);
+            });
+        </script>
 
         <?php if (empty($services)): ?>
-            <p>Aucun service n’est disponible pour le moment.</p>
+            <p><?= $search !== '' ? 'Aucun service ne correspond à la recherche et aux filtres.' : 'Aucun service n’est disponible pour le moment.' ?></p>
         <?php else: ?>
             <div class="table-responsive">
                 <table>
