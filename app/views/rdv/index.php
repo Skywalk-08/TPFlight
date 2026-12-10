@@ -5,9 +5,20 @@ declare(strict_types=1);
 $escape = static function ($value): string {
     return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 };
-$sortUrl = static function (string $column) use ($sort, $direction): string {
+$sortUrl = static function (string $column) use ($sort, $direction, $statusFilter, $dateFrom, $dateTo, $timeFrom, $timeTo, $serviceFilter, $minTotal, $maxTotal): string {
     $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
-    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection]);
+    return '?' . http_build_query([
+        'sort' => $column,
+        'direction' => $nextDirection,
+        'status' => $statusFilter,
+        'date_from' => $dateFrom,
+        'date_to' => $dateTo,
+        'time_from' => $timeFrom,
+        'time_to' => $timeTo,
+        'service_id' => $serviceFilter,
+        'min_total' => $minTotal,
+        'max_total' => $maxTotal,
+    ]);
 };
 $sortLabel = static function (string $column, string $label) use ($sort, $direction): string {
     return $label . ($sort === $column ? ($direction === 'asc' ? ' ↑' : ' ↓') : '');
@@ -37,6 +48,39 @@ $sortLabel = static function (string $column, string $label) use ($sort, $direct
     <?php if (!empty($isClient)): ?>
         <p><a href="/rendez-vous/booking">Demander un rendez-vous</a></p>
     <?php endif; ?>
+
+    <form method="get" action="/rendez-vous">
+        <input type="hidden" name="sort" value="<?= $escape($sort) ?>">
+        <input type="hidden" name="direction" value="<?= $escape($direction) ?>">
+        <label for="date_from">Date minimum</label>
+        <input type="date" id="date_from" name="date_from" value="<?= $escape($dateFrom) ?>">
+        <label for="date_to">Date maximum</label>
+        <input type="date" id="date_to" name="date_to" value="<?= $escape($dateTo) ?>">
+        <label for="time_from">Heure minimum</label>
+        <input type="time" id="time_from" name="time_from" value="<?= $escape($timeFrom) ?>">
+        <label for="time_to">Heure maximum</label>
+        <input type="time" id="time_to" name="time_to" value="<?= $escape($timeTo) ?>">
+        <label for="service_id">Service</label>
+        <select id="service_id" name="service_id">
+            <option value="">Tous les services</option>
+            <?php foreach ($serviceOptions as $serviceOption): ?>
+                <option value="<?= $escape($serviceOption->id) ?>" <?= $serviceFilter === (int) $serviceOption->id ? 'selected' : '' ?>><?= $escape($serviceOption->libelle) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <label for="min_total">Total minimum (Ar)</label>
+        <input type="number" id="min_total" name="min_total" min="0" step="0.01" value="<?= $minTotal === null ? '' : $escape($minTotal) ?>">
+        <label for="max_total">Total maximum (Ar)</label>
+        <input type="number" id="max_total" name="max_total" min="0" step="0.01" value="<?= $maxTotal === null ? '' : $escape($maxTotal) ?>">
+        <label for="status">Statut</label>
+        <select id="status" name="status">
+            <option value="">Tous les statuts</option>
+            <?php foreach ($statuses as $status): ?>
+                <option value="<?= $escape($status['id']) ?>" <?= $statusFilter === $status['id'] ? 'selected' : '' ?>><?= $escape($status['libelle']) ?></option>
+            <?php endforeach; ?>
+        </select>
+        <button type="submit">Filtrer</button>
+        <a href="/rendez-vous">Effacer les filtres</a>
+    </form>
 
     <?php if (empty($appointments)): ?>
         <p>Aucun rendez-vous à afficher.</p>

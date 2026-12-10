@@ -30,20 +30,32 @@ class ClientController
         }
 
         $perPage = 2;
-        $sortColumns = ['nom', 'prenom', 'email', 'genre', 'date_naissance', 'description'];
+        $sortColumns = ['nom', 'prenom', 'email', 'genre', 'age', 'description'];
         $requestedSort = (string) ($this->app->request()->query->sort ?? 'nom');
         $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'nom';
         $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
         $page = max(1, (int) ($this->app->request()->query->page ?? 1));
-        $totalPages = max(1, (int) ceil($this->clients->countClients() / $perPage));
+        $genre = strtolower((string) ($this->app->request()->query->genre ?? ''));
+        $genreFilter = in_array($genre, ['femme', 'homme', 'autre'], true) ? $genre : '';
+        $minAge = filter_var($this->app->request()->query->min_age ?? null, FILTER_VALIDATE_INT);
+        $maxAge = filter_var($this->app->request()->query->max_age ?? null, FILTER_VALIDATE_INT);
+        $minAge = $minAge !== false && $minAge >= 0 && $minAge <= 120 ? $minAge : null;
+        $maxAge = $maxAge !== false && $maxAge >= 0 && $maxAge <= 120 ? $maxAge : null;
+        if ($minAge !== null && $maxAge !== null && $minAge > $maxAge) {
+            [$minAge, $maxAge] = [$maxAge, $minAge];
+        }
+        $totalPages = max(1, (int) ceil($this->clients->countClients($genreFilter ?: null, $minAge, $maxAge) / $perPage));
         $page = min($page, $totalPages);
 
         $this->app->render('clients/liste', [
-            'clients' => $this->clients->getClients($perPage, ($page - 1) * $perPage, $sort, $direction),
+            'clients' => $this->clients->getClients($perPage, ($page - 1) * $perPage, $sort, $direction, $genreFilter ?: null, $minAge, $maxAge),
             'page' => $page,
             'totalPages' => $totalPages,
             'sort' => $sort,
             'direction' => $direction,
+            'genreFilter' => $genreFilter,
+            'minAge' => $minAge,
+            'maxAge' => $maxAge,
             'updated' => (string) ($this->app->request()->query->updated ?? '') === '1',
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',

@@ -1,10 +1,10 @@
 <?php
-$sortUrl = static function (string $column) use ($sort, $direction): string {
+$sortUrl = static function (string $column) use ($sort, $direction, $genreFilter, $minAge, $maxAge): string {
     $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
-    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection]);
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection, 'genre' => $genreFilter, 'min_age' => $minAge, 'max_age' => $maxAge]);
 };
-$pageUrl = static function (int $targetPage) use ($sort, $direction): string {
-    return '?' . http_build_query(['page' => $targetPage, 'sort' => $sort, 'direction' => $direction]);
+$pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilter, $minAge, $maxAge): string {
+    return '?' . http_build_query(['page' => $targetPage, 'sort' => $sort, 'direction' => $direction, 'genre' => $genreFilter, 'min_age' => $minAge, 'max_age' => $maxAge]);
 };
 ?>
 <!doctype html>
@@ -24,6 +24,24 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction): string {
     <main class="page-content">
     <h1>Liste des clients</h1>
     <p><a href="/rendez-vous">Gérer les rendez-vous</a></p>
+
+    <form method="get" action="/clients">
+        <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
+        <input type="hidden" name="direction" value="<?= htmlspecialchars($direction, ENT_QUOTES, 'UTF-8') ?>">
+        <label for="genre">Genre</label>
+        <select id="genre" name="genre">
+            <option value="">Tous</option>
+            <?php foreach (['femme' => 'Femme', 'homme' => 'Homme', 'autre' => 'Autre'] as $genreValue => $genreLabel): ?>
+                <option value="<?= $genreValue ?>" <?= $genreFilter === $genreValue ? 'selected' : '' ?>><?= $genreLabel ?></option>
+            <?php endforeach; ?>
+        </select>
+        <label for="min_age">Âge minimum</label>
+        <input type="number" id="min_age" name="min_age" min="0" max="120" value="<?= $minAge === null ? '' : (int) $minAge ?>">
+        <label for="max_age">Âge maximum</label>
+        <input type="number" id="max_age" name="max_age" min="0" max="120" value="<?= $maxAge === null ? '' : (int) $maxAge ?>">
+        <button type="submit">Filtrer</button>
+        <a href="/clients">Effacer les filtres</a>
+    </form>
 
     <?php if ($updated): ?>
         <p role="status">Le client a ete modifie avec succes.</p>
@@ -45,7 +63,7 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction): string {
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('prenom'), ENT_QUOTES, 'UTF-8') ?>">Prénom<?= $sort === 'prenom' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('email'), ENT_QUOTES, 'UTF-8') ?>">E-mail<?= $sort === 'email' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('genre'), ENT_QUOTES, 'UTF-8') ?>">Genre<?= $sort === 'genre' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
-                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('date_naissance'), ENT_QUOTES, 'UTF-8') ?>">Date de naissance<?= $sort === 'date_naissance' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('age'), ENT_QUOTES, 'UTF-8') ?>">Âge<?= $sort === 'age' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('description'), ENT_QUOTES, 'UTF-8') ?>">Description<?= $sort === 'description' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col">Actions</th>
                 </tr>
@@ -57,7 +75,7 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction): string {
                     <td><?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['email'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['genre'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
-                    <td><?= htmlspecialchars($client['date_naissance'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
+                    <td><?= (int) $client['age'] ?> ans</td>
                     <td><?= htmlspecialchars($client['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                     <td>
                         <a href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>

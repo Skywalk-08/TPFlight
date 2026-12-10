@@ -45,7 +45,7 @@ class ServiceModel extends ActiveRecord
     }
 
     /** @return array<int, ActiveRecord> */
-    public function findAllWithCategory(string $sort, string $direction): array
+    public function findAllWithCategory(string $sort, string $direction, ?int $categoryId = null, ?float $minPrice = null, ?float $maxPrice = null): array
     {
         $columns = [
             'categorie' => 'categorie.libelle',
@@ -55,11 +55,20 @@ class ServiceModel extends ActiveRecord
         $orderBy = $columns[$sort] ?? $columns['categorie'];
         $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
 
-        return $this
+        $query = $this
             ->select('service.id, service.libelle, service.prix, categorie.libelle AS categorie_libelle, categorie.description AS categorie_description')
             ->join('categorie', 'categorie.id = service.categorie_id', 'INNER')
-            ->order($orderBy . ' ' . $direction . ', service.id ASC')
-            ->findAll();
+            ->order($orderBy . ' ' . $direction . ', service.id ASC');
+        if ($categoryId !== null) {
+            $query->eq('categorie_id', $categoryId);
+        }
+        if ($minPrice !== null) {
+            $query->gte('prix', $minPrice);
+        }
+        if ($maxPrice !== null) {
+            $query->lte('prix', $maxPrice);
+        }
+        return $query->findAll();
     }
 
     public function findByIdWithCategory(int $id): ?ActiveRecord
