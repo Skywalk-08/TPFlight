@@ -8,23 +8,68 @@
  * @var \App\Utils\Config $config
  */
 
-use App\Controller\HomeController;
-use App\Controller\PostController;
+use App\Controller\ClientController;
+use App\Controller\AuthController;
+use App\Controller\DashboardController;
+use App\Controller\AssetController;
+use App\Controller\RendezVousController;
+use App\Controller\ServiceController;
+use App\Middleware\AuthenticatedMiddleware;
+use App\Middleware\ClientAccessMiddleware;
+use App\Middleware\ClientsAccessMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
 
 $router->group('', function (Router $router) use ($config) {
-    $router->get('/', [HomeController::class, 'index']);
+    $router->get('/services/new', [ServiceController::class, 'create']);
+    $router->post('/services/new', [ServiceController::class, 'create']);
+    $router->get('/services/@id/edit', [ServiceController::class, 'edit']);
+    $router->post('/services/@id/edit', [ServiceController::class, 'edit']);
+    $router->post('/services/@id/delete', [ServiceController::class, 'delete']);
+    $router->get('/services/@id', [ServiceController::class, 'details']);
+    $router->get('/services', [ServiceController::class, 'index']);
 
-    // Posts demo requires SimplePdo (PostController). Skip when DB is disabled.
-    if (DatabaseFactory::isEnabled($config)) {
-        $router->get('/posts', [PostController::class, 'index']);
-        $router->get('/posts/@id:[0-9]+', [PostController::class, 'show']);
+    $router->group('/rendez-vous', function (Router $router) {
+        $router->get('', [RendezVousController::class, 'index']);
+        $router->get('/@id/status', [RendezVousController::class, 'statusGet']);
+        $router->post('/@id/status', [RendezVousController::class, 'changeStatus']);
+    }, [AuthenticatedMiddleware::class]);
 
-        $router->group('/api', function (Router $router) {
-            $router->get('/posts', [PostController::class, 'apiIndex']);
-            $router->get('/posts/@id:[0-9]+', [PostController::class, 'apiShow']);
-        });
-    }
-}, [SecurityHeadersMiddleware::class]);
+    $router->group('/rendez-vous', function (Router $router) {
+        $router->get('/booking', [RendezVousController::class, 'booking']);
+        $router->post('/booking', [RendezVousController::class, 'booking']);
+    }, [ClientAccessMiddleware::class]);
+
+    $router->group('/rendez-vous', function (Router $router) {
+        $router->get('/@id', [RendezVousController::class, 'details']);
+    }, [AuthenticatedMiddleware::class]);
+
+    $router->get('/', [AuthController::class, "login"]);
+    $router->get('/auth/login', [AuthController::class, "login"]);
+    $router->post('/auth/login', [AuthController::class, "login"]);
+    $router->get('/auth/inscription', [AuthController::class, "inscription"]);
+    $router->post('/auth/inscription', [AuthController::class, "inscription"]);
+
+    $router->group('', function (Router $router) {
+        $router->get('/admin/dashboard', [DashboardController::class, 'admin']);
+        $router->get('/secretaire/dashboard', [DashboardController::class, 'secretaire']);
+        $router->get('/praticien/dashboard', [DashboardController::class, 'praticien']);
+    }, [AuthenticatedMiddleware::class]);
+
+    $router->group('/clients', function (Router $router) {
+        $router->get('/dashboard', [ClientController::class, 'dashboard']);
+    }, [ClientAccessMiddleware::class]);
+
+    $router->group('/clients', function (Router $router) {
+        $router->get('', [ClientController::class, 'index']);
+        $router->get('/@id/edit', [ClientController::class, 'edit']);
+        $router->post('/@id/edit', [ClientController::class, 'update']);
+        $router->post('/@id/delete', [ClientController::class, 'delete']);
+        $router->get('/@id', [ClientController::class, 'clientDetails']);
+    }, [ClientsAccessMiddleware::class]);
+
+    $router->group('/auth', function (Router $router) {
+        $router->get('/logout', [AuthController::class, 'logout']);
+    }, [AuthenticatedMiddleware::class]);
+});

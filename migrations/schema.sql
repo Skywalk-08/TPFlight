@@ -27,11 +27,18 @@ CREATE TABLE fiche_client(
     FOREIGN KEY (client_id, role_id) REFERENCES utilisateur(id, role_id)
 );
 
+CREATE TABLE categorie(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    libelle VARCHAR(60) NOT NULL UNIQUE,
+    description TEXT
+);
+
 CREATE TABLE service(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     libelle VARCHAR(50) NOT NULL,
-    description TEXT,
-    prix DECIMAL(10, 2) NOT NULL
+    prix DECIMAL(10, 2) NOT NULL,
+    categorie_id INT NOT NULL,
+    FOREIGN KEY (categorie_id) REFERENCES categorie(id)
 );
 
 CREATE TABLE rendez_vous_statut(
@@ -44,11 +51,18 @@ CREATE TABLE rendez_vous(
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     date_heure DATETIME NOT NULL,
     client_id INT NOT NULL,
-    service_id INT,
     rendez_vous_statut_id INT,
     FOREIGN KEY (client_id) REFERENCES utilisateur(id),
-    FOREIGN KEY (service_id) REFERENCES service(id),
     FOREIGN KEY (rendez_vous_statut_id) REFERENCES rendez_vous_statut(id)
+);
+
+CREATE TABLE rendez_vous_details(
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    rendez_vous_id INT NOT NULL,
+    service_id INT NOT NULL,
+    FOREIGN KEY (rendez_vous_id) REFERENCES rendez_vous(id),
+    FOREIGN KEY (service_id) REFERENCES service(id),
+    UNIQUE (rendez_vous_id, service_id)
 );
 
 CREATE TABLE historique_rendez_vous(

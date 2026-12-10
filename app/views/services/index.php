@@ -1,0 +1,89 @@
+<?php
+$sortUrl = static function (string $column) use ($sort, $direction, $categoryId, $minPrice, $maxPrice): string {
+    $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection, 'categorie_id' => $categoryId, 'min_price' => $minPrice, 'max_price' => $maxPrice]);
+};
+?>
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+    <link rel="stylesheet" href="/css/app.css">
+    <title>Services dentaires</title>
+</head>
+<body class="app-page">
+    <div class="app-layout">
+        <?php require __DIR__ . '/../partials/sidebar.php'; ?>
+        <div class="app-main">
+            <header class="app-topbar"><span>Services dentaires</span><span class="topbar-caption">Catalogue des soins</span></header>
+    <main class="page-content">
+        <h1>Services dentaires</h1>
+        <?php if ($canWrite): ?>
+            <p><a href="/services/new">Créer un service</a></p>
+        <?php endif; ?>
+        <?php if ($deleted): ?><p role="status">Le service a été supprimé.</p><?php endif; ?>
+        <?php if ($deleteError): ?><p role="alert">Ce service est utilisé par un ou plusieurs rendez-vous et ne peut pas être supprimé.</p><?php endif; ?>
+
+        <form method="get" action="/services">
+            <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="direction" value="<?= htmlspecialchars($direction, ENT_QUOTES, 'UTF-8') ?>">
+            <label for="categorie_id">Filtrer par catégorie</label>
+            <select id="categorie_id" name="categorie_id">
+                <option value="">Toutes les catégories</option>
+                <?php foreach ($categories as $categorie): ?>
+                    <option value="<?= (int) $categorie->id ?>" <?= $categoryId === (int) $categorie->id ? 'selected' : '' ?>>
+                        <?= htmlspecialchars((string) $categorie->libelle, ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <label for="min_price">Prix minimum</label>
+            <input type="number" id="min_price" name="min_price" min="0" step="0.01" value="<?= $minPrice === null ? '' : htmlspecialchars((string) $minPrice, ENT_QUOTES, 'UTF-8') ?>">
+            <label for="max_price">Prix maximum</label>
+            <input type="number" id="max_price" name="max_price" min="0" step="0.01" value="<?= $maxPrice === null ? '' : htmlspecialchars((string) $maxPrice, ENT_QUOTES, 'UTF-8') ?>">
+            <button type="submit">Filtrer</button>
+            <a href="/services">Effacer les filtres</a>
+        </form>
+
+        <?php if (empty($services)): ?>
+            <p>Aucun service n’est disponible pour le moment.</p>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table>
+                    <caption class="sr-only">Catalogue des services dentaires</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('categorie'), ENT_QUOTES, 'UTF-8') ?>">Catégorie<?= $sort === 'categorie' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('libelle'), ENT_QUOTES, 'UTF-8') ?>">Service<?= $sort === 'libelle' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('prix'), ENT_QUOTES, 'UTF-8') ?>">Prix<?= $sort === 'prix' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                            <th scope="col">Détail</th>
+                            <?php if ($canWrite): ?><th scope="col">Actions</th><?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    <?php foreach ($services as $service): ?>
+                        <tr>
+                            <td><?= htmlspecialchars((string) $service->categorie_libelle, ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= htmlspecialchars((string) $service->libelle, ENT_QUOTES, 'UTF-8') ?></td>
+                            <td><?= number_format((float) $service->prix, 0, ',', ' ') ?> Ar</td>
+                            <td><a href="/services/<?= (int) $service->id ?>">Voir le détail</a></td>
+                            <?php if ($canWrite): ?>
+                                <td>
+                                    <a href="/services/<?= (int) $service->id ?>/edit">Modifier</a>
+                                    <form method="post" action="/services/<?= (int) $service->id ?>/delete" onsubmit="return confirm('Voulez-vous vraiment supprimer ce service ?');">
+                                        <button type="submit">Supprimer</button>
+                                    </form>
+                                </td>
+                            <?php endif; ?>
+                        </tr>
+                    <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+    </main>
+        </div>
+    </div>
+</body>
+</html>
