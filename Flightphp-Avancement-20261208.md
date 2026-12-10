@@ -39,7 +39,7 @@
 | 1 | Produits et catégories | En cours | … |
 | 2 | Commandes et lignes de commande | À faire | … |
 | 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | À faire | … |
+| 4 | Formulaires complets | En cours | … |
 | 5 | Suppression logique et suppression définitive | À faire | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
@@ -112,8 +112,8 @@ un utilisateur ne peut voir et modifier uniquement ses réservations
 
 - [x] Message d'erreur affiché près du champ concerné
 - [x] Saisie conservée après une erreur
-- [ ] Protection contre le double envoi (bouton désactivé ou jeton)
-- [ ] Validation côté serveur au moins aussi stricte que côté client
+- [X] Protection contre le double envoi (bouton désactivé ou jeton)
+- [x] Validation côté serveur au moins aussi stricte que côté client
 - [ ] Règles de validation de chaque formulaire listées dans le tableau ci-dessous
 
 | Formulaire | Règles de validation | Message d'erreur affiché |
@@ -243,7 +243,11 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 8/12/2026 | estimation 5h | Service module | order, tri, verification formulaire, suppression logique ,dashboard, test | … |
+| 9/12/2026 | estimation 5h | Rendez vous | tri, verification formulaire, suppression logique , dashboard, test | … |
+| 10/12/2026 |  | Tri, verification formulaire | suppression logique , dashboard, test| … |
+
+
 
 ---
 
