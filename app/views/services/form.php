@@ -20,6 +20,7 @@
         <?php if (!empty($formError)): ?><p role="alert"><?= htmlspecialchars((string) $formError, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 
         <form method="post" action="<?= $service === null ? '/services/new' : '/services/' . (int) $service->id . '/edit' ?>">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($csrfToken ?? ''), ENT_QUOTES, 'UTF-8') ?>">
             <p>
                 <label for="libelle">Nom du service</label><br>
                 <input type="text" id="libelle" name="libelle" maxlength="50" required value="<?= htmlspecialchars($values['libelle'], ENT_QUOTES, 'UTF-8') ?>" aria-invalid="<?= isset($errors['libelle']) ? 'true' : 'false' ?>" <?= isset($errors['libelle']) ? 'aria-describedby="libelle-error"' : '' ?>>

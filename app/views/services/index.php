@@ -83,6 +83,7 @@ $sortUrl = static function (string $column) use ($sort, $direction, $categoryId,
                                 <td>
                                     <a href="/services/<?= (int) $service->id ?>/edit">Modifier</a>
                                     <form method="post" action="/services/<?= (int) $service->id ?>/delete" onsubmit="return confirm('Voulez-vous vraiment supprimer ce service ?');">
+                                        <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($csrfToken ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                                         <button type="submit">Supprimer</button>
                                     </form>
                                 </td>

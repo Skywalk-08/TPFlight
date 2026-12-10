@@ -20,19 +20,19 @@ class RendezVousController
     private Engine $app;
     private SimplePdo $db;
     private ServiceModel $services;
-    private Session $session;
+    private Session $sessionPerson;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
         $this->services = new ServiceModel($db);
-        $this->session = $session;
+        $this->sessionPerson = $session;
     }
 
     public function booking(): void
     {
-        if ($this->session->get('user_role') !== 'client' || empty($this->session->get('user_id'))) {
+        if ($this->sessionPerson->get('user_role') !== 'client' || empty($this->sessionPerson->get('user_id'))) {
             $this->app->halt(403, 'Seuls les clients connectés peuvent demander un rendez-vous.', false);
             return;
         }
@@ -45,8 +45,8 @@ class RendezVousController
         $created = (string) ($this->app->request()->query->created ?? '') === '1';
         $bookingTotal = null;
         if ($created) {
-            $savedTotal = $this->session->get('booking_total');
-            $this->session->delete('booking_total');
+            $savedTotal = $this->sessionPerson->get('booking_total');
+            $this->sessionPerson->delete('booking_total');
             $bookingTotal = is_string($savedTotal) ? $savedTotal : null;
         }
 
@@ -55,8 +55,8 @@ class RendezVousController
 
     public function index(): void
     {
-        $role = $this->session->get('user_role');
-        if (empty($this->session->get('user_id'))) {
+        $role = $this->sessionPerson->get('user_role');
+        if (empty($this->sessionPerson->get('user_id'))) {
             $this->app->redirect('/auth/login');
             return;
         }
@@ -115,7 +115,7 @@ class RendezVousController
 
         $query = new RendezVousModel($this->db);
         if ($role === 'client') {
-            $query->eq('client_id', (int) $this->session->get('user_id'));
+            $query->eq('client_id', (int) $this->sessionPerson->get('user_id'));
         }
         if ($statusFilter !== null) {
             $query->eq('rendez_vous_statut_id', $statusFilter);
@@ -237,12 +237,12 @@ class RendezVousController
             return $direction === 'desc' ? -$comparison : $comparison;
         });
 
-        $message = $this->session->get('rdv_status_message');
-        $this->session->delete('rdv_status_message');
-        $statusErrors = $this->session->get('rdv_status_errors');
-        $this->session->delete('rdv_status_errors');
-        $statusValues = $this->session->get('rdv_status_values');
-        $this->session->delete('rdv_status_values');
+        $message = $this->sessionPerson->get('rdv_status_message');
+        $this->sessionPerson->delete('rdv_status_message');
+        $statusErrors = $this->sessionPerson->get('rdv_status_errors');
+        $this->sessionPerson->delete('rdv_status_errors');
+        $statusValues = $this->sessionPerson->get('rdv_status_values');
+        $this->sessionPerson->delete('rdv_status_values');
 
         $this->app->render('rdv/index', [
             'appointments' => $appointmentRows,
@@ -297,8 +297,8 @@ class RendezVousController
 
     public function details(string $id): void
     {
-        $role = $this->session->get('user_role');
-        $userId = (int) $this->session->get('user_id');
+        $role = $this->sessionPerson->get('user_role');
+        $userId = (int) $this->sessionPerson->get('user_id');
         if ($userId < 1) {
             $this->app->redirect('/auth/login');
             return;
@@ -342,12 +342,12 @@ class RendezVousController
             ->with('status')
             ->orderByColumn('date_heure')
             ->findAll();
-        $message = $this->session->get('rdv_status_message');
-        $this->session->delete('rdv_status_message');
-        $statusErrors = $this->session->get('rdv_status_errors');
-        $this->session->delete('rdv_status_errors');
-        $statusValues = $this->session->get('rdv_status_values');
-        $this->session->delete('rdv_status_values');
+        $message = $this->sessionPerson->get('rdv_status_message');
+        $this->sessionPerson->delete('rdv_status_message');
+        $statusErrors = $this->sessionPerson->get('rdv_status_errors');
+        $this->sessionPerson->delete('rdv_status_errors');
+        $statusValues = $this->sessionPerson->get('rdv_status_values');
+        $this->sessionPerson->delete('rdv_status_values');
 
         $this->app->render('rdv/details', [
             'appointment' => $appointment,
@@ -369,8 +369,8 @@ class RendezVousController
 
     public function changeStatus(string $id): void
     {
-        $role = (string) $this->session->get('user_role');
-        $userId = (int) $this->session->get('user_id');
+        $role = (string) $this->sessionPerson->get('user_role');
+        $userId = (int) $this->sessionPerson->get('user_id');
         if ($userId < 1) {
             $this->app->redirect('/auth/login');
             return;
@@ -521,7 +521,7 @@ class RendezVousController
         try {
             $bookingTotal = (string) $this->db->transaction(function () use ($dateTime, $serviceIds, $servicePrices, $status): string {
                 $rendezVous = new RendezVousModel($this->db);
-                $rendezVous->client_id = (int) $this->session->get('user_id');
+                $rendezVous->client_id = (int) $this->sessionPerson->get('user_id');
                 $rendezVous->date_heure = $dateTime->format('Y-m-d H:i:s');
                 $rendezVous->rendez_vous_statut_id = (int) $status->id;
                 $rendezVous->insert();
@@ -550,7 +550,7 @@ class RendezVousController
             return;
         }
 
-        $this->session->set('booking_total', $bookingTotal);
+        $this->sessionPerson->set('booking_total', $bookingTotal);
         $this->app->redirect('/rendez-vous/booking?created=1');
     }
 
@@ -595,24 +595,24 @@ class RendezVousController
 
     private function setStatusMessage(string $message): void
     {
-        $this->session->set('rdv_status_message', $message);
+        $this->sessionPerson->set('rdv_status_message', $message);
     }
 
     /** @param mixed $selectedStatusId */
     private function setStatusFieldError(string $appointmentId, string $message, $selectedStatusId): void
     {
-        $errors = $this->session->get('rdv_status_errors');
+        $errors = $this->sessionPerson->get('rdv_status_errors');
         $errors = is_array($errors) ? $errors : [];
         $errors[$appointmentId] = $message;
-        $this->session->set('rdv_status_errors', $errors);
+        $this->sessionPerson->set('rdv_status_errors', $errors);
 
-        $values = $this->session->get('rdv_status_values');
+        $values = $this->sessionPerson->get('rdv_status_values');
         $values = is_array($values) ? $values : [];
         $values[$appointmentId] = (is_string($selectedStatusId) || is_int($selectedStatusId))
             && ctype_digit((string) $selectedStatusId)
             ? (string) $selectedStatusId
             : '';
-        $this->session->set('rdv_status_values', $values);
+        $this->sessionPerson->set('rdv_status_values', $values);
     }
 
     /** @param array<int, int> $selectedServiceIds */
@@ -635,10 +635,10 @@ class RendezVousController
 
     private function getCsrfToken(): string
     {
-        $token = $this->session->get('csrf_token');
+        $token = $this->sessionPerson->get('csrf_token');
         if (!is_string($token) || $token === '') {
             $token = bin2hex(random_bytes(32));
-            $this->session->set('csrf_token', $token);
+            $this->sessionPerson->set('csrf_token', $token);
         }
 
         return $token;
@@ -647,7 +647,7 @@ class RendezVousController
     /** @param mixed $token */
     private function hasValidCsrfToken($token): bool
     {
-        $savedToken = $this->session->get('csrf_token');
+        $savedToken = $this->sessionPerson->get('csrf_token');
 
         return is_string($token)
             && is_string($savedToken)

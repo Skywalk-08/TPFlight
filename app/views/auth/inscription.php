@@ -22,6 +22,7 @@
         <?php if (!empty($formError)): ?><p role="alert"><?= htmlspecialchars((string) $formError, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
 
         <form action="/auth/inscription" method="post">
+            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($csrfToken ?? ''), ENT_QUOTES, 'UTF-8') ?>">
             <p>
                 <label for="nom">Nom</label><br>
                 <input type="text" id="nom" name="nom" maxlength="50" required value="<?= htmlspecialchars((string) ($values['nom'] ?? ''), ENT_QUOTES, 'UTF-8') ?>" aria-invalid="<?= isset($errors['nom']) ? 'true' : 'false' ?>" <?= isset($errors['nom']) ? 'aria-describedby="nom-error"' : '' ?>>

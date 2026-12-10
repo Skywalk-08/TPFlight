@@ -92,6 +92,7 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
                         <a href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>
                         <form method="post" action="/clients/<?= (int) $client['id'] ?>/delete"
                               onsubmit="return confirm('Voulez-vous vraiment supprimer ce client ?');">
+                            <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($csrfToken ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                             <button type="submit">Supprimer</button>
                         </form>
                     </td>

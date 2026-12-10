@@ -5,26 +5,39 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\ClientModel;
+use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
 
 class ClientController
 {
+    use CsrfTrait;
+
     private Engine $app;
     private ClientModel $clients;
-    private Session $session;
+    private Session $sessionPerson;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->clients = new ClientModel($db);
-        $this->session = $session;
+        $this->sessionPerson = $session;
+    }
+
+    public function setSession(Session $session): void
+    {
+        $this->sessionPerson = $session;
+    }
+
+    protected function getSession(): Session
+    {
+        return $this->sessionPerson;
     }
 
     public function index(): void
     {
-        if ($this->session->get('user_role') === 'client') {
+        if ($this->sessionPerson->get('user_role') === 'client') {
             $this->dashboard();
             return;
         }
@@ -51,6 +64,7 @@ class ClientController
         $this->app->render('clients/liste', [
             'clients' => $this->clients->getClients($perPage, ($page - 1) * $perPage, $sort, $direction, $genreFilter ?: null, $minAge, $maxAge, $search),
             'page' => $page,
+            'csrfToken' => $this->getCsrfToken(),
             'totalPages' => $totalPages,
             'sort' => $sort,
             'direction' => $direction,
@@ -68,7 +82,7 @@ class ClientController
 
     public function dashboard(): void
     {
-        $client = $this->clients->getClientById((int) $this->session->get('user_id'));
+        $client = $this->clients->getClientById((int) $this->sessionPerson->get('user_id'));
         if ($client === null) {
             $this->app->notFound();
             return;
@@ -97,7 +111,7 @@ class ClientController
 
         $this->app->render('clients/details', [
             'client' => $client,
-            'sidebarRole' => (string) $this->session->get('user_role'),
+            'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'clients',
         ]);
     }
@@ -120,6 +134,8 @@ class ClientController
 
     public function update(string $id): void
     {
+        $this->requireCsrfToken();
+
         $data = $this->app->request()->data;
         $client = $this->findClient($id);
         if ($client === null) {
@@ -183,7 +199,9 @@ class ClientController
 
     public function delete(string $id): void
     {
-        if ($this->session->get('user_role') === 'client') {
+        $this->requireCsrfToken();
+
+        if ($this->sessionPeson->get('user_role') === 'client') {
             $this->app->halt(403, 'Acces interdit.', false);
             return;
         }
@@ -230,6 +248,7 @@ class ClientController
             'client' => $client,
             'old' => $old,
             'errors' => $errors,
+            'csrfToken' => $this->getCsrfToken(),
             'sidebarRole' => (string) $this->session->get('user_role'),
             'activeNav' => 'clients',
         ]);

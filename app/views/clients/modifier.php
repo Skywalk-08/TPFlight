@@ -24,6 +24,7 @@ $escape = static function ($value): string {
         <?php $errors = isset($errors) && is_array($errors) ? $errors : []; ?>
 
         <form method="post" action="/clients/<?= (int) $client['id'] ?>/edit">
+            <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken ?? '') ?>">
             <fieldset>
                 <legend>Informations du compte</legend>
 

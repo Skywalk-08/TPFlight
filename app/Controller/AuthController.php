@@ -6,17 +6,20 @@ namespace App\Controller;
 
 use App\Model\UtilisateurModel;
 use App\Model\FicheClientModel;
+use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
 
 class AuthController
 {
-    private $app;
-    private $db;
-    private $utilisateurModel;
-    private $ficheClientModel;
-    private $session;
+    use CsrfTrait;
+
+    private App $app;
+    private SimplePdo $db;
+    private UtilisateurModel $utilisateurModel;
+    private FicheClientModel $ficheClientModel;
+    private Session $sessionPerson;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
@@ -24,12 +27,24 @@ class AuthController
         $this->db = $db;
         $this->utilisateurModel = new UtilisateurModel($db);
         $this->ficheClientModel = new FicheClientModel($db);
-        $this->session = $session;
+        $this->sessionPerson = $session;
+    }
+
+    public function setSession(Session $session): void
+    {
+        $this->sessionPerson = $session;
+    }
+
+    protected function getSession(): Session
+    {
+        return $this->sessionPerson;
     }
 
     public function login(): void
     {
         if ($this->app->request()->method === 'POST') {
+            $this->requireCsrfToken();
+
             $email = trim($this->app->request()->data->email ?? '');
             $mot_de_passe = trim($this->app->request()->data->mot_de_passe ?? '');
             $errors = [];
@@ -43,7 +58,7 @@ class AuthController
                 $errors['mot_de_passe'] = 'Veuillez saisir votre mot de passe.';
             }
             if ($errors !== []) {
-                $this->app->render('auth/login', ['errors' => $errors, 'values' => ['email' => $email]]);
+                $this->app->render('auth/login', ['errors' => $errors, 'values' => ['email' => $email], 'csrfToken' => $this->getCsrfToken()]);
                 return;
             }
 
@@ -55,12 +70,13 @@ class AuthController
                 $this->app->render('auth/login', [
                     'errors' => ['mot_de_passe' => 'Adresse e-mail ou mot de passe incorrect.'],
                     'values' => ['email' => $email],
+                    'csrfToken' => $this->getCsrfToken(),
                 ]);
                 return;
             }
 
-            $this->session->set('user_id', $utilisateur->id);
-            $this->session->set('user_role', $utilisateur->role_id);
+            $this->sessionPerson->set('user_id', $utilisateur->id);
+            $this->sessionPerson->set('user_role', $utilisateur->role_id);
 
             $dashboardByRole = [
                 'admin' => '/admin/dashboard',
@@ -70,19 +86,21 @@ class AuthController
             ];
             $this->app->redirect($dashboardByRole[$utilisateur->role_id] ?? '/auth/login');
         } else {
-            $this->app->render('auth/login', ['errors' => [], 'values' => ['email' => '']]);
+            $this->app->render('auth/login', ['errors' => [], 'values' => ['email' => ''], 'csrfToken' => $this->getCsrfToken()]);
         }
     }
 
     public function logout(): void
     {
-        $this->session->clear();
+        $this->sessionPerson->clear();
         $this->app->redirect('/auth/login');
     }
 
     public function inscription(): void
     {
         if ($this->app->request()->method === 'POST') {
+            $this->requireCsrfToken();
+
             $nom = trim($this->app->request()->data->nom ?? '');
             $prenom = trim($this->app->request()->data->prenom ?? '');
             $email = trim($this->app->request()->data->email ?? '');
@@ -123,7 +141,7 @@ class AuthController
                 $errors['description'] = 'La description ne doit pas dépasser 2000 caractères.';
             }
             if ($errors !== []) {
-                $this->app->render('auth/inscription', ['errors' => $errors, 'values' => $values]);
+                $this->app->render('auth/inscription', ['errors' => $errors, 'values' => $values, 'csrfToken' => $this->getCsrfToken()]);
                 return;
             }
 
@@ -131,6 +149,7 @@ class AuthController
                 $this->app->render('auth/inscription', [
                     'errors' => ['email' => 'Cette adresse e-mail est déjà utilisée.'],
                     'values' => $values,
+                    'csrfToken' => $this->getCsrfToken(),
                 ]);
                 return;
             }
@@ -159,18 +178,20 @@ class AuthController
                     'errors' => [],
                     'values' => $values,
                     'formError' => 'La création du compte a échoué. Veuillez réessayer.',
+                    'csrfToken' => $this->getCsrfToken(),
                 ]);
                 return;
             }
 
-            $this->session->set('user_id', $utilisateur->id);
-            $this->session->set('user_role', 'client');
+            $this->sessionPerson->set('user_id', $utilisateur->id);
+            $this->sessionPerson->set('user_role', 'client');
 
             $this->app->redirect('/clients/dashboard');
         } else {
             $this->app->render('auth/inscription', [
                 'errors' => [],
                 'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'genre' => '', 'date_naissance' => '', 'description' => ''],
+                'csrfToken' => $this->getCsrfToken(),
             ]);
         }
     }
@@ -180,6 +201,7 @@ class AuthController
         $this->app->render('auth/inscription', [
             'errors' => [],
             'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'genre' => '', 'date_naissance' => '', 'description' => ''],
+            'csrfToken' => $this->getCsrfToken(),
         ]);
     }
 }
