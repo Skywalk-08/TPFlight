@@ -376,6 +376,26 @@ td > a {
     background: var(--danger-soft);
 }
 
+.field-error {
+    display: block;
+    margin-top: 6px;
+    color: var(--danger);
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.field-error[role="alert"] {
+    margin: 6px 0 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+[aria-invalid="true"] {
+    border-color: var(--danger) !important;
+}
+
 [role="status"] {
     margin: 16px 0;
     padding: 12px 14px;

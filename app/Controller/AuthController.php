@@ -6,17 +6,20 @@ namespace App\Controller;
 
 use App\Model\UtilisateurModel;
 use App\Model\FicheClientModel;
+use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
 
 class AuthController
 {
-    private $app;
-    private $db;
-    private $utilisateurModel;
-    private $ficheClientModel;
-    private $session;
+    use CsrfTrait;
+
+    private App $app;
+    private SimplePdo $db;
+    private UtilisateurModel $utilisateurModel;
+    private FicheClientModel $ficheClientModel;
+    private Session $sessionPerson;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
@@ -24,18 +27,38 @@ class AuthController
         $this->db = $db;
         $this->utilisateurModel = new UtilisateurModel($db);
         $this->ficheClientModel = new FicheClientModel($db);
-        $this->session = $session;
+        $this->sessionPerson = $session;
+    }
+
+    public function setSession(Session $session): void
+    {
+        $this->sessionPerson = $session;
+    }
+
+    protected function getSession(): Session
+    {
+        return $this->sessionPerson;
     }
 
     public function login(): void
     {
         if ($this->app->request()->method === 'POST') {
+            $this->requireCsrfToken();
+
             $email = trim($this->app->request()->data->email ?? '');
             $mot_de_passe = trim($this->app->request()->data->mot_de_passe ?? '');
+            $errors = [];
 
-            if (empty($email) || empty($mot_de_passe)) {
-                $this->session->set('auth_error', 'Veuillez remplir tous les champs.');
-                $this->app->redirect('/auth/login');
+            if ($email === '') {
+                $errors['email'] = 'Veuillez saisir votre adresse e-mail.';
+            } elseif (filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                $errors['email'] = 'Saisissez une adresse e-mail valide.';
+            }
+            if ($mot_de_passe === '') {
+                $errors['mot_de_passe'] = 'Veuillez saisir votre mot de passe.';
+            }
+            if ($errors !== []) {
+                $this->app->render('auth/login', ['errors' => $errors, 'values' => ['email' => $email], 'csrfToken' => $this->getCsrfToken()]);
                 return;
             }
 
@@ -44,13 +67,16 @@ class AuthController
                 ->find();
 
             if (!$utilisateur->isHydrated() || !password_verify($mot_de_passe, $utilisateur->mot_de_passe)) {
-                $this->session->set('auth_error', 'Email ou mot de passe incorrect.');
-                $this->app->redirect('/auth/login');
+                $this->app->render('auth/login', [
+                    'errors' => ['mot_de_passe' => 'Adresse e-mail ou mot de passe incorrect.'],
+                    'values' => ['email' => $email],
+                    'csrfToken' => $this->getCsrfToken(),
+                ]);
                 return;
             }
 
-            $this->session->set('user_id', $utilisateur->id);
-            $this->session->set('user_role', $utilisateur->role_id);
+            $this->sessionPerson->set('user_id', $utilisateur->id);
+            $this->sessionPerson->set('user_role', $utilisateur->role_id);
 
             $dashboardByRole = [
                 'admin' => '/admin/dashboard',
@@ -60,21 +86,21 @@ class AuthController
             ];
             $this->app->redirect($dashboardByRole[$utilisateur->role_id] ?? '/auth/login');
         } else {
-            $error = $this->session->get('auth_error');
-            $this->session->delete('auth_error');
-            $this->app->render('auth/login', ['error' => $error]);
+            $this->app->render('auth/login', ['errors' => [], 'values' => ['email' => ''], 'csrfToken' => $this->getCsrfToken()]);
         }
     }
 
     public function logout(): void
     {
-        $this->session->clear();
+        $this->sessionPerson->clear();
         $this->app->redirect('/auth/login');
     }
 
     public function inscription(): void
     {
         if ($this->app->request()->method === 'POST') {
+            $this->requireCsrfToken();
+
             $nom = trim($this->app->request()->data->nom ?? '');
             $prenom = trim($this->app->request()->data->prenom ?? '');
             $email = trim($this->app->request()->data->email ?? '');
@@ -82,22 +108,49 @@ class AuthController
             $genre = trim($this->app->request()->data->genre ?? '');
             $date_naissance = trim($this->app->request()->data->date_naissance ?? '');
             $description = trim($this->app->request()->data->description ?? '');
+            $values = compact('nom', 'prenom', 'email', 'genre', 'date_naissance', 'description');
+            $errors = [];
 
-            if (empty($nom) || empty($prenom) || empty($email) || empty($mot_de_passe) || empty($genre) || empty($date_naissance) || empty($description)) {
-                $this->session->set('auth_error', 'Veuillez remplir tous les champs.');
-                $this->app->redirect('/auth/inscription');
-                return;
+            foreach (['nom' => $nom, 'prenom' => $prenom, 'email' => $email, 'mot_de_passe' => $mot_de_passe,
+                'genre' => $genre, 'date_naissance' => $date_naissance, 'description' => $description] as $field => $value) {
+                if ($value === '') {
+                    $errors[$field] = 'Ce champ est obligatoire.';
+                }
             }
 
-            if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
-                $this->session->set('auth_error', 'Adresse email invalide.');
-                $this->app->redirect('/auth/inscription');
+            if ($email !== '' && filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                $errors['email'] = 'Saisissez une adresse e-mail valide.';
+            }
+            foreach (['nom' => $nom, 'prenom' => $prenom] as $field => $value) {
+                if ($value !== '' && strlen($value) > 50) {
+                    $errors[$field] = 'Ce champ ne doit pas dépasser 50 caractères.';
+                }
+            }
+            if ($email !== '' && strlen($email) > 100) {
+                $errors['email'] = 'L’adresse e-mail ne doit pas dépasser 100 caractères.';
+            }
+            if ($genre !== '' && !in_array($genre, ['homme', 'femme', 'autre'], true)) {
+                $errors['genre'] = 'Sélectionnez une option valide.';
+            }
+            $birthDate = \DateTimeImmutable::createFromFormat('!Y-m-d', $date_naissance);
+            $birthDateErrors = \DateTimeImmutable::getLastErrors();
+            if ($date_naissance !== '' && ($birthDate === false || ($birthDateErrors !== false && ($birthDateErrors['warning_count'] > 0 || $birthDateErrors['error_count'] > 0)) || $birthDate->format('Y-m-d') !== $date_naissance)) {
+                $errors['date_naissance'] = 'Saisissez une date valide.';
+            }
+            if (strlen($description) > 2000) {
+                $errors['description'] = 'La description ne doit pas dépasser 2000 caractères.';
+            }
+            if ($errors !== []) {
+                $this->app->render('auth/inscription', ['errors' => $errors, 'values' => $values, 'csrfToken' => $this->getCsrfToken()]);
                 return;
             }
 
             if ((new UtilisateurModel($this->db))->eq('email', $email)->find()->isHydrated()) {
-                $this->session->set('auth_error', 'Cette adresse email est déjà utilisée.');
-                $this->app->redirect('/auth/inscription');
+                $this->app->render('auth/inscription', [
+                    'errors' => ['email' => 'Cette adresse e-mail est déjà utilisée.'],
+                    'values' => $values,
+                    'csrfToken' => $this->getCsrfToken(),
+                ]);
                 return;
             }
 
@@ -121,24 +174,34 @@ class AuthController
                     $ficheClient->save();
                 });
             } catch (\Throwable $exception) {
-                $this->session->set('auth_error', 'La création du compte a échoué. Veuillez réessayer.');
-                $this->app->redirect('/auth/inscription');
+                $this->app->render('auth/inscription', [
+                    'errors' => [],
+                    'values' => $values,
+                    'formError' => 'La création du compte a échoué. Veuillez réessayer.',
+                    'csrfToken' => $this->getCsrfToken(),
+                ]);
                 return;
             }
 
-            $this->session->set('user_id', $utilisateur->id);
-            $this->session->set('user_role', 'client');
+            $this->sessionPerson->set('user_id', $utilisateur->id);
+            $this->sessionPerson->set('user_role', 'client');
 
             $this->app->redirect('/clients/dashboard');
         } else {
-            $error = $this->session->get('auth_error');
-            $this->session->delete('auth_error');
-            $this->app->render('auth/inscription', ['error' => $error]);
+            $this->app->render('auth/inscription', [
+                'errors' => [],
+                'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'genre' => '', 'date_naissance' => '', 'description' => ''],
+                'csrfToken' => $this->getCsrfToken(),
+            ]);
         }
     }
 
     public function inscriptionForm(): void
     {
-        $this->app->render('auth/inscription');
+        $this->app->render('auth/inscription', [
+            'errors' => [],
+            'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'genre' => '', 'date_naissance' => '', 'description' => ''],
+            'csrfToken' => $this->getCsrfToken(),
+        ]);
     }
 }

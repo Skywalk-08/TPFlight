@@ -45,7 +45,7 @@ class ServiceModel extends ActiveRecord
     }
 
     /** @return array<int, ActiveRecord> */
-    public function findAllWithCategory(string $sort, string $direction, ?int $categoryId = null, ?float $minPrice = null, ?float $maxPrice = null, string $search = ''): array
+    public function findAllWithCategory(string $sort='categorie', string $direction='asc', ?int $categoryId = null, ?float $minPrice = null, ?float $maxPrice = null, string $search = ''): array
     {
         $columns = [
             'categorie' => 'categorie.libelle',

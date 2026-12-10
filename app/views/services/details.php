@@ -17,6 +17,7 @@
         <?php if ($canWrite): ?>
             <p><a href="/services/<?= (int) $service->id ?>/edit">Modifier ce service</a></p>
             <form method="post" action="/services/<?= (int) $service->id ?>/delete" onsubmit="return confirm('Voulez-vous vraiment supprimer ce service ?');">
+                <input type="hidden" name="csrf_token" value="<?= htmlspecialchars((string) ($csrfToken ?? ''), ENT_QUOTES, 'UTF-8') ?>">
                 <button type="submit">Supprimer ce service</button>
             </form>
         <?php endif; ?>
@@ -33,6 +34,7 @@
             <dd><?= number_format((float) $service->prix, 0, ',', ' ') ?> Ar</dd>
         </dl>
     </main>
+    <script src="/js/form-submit.js" defer></script>
         </div>
     </div>
 </body>

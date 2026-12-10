@@ -5,23 +5,36 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\ServiceModel;
+use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
 
 class ServiceController
 {
+    use CsrfTrait;
+
     private Engine $app;
     private SimplePdo $db;
     private ServiceModel $services;
-    private Session $session;
+    private Session $sessionPerson;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
         $this->db = $db;
         $this->services = new ServiceModel($db);
-        $this->session = $session;
+        $this->sessionPerson = $session;
+    }
+
+    public function setSession(Session $session): void
+    {
+        $this->sessionPerson = $session;
+    }
+
+    protected function getSession(): Session
+    {
+        return $this->sessionPerson;
     }
 
     public function index(): void
@@ -58,8 +71,9 @@ class ServiceController
             'direction' => $direction,
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
-            'sidebarRole' => (string) $this->session->get('user_role'),
+            'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'services',
+            'csrfToken' => $this->getCsrfToken(),
         ]);
     }
 
@@ -80,8 +94,9 @@ class ServiceController
         $this->app->render('services/details', [
             'service' => $service,
             'canWrite' => $this->canWrite(),
-            'sidebarRole' => (string) $this->session->get('user_role'),
+            'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'services',
+            'csrfToken' => $this->getCsrfToken(),
         ]);
     }
 
@@ -94,7 +109,7 @@ class ServiceController
             $this->saveService(new ServiceModel($this->db));
             return;
         }
-        $this->renderForm(null, null, null);
+        $this->renderForm(null, null);
     }
 
     public function edit(string $id): void
@@ -115,11 +130,13 @@ class ServiceController
             $this->saveService($service);
             return;
         }
-        $this->renderForm($service, null, null);
+        $this->renderForm($service, null);
     }
 
     public function delete(string $id): void
     {
+        $this->requireCsrfToken();
+
         if (!$this->authorize(['admin', 'praticien'])) {
             return;
         }
@@ -145,11 +162,11 @@ class ServiceController
     /** @param array<int, string> $roles */
     private function authorize(array $roles): bool
     {
-        if (empty($this->session->get('user_id'))) {
+        if (empty($this->sessionPerson->get('user_id'))) {
             $this->app->redirect('/auth/login');
             return false;
         }
-        if (!in_array($this->session->get('user_role'), $roles, true)) {
+        if (!in_array($this->sessionPerson->get('user_role'), $roles, true)) {
             $this->app->halt(403, 'Accès interdit.', false);
             return false;
         }
@@ -158,11 +175,13 @@ class ServiceController
 
     private function canWrite(): bool
     {
-        return in_array($this->session->get('user_role'), ['admin', 'praticien'], true);
+        return in_array($this->sessionPerson->get('user_role'), ['admin', 'praticien'], true);
     }
 
-    private function saveService(ServiceModel $service): void
+private function saveService(ServiceModel $service): void
     {
+        $this->requireCsrfToken();
+
         $data = $this->app->request()->data;
         $values = [
             'libelle' => trim((string) ($data->libelle ?? '')),
@@ -172,20 +191,36 @@ class ServiceController
 
         $prix = filter_var($values['prix'], FILTER_VALIDATE_FLOAT);
         $categorieId = filter_var($values['categorie_id'], FILTER_VALIDATE_INT);
-        if ($values['libelle'] === '' || strlen($values['libelle']) > 50 || $prix === false || $prix < 0
-            || $categorieId === false || !$this->services->categoryExists((int) $categorieId)) {
-            $this->renderForm($service, $values, 'Vérifiez le nom, le prix et la catégorie.');
+        $errors = [];
+        if ($values['libelle'] === '') {
+            $errors['libelle'] = 'Saisissez le nom du service.';
+        } elseif (strlen($values['libelle']) > 50) {
+            $errors['libelle'] = 'Le nom ne doit pas dépasser 50 caractères.';
+        }
+        if ($values['prix'] === '' || $prix === false || $prix < 0) {
+            $errors['prix'] = 'Saisissez un prix valide, égal ou supérieur à zéro.';
+        }
+        if ($categorieId === false || !$this->services->categoryExists((int) $categorieId)) {
+            $errors['categorie_id'] = 'Sélectionnez une catégorie valide.';
+        }
+        if ($errors !== []) {
+            $this->renderForm($service, $values, $errors);
             return;
         }
 
         $service->libelle = $values['libelle'];
         $service->prix = (float) $prix;
         $service->categorie_id = (int) $categorieId;
-        $service->save();
+        try {
+            $service->save();
+        } catch (\Throwable $exception) {
+            $this->renderForm($service, $values, [], 'Le service n\'a pas pu être enregistré. Réessayez.');
+            return;
+        }
         $this->app->redirect('/services');
     }
 
-    private function renderForm($service, ?array $values, ?string $error): void
+    private function renderForm($service, ?array $values, array $errors = [], ?string $formError = null): void
     {
         $values = $values ?? [
             'libelle' => (string) ($service->libelle ?? ''),
@@ -196,8 +231,10 @@ class ServiceController
             'service' => $service,
             'values' => $values,
             'categories' => $this->services->categories(),
-            'error' => $error,
-            'sidebarRole' => (string) $this->session->get('user_role'),
+            'errors' => $errors,
+            'formError' => $formError,
+            'csrfToken' => $this->getCsrfToken(),
+            'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'services',
         ]);
     }
