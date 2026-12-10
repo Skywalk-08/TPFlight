@@ -97,8 +97,8 @@ un utilisateur ne peut voir et modifier uniquement ses réservations
 | Tri par colonne sur l'ensemble des données (côté serveur) | [X] | 09/12/2026 | ETU 1 |
 | Recherche textuelle avec délai de déclenchement | [X] | 10/12/2026 | ETU 1 |
 | Filtres (statut, date, catégorie) | [X] | 10/12/2026 | ETU 1 |
-| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [ ] | … | … |
-| Message clair quand aucun résultat ne correspond | [ ] | … | … |
+| Paramètres de tri, de recherche et de filtre conservés dans l'adresse | [X] | 10/12/2026 | ETU 1 |
+| Message clair quand aucun résultat ne correspond | [X] | 10/12/2026 | ETU 1 |
 
 **Explication en 3 lignes : chemin d'un filtre depuis la page jusqu'à la requête SQL :**
 

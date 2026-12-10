@@ -64,7 +64,8 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
     <?php endif; ?>
 
     <?php if (empty($clients)): ?>
-        <p><?= $search !== '' ? 'Aucun client ne correspond à la recherche et aux filtres.' : 'Aucun client enregistré.' ?></p>
+        <?php $hasClientCriteria = $search !== '' || $genreFilter !== '' || $minAge !== null || $maxAge !== null; ?>
+        <p><?= $hasClientCriteria ? 'Aucun client ne correspond à la recherche et aux filtres.' : 'Aucun client enregistré.' ?></p>
     <?php else: ?>
         <table>
             <thead>

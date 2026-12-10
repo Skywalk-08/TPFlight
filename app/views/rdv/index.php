@@ -94,7 +94,8 @@ $sortLabel = static function (string $column, string $label) use ($sort, $direct
     </script>
 
     <?php if (empty($appointments)): ?>
-        <p><?= $search !== '' ? 'Aucun rendez-vous ne correspond à la recherche et aux filtres.' : 'Aucun rendez-vous à afficher.' ?></p>
+        <?php $hasAppointmentCriteria = $search !== '' || $statusFilter !== null || $dateFrom !== '' || $dateTo !== '' || $timeFrom !== '' || $timeTo !== '' || $serviceFilter !== null || $minTotal !== null || $maxTotal !== null; ?>
+        <p><?= $hasAppointmentCriteria ? 'Aucun rendez-vous ne correspond à la recherche et aux filtres.' : 'Aucun rendez-vous à afficher.' ?></p>
     <?php else: ?>
         <div class="table-responsive">
             <table class="appointments-table">

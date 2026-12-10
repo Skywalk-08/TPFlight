@@ -57,7 +57,8 @@ $sortUrl = static function (string $column) use ($sort, $direction, $categoryId,
         </script>
 
         <?php if (empty($services)): ?>
-            <p><?= $search !== '' ? 'Aucun service ne correspond à la recherche et aux filtres.' : 'Aucun service n’est disponible pour le moment.' ?></p>
+            <?php $hasServiceCriteria = $search !== '' || $categoryId !== null || $minPrice !== null || $maxPrice !== null; ?>
+            <p><?= $hasServiceCriteria ? 'Aucun service ne correspond à la recherche et aux filtres.' : 'Aucun service n’est disponible pour le moment.' ?></p>
         <?php else: ?>
             <div class="table-responsive">
                 <table>
