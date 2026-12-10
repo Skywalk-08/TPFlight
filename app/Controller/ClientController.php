@@ -75,7 +75,7 @@ class ClientController
             'updated' => (string) ($this->app->request()->query->updated ?? '') === '1',
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
-            'sidebarRole' => (string) $this->session->get('user_role'),
+            'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'clients',
         ]);
     }
@@ -232,8 +232,8 @@ class ClientController
 
     private function isAnotherClient(string $id): bool
     {
-        return $this->session->get('user_role') === 'client'
-            && (int) $this->session->get('user_id') !== (int) $id;
+        return $this->sessionPerson->get('user_role') === 'client'
+            && (int) $this->sessionPerson->get('user_id') !== (int) $id;
     }
 
     /**
@@ -249,7 +249,7 @@ class ClientController
             'old' => $old,
             'errors' => $errors,
             'csrfToken' => $this->getCsrfToken(),
-            'sidebarRole' => (string) $this->session->get('user_role'),
+            'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'clients',
         ]);
     }
