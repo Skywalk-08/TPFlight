@@ -1,3 +1,9 @@
+<?php
+$sortUrl = static function (string $column) use ($sort, $direction, $categoryId, $minPrice, $maxPrice): string {
+    $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection, 'categorie_id' => $categoryId, 'min_price' => $minPrice, 'max_price' => $maxPrice]);
+};
+?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -20,6 +26,26 @@
         <?php if ($deleted): ?><p role="status">Le service a été supprimé.</p><?php endif; ?>
         <?php if ($deleteError): ?><p role="alert">Ce service est utilisé par un ou plusieurs rendez-vous et ne peut pas être supprimé.</p><?php endif; ?>
 
+        <form method="get" action="/services">
+            <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
+            <input type="hidden" name="direction" value="<?= htmlspecialchars($direction, ENT_QUOTES, 'UTF-8') ?>">
+            <label for="categorie_id">Filtrer par catégorie</label>
+            <select id="categorie_id" name="categorie_id">
+                <option value="">Toutes les catégories</option>
+                <?php foreach ($categories as $categorie): ?>
+                    <option value="<?= (int) $categorie->id ?>" <?= $categoryId === (int) $categorie->id ? 'selected' : '' ?>>
+                        <?= htmlspecialchars((string) $categorie->libelle, ENT_QUOTES, 'UTF-8') ?>
+                    </option>
+                <?php endforeach; ?>
+            </select>
+            <label for="min_price">Prix minimum</label>
+            <input type="number" id="min_price" name="min_price" min="0" step="0.01" value="<?= $minPrice === null ? '' : htmlspecialchars((string) $minPrice, ENT_QUOTES, 'UTF-8') ?>">
+            <label for="max_price">Prix maximum</label>
+            <input type="number" id="max_price" name="max_price" min="0" step="0.01" value="<?= $maxPrice === null ? '' : htmlspecialchars((string) $maxPrice, ENT_QUOTES, 'UTF-8') ?>">
+            <button type="submit">Filtrer</button>
+            <a href="/services">Effacer les filtres</a>
+        </form>
+
         <?php if (empty($services)): ?>
             <p>Aucun service n’est disponible pour le moment.</p>
         <?php else: ?>
@@ -28,9 +54,9 @@
                     <caption class="sr-only">Catalogue des services dentaires</caption>
                     <thead>
                         <tr>
-                            <th scope="col">Catégorie</th>
-                            <th scope="col">Service</th>
-                            <th scope="col">Prix</th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('categorie'), ENT_QUOTES, 'UTF-8') ?>">Catégorie<?= $sort === 'categorie' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('libelle'), ENT_QUOTES, 'UTF-8') ?>">Service<?= $sort === 'libelle' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                            <th scope="col"><a href="<?= htmlspecialchars($sortUrl('prix'), ENT_QUOTES, 'UTF-8') ?>">Prix<?= $sort === 'prix' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                             <th scope="col">Détail</th>
                             <?php if ($canWrite): ?><th scope="col">Actions</th><?php endif; ?>
                         </tr>

@@ -30,18 +30,35 @@ class ClientController
         }
 
         $perPage = 2;
+        $sortColumns = ['nom', 'prenom', 'email', 'genre', 'age', 'description'];
+        $requestedSort = (string) ($this->app->request()->query->sort ?? 'nom');
+        $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'nom';
+        $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
         $page = max(1, (int) ($this->app->request()->query->page ?? 1));
-        $totalPages = max(1, (int) ceil($this->clients->countClients() / $perPage));
+        $genre = strtolower((string) ($this->app->request()->query->genre ?? ''));
+        $genreFilter = in_array($genre, ['femme', 'homme', 'autre'], true) ? $genre : '';
+        $minAge = filter_var($this->app->request()->query->min_age ?? null, FILTER_VALIDATE_INT);
+        $maxAge = filter_var($this->app->request()->query->max_age ?? null, FILTER_VALIDATE_INT);
+        $minAge = $minAge !== false && $minAge >= 0 && $minAge <= 120 ? $minAge : null;
+        $maxAge = $maxAge !== false && $maxAge >= 0 && $maxAge <= 120 ? $maxAge : null;
+        if ($minAge !== null && $maxAge !== null && $minAge > $maxAge) {
+            [$minAge, $maxAge] = [$maxAge, $minAge];
+        }
+        $totalPages = max(1, (int) ceil($this->clients->countClients($genreFilter ?: null, $minAge, $maxAge) / $perPage));
         $page = min($page, $totalPages);
 
         $this->app->render('clients/liste', [
-            'clients' => $this->clients->getClients($perPage, ($page - 1) * $perPage),
+            'clients' => $this->clients->getClients($perPage, ($page - 1) * $perPage, $sort, $direction, $genreFilter ?: null, $minAge, $maxAge),
             'page' => $page,
             'totalPages' => $totalPages,
+            'sort' => $sort,
+            'direction' => $direction,
+            'genreFilter' => $genreFilter,
+            'minAge' => $minAge,
+            'maxAge' => $maxAge,
             'updated' => (string) ($this->app->request()->query->updated ?? '') === '1',
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
-            'csrfToken' => $this->getCsrfToken(),
             'sidebarRole' => (string) $this->session->get('user_role'),
             'activeNav' => 'clients',
         ]);
@@ -102,11 +119,6 @@ class ClientController
     public function update(string $id): void
     {
         $data = $this->app->request()->data;
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
-            $this->app->halt(403, 'Jeton de securite invalide.', false);
-            return;
-        }
-
         $client = $this->findClient($id);
         if ($client === null) {
             $this->app->notFound();
@@ -149,12 +161,6 @@ class ClientController
 
     public function delete(string $id): void
     {
-        $data = $this->app->request()->data;
-        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
-            $this->app->halt(403, 'Jeton de securite invalide.', false);
-            return;
-        }
-
         if ($this->session->get('user_role') === 'client') {
             $this->app->halt(403, 'Acces interdit.', false);
             return;
@@ -200,30 +206,8 @@ class ClientController
             'client' => $client,
             'old' => $old,
             'error' => $error,
-            'csrfToken' => $this->getCsrfToken(),
             'sidebarRole' => (string) $this->session->get('user_role'),
             'activeNav' => 'clients',
         ]);
-    }
-
-    private function getCsrfToken(): string
-    {
-        $token = $this->session->get('csrf_token');
-        if (!is_string($token) || $token === '') {
-            $token = bin2hex(random_bytes(32));
-            $this->session->set('csrf_token', $token);
-        }
-
-        return $token;
-    }
-
-    /** @param mixed $token */
-    private function hasValidCsrfToken($token): bool
-    {
-        $savedToken = $this->session->get('csrf_token');
-
-        return is_string($token)
-            && is_string($savedToken)
-            && hash_equals($savedToken, $token);
     }
 }

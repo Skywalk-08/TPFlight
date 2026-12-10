@@ -65,19 +65,67 @@ class RendezVousController
             return;
         }
 
+        $sortColumns = ['id', 'date_heure', 'services', 'total', 'statut'];
+        if ($role !== 'client') {
+            $sortColumns[] = 'client';
+        }
+        $requestedSort = (string) ($this->app->request()->query->sort ?? 'date_heure');
+        $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'date_heure';
+        $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+
+        $statusesByLabel = [];
+        $statusIds = [];
+        foreach ((new RendezVousStatutModel($this->db))->findAll() as $status) {
+            $statusId = (int) $status->id;
+            $label = (string) $status->libelle;
+            $statusesByLabel[$label] = ['id' => $statusId, 'libelle' => $label];
+            $statusIds[] = $statusId;
+        }
+        $statusFilter = filter_var($this->app->request()->query->status ?? null, FILTER_VALIDATE_INT);
+        $statusFilter = $statusFilter !== false && in_array((int) $statusFilter, $statusIds, true)
+            ? (int) $statusFilter
+            : null;
+        $dateFrom = $this->validFilterDate((string) ($this->app->request()->query->date_from ?? ''));
+        $dateTo = $this->validFilterDate((string) ($this->app->request()->query->date_to ?? ''));
+        if ($dateFrom !== '' && $dateTo !== '' && $dateFrom > $dateTo) {
+            [$dateFrom, $dateTo] = [$dateTo, $dateFrom];
+        }
+        $timeFrom = $this->validFilterTime((string) ($this->app->request()->query->time_from ?? ''));
+        $timeTo = $this->validFilterTime((string) ($this->app->request()->query->time_to ?? ''));
+        if ($timeFrom !== '' && $timeTo !== '' && $timeFrom > $timeTo) {
+            [$timeFrom, $timeTo] = [$timeTo, $timeFrom];
+        }
+        $serviceOptions = (new ServiceModel($this->db))->orderByColumn('libelle')->findAll();
+        $serviceIds = [];
+        foreach ($serviceOptions as $serviceOption) {
+            $serviceIds[] = (int) $serviceOption->id;
+        }
+        $serviceFilter = filter_var($this->app->request()->query->service_id ?? null, FILTER_VALIDATE_INT);
+        $serviceFilter = $serviceFilter !== false && in_array((int) $serviceFilter, $serviceIds, true)
+            ? (int) $serviceFilter
+            : null;
+        $minTotal = filter_var($this->app->request()->query->min_total ?? null, FILTER_VALIDATE_FLOAT);
+        $maxTotal = filter_var($this->app->request()->query->max_total ?? null, FILTER_VALIDATE_FLOAT);
+        $minTotal = $minTotal !== false && $minTotal >= 0 ? $minTotal : null;
+        $maxTotal = $maxTotal !== false && $maxTotal >= 0 ? $maxTotal : null;
+        if ($minTotal !== null && $maxTotal !== null && $minTotal > $maxTotal) {
+            [$minTotal, $maxTotal] = [$maxTotal, $minTotal];
+        }
+
         $query = new RendezVousModel($this->db);
         if ($role === 'client') {
             $query->eq('client_id', (int) $this->session->get('user_id'));
         }
-        $appointments = $query->with(['status', 'details'])->orderByColumn('date_heure')->findAll();
-
-        $statusesByLabel = [];
-        foreach ((new RendezVousStatutModel($this->db))->findAll() as $status) {
-            $statusesByLabel[(string) $status->libelle] = [
-                'id' => (int) $status->id,
-                'libelle' => (string) $status->libelle,
-            ];
+        if ($statusFilter !== null) {
+            $query->eq('rendez_vous_statut_id', $statusFilter);
         }
+        if ($dateFrom !== '') {
+            $query->gte('date_heure', $dateFrom . ' 00:00:00');
+        }
+        if ($dateTo !== '') {
+            $query->lte('date_heure', $dateTo . ' 23:59:59');
+        }
+        $appointments = $query->with(['status', 'details', 'client'])->findAll();
 
         $appointmentRows = [];
         foreach ($appointments as $appointment) {
@@ -91,15 +139,78 @@ class RendezVousController
                 }
             }
 
+            $appointmentTime = substr((string) $appointment->date_heure, 11, 5);
+            if ($timeFrom !== '' && $appointmentTime < $timeFrom) {
+                continue;
+            }
+            if ($timeTo !== '' && $appointmentTime > $timeTo) {
+                continue;
+            }
+            $details = $appointment->details;
+            if ($serviceFilter !== null) {
+                $hasSelectedService = false;
+                foreach ($details as $detail) {
+                    if ((int) $detail->service_id === $serviceFilter) {
+                        $hasSelectedService = true;
+                        break;
+                    }
+                }
+                if (!$hasSelectedService) {
+                    continue;
+                }
+            }
+            $total = (new RendezVousDetailsModel($this->db))
+                ->calculateTotalForAppointment((int) $appointment->id);
+            if ($minTotal !== null && (float) $total < $minTotal) {
+                continue;
+            }
+            if ($maxTotal !== null && (float) $total > $maxTotal) {
+                continue;
+            }
+
             $appointmentRows[] = [
                 'appointment' => $appointment,
-                'details' => $appointment->details,
+                'details' => $details,
                 'statusLabel' => $currentLabel,
                 'availableStatuses' => $availableStatuses,
-                'total' => (new RendezVousDetailsModel($this->db))
-                    ->calculateTotalForAppointment((int) $appointment->id),
+                'total' => $total,
             ];
         }
+
+        usort($appointmentRows, static function (array $left, array $right) use ($sort, $direction): int {
+            $leftAppointment = $left['appointment'];
+            $rightAppointment = $right['appointment'];
+            if ($sort === 'date_heure') {
+                $comparison = strcmp((string) $leftAppointment->date_heure, (string) $rightAppointment->date_heure);
+            } elseif ($sort === 'client') {
+                $leftClient = $leftAppointment->client;
+                $rightClient = $rightAppointment->client;
+                $leftName = $leftClient ? $leftClient->nom . ' ' . $leftClient->prenom : '';
+                $rightName = $rightClient ? $rightClient->nom . ' ' . $rightClient->prenom : '';
+                $comparison = strcasecmp((string) $leftName, (string) $rightName);
+            } elseif ($sort === 'services') {
+                $leftNames = [];
+                foreach ($left['details'] as $detail) {
+                    $leftNames[] = (string) ($detail->service ? $detail->service->libelle : '');
+                }
+                $rightNames = [];
+                foreach ($right['details'] as $detail) {
+                    $rightNames[] = (string) ($detail->service ? $detail->service->libelle : '');
+                }
+                $comparison = strcasecmp(implode(', ', $leftNames), implode(', ', $rightNames));
+            } elseif ($sort === 'total') {
+                $comparison = (float) $left['total'] <=> (float) $right['total'];
+            } elseif ($sort === 'statut') {
+                $comparison = strcasecmp((string) $left['statusLabel'], (string) $right['statusLabel']);
+            } else {
+                $comparison = (int) $leftAppointment->id <=> (int) $rightAppointment->id;
+            }
+
+            if ($comparison === 0) {
+                $comparison = (int) $leftAppointment->id <=> (int) $rightAppointment->id;
+            }
+            return $direction === 'desc' ? -$comparison : $comparison;
+        });
 
         $message = $this->session->get('rdv_status_message');
         $this->session->delete('rdv_status_message');
@@ -110,9 +221,46 @@ class RendezVousController
             'csrfToken' => $this->getCsrfToken(),
             'message' => is_string($message) ? $message : null,
             'isClient' => $role === 'client',
+            'sort' => $sort,
+            'direction' => $direction,
+            'statusFilter' => $statusFilter,
+            'dateFrom' => $dateFrom,
+            'dateTo' => $dateTo,
+            'timeFrom' => $timeFrom,
+            'timeTo' => $timeTo,
+            'serviceOptions' => $serviceOptions,
+            'serviceFilter' => $serviceFilter,
+            'minTotal' => $minTotal,
+            'maxTotal' => $maxTotal,
             'sidebarRole' => (string) $role,
             'activeNav' => 'appointments',
         ]);
+    }
+
+    private function validFilterDate(string $date): string
+    {
+        if ($date === '') {
+            return '';
+        }
+        $parsed = DateTimeImmutable::createFromFormat('!Y-m-d', $date);
+        $errors = DateTimeImmutable::getLastErrors();
+        if ($parsed === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+            return '';
+        }
+        return $parsed->format('Y-m-d') === $date ? $date : '';
+    }
+
+    private function validFilterTime(string $time): string
+    {
+        if ($time === '') {
+            return '';
+        }
+        $parsed = DateTimeImmutable::createFromFormat('!H:i', $time);
+        $errors = DateTimeImmutable::getLastErrors();
+        if ($parsed === false || ($errors !== false && ($errors['warning_count'] > 0 || $errors['error_count'] > 0))) {
+            return '';
+        }
+        return $parsed->format('H:i') === $time ? $time : '';
     }
 
     public function details(string $id): void

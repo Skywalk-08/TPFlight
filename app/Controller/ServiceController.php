@@ -29,9 +29,31 @@ class ServiceController
         if (!$this->authorize(['client', 'secretaire', 'admin', 'praticien'])) {
             return;
         }
+        $sortColumns = ['categorie', 'libelle', 'prix'];
+        $requestedSort = (string) ($this->app->request()->query->sort ?? 'categorie');
+        $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'categorie';
+        $direction = strtolower((string) ($this->app->request()->query->direction ?? 'asc')) === 'desc' ? 'desc' : 'asc';
+        $categories = $this->services->categories();
+        $categoryId = filter_var($this->app->request()->query->categorie_id ?? null, FILTER_VALIDATE_INT);
+        $categoryId = $categoryId !== false && $this->services->categoryExists((int) $categoryId)
+            ? (int) $categoryId
+            : null;
+        $minPrice = filter_var($this->app->request()->query->min_price ?? null, FILTER_VALIDATE_FLOAT);
+        $maxPrice = filter_var($this->app->request()->query->max_price ?? null, FILTER_VALIDATE_FLOAT);
+        $minPrice = $minPrice !== false && $minPrice >= 0 ? $minPrice : null;
+        $maxPrice = $maxPrice !== false && $maxPrice >= 0 ? $maxPrice : null;
+        if ($minPrice !== null && $maxPrice !== null && $minPrice > $maxPrice) {
+            [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
+        }
         $this->app->render('services/index', [
-            'services' => $this->services->findAllWithCategory(),
+            'services' => $this->services->findAllWithCategory($sort, $direction, $categoryId, $minPrice, $maxPrice),
+            'categories' => $categories,
+            'categoryId' => $categoryId,
+            'minPrice' => $minPrice,
+            'maxPrice' => $maxPrice,
             'canWrite' => $this->canWrite(),
+            'sort' => $sort,
+            'direction' => $direction,
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
             'sidebarRole' => (string) $this->session->get('user_role'),
