@@ -16,7 +16,7 @@ class ClientModel
         $this->db = $db;
     }
 
-    public function countClients(?string $genre = null, ?int $minAge = null, ?int $maxAge = null): int
+    public function countClients(?string $genre = null, ?int $minAge = null, ?int $maxAge = null, string $search = ''): int
     {
         $age = "(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', f.date_naissance) AS INTEGER) - (strftime('%m-%d', 'now') < strftime('%m-%d', f.date_naissance)))";
         $sql = 'SELECT COUNT(*) FROM utilisateur u INNER JOIN fiche_client f ON f.client_id = u.id WHERE u.role_id = :role';
@@ -33,6 +33,10 @@ class ClientModel
             $sql .= ' AND ' . $age . ' <= :max_age';
             $params['max_age'] = $maxAge;
         }
+        if ($search !== '') {
+            $sql .= ' AND (u.nom LIKE :search OR u.prenom LIKE :search OR u.email LIKE :search OR f.description LIKE :search)';
+            $params['search'] = '%' . $search . '%';
+        }
         $stmt = $this->db->prepare($sql);
         $stmt->execute($params);
 
@@ -47,7 +51,8 @@ class ClientModel
         string $direction,
         ?string $genre = null,
         ?int $minAge = null,
-        ?int $maxAge = null
+        ?int $maxAge = null,
+        string $search = ''
     ): array
     {
         $age = "(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', f.date_naissance) AS INTEGER) - (strftime('%m-%d', 'now') < strftime('%m-%d', f.date_naissance)))";
@@ -77,6 +82,10 @@ class ClientModel
         if ($maxAge !== null) {
             $sql .= ' AND ' . $age . ' <= :max_age';
             $params['max_age'] = $maxAge;
+        }
+        if ($search !== '') {
+            $sql .= ' AND (u.nom LIKE :search OR u.prenom LIKE :search OR u.email LIKE :search OR f.description LIKE :search)';
+            $params['search'] = '%' . $search . '%';
         }
         $sql .= ' ORDER BY ' . $orderBy . ' ' . $direction . ', u.id ASC LIMIT :limit OFFSET :offset';
         $stmt = $this->db->prepare($sql);

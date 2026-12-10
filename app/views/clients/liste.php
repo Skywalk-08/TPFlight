@@ -1,10 +1,10 @@
 <?php
-$sortUrl = static function (string $column) use ($sort, $direction, $genreFilter, $minAge, $maxAge): string {
+$sortUrl = static function (string $column) use ($sort, $direction, $genreFilter, $minAge, $maxAge, $search): string {
     $nextDirection = $sort === $column && $direction === 'asc' ? 'desc' : 'asc';
-    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection, 'genre' => $genreFilter, 'min_age' => $minAge, 'max_age' => $maxAge]);
+    return '?' . http_build_query(['sort' => $column, 'direction' => $nextDirection, 'genre' => $genreFilter, 'min_age' => $minAge, 'max_age' => $maxAge, 'q' => $search]);
 };
-$pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilter, $minAge, $maxAge): string {
-    return '?' . http_build_query(['page' => $targetPage, 'sort' => $sort, 'direction' => $direction, 'genre' => $genreFilter, 'min_age' => $minAge, 'max_age' => $maxAge]);
+$pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilter, $minAge, $maxAge, $search): string {
+    return '?' . http_build_query(['page' => $targetPage, 'sort' => $sort, 'direction' => $direction, 'genre' => $genreFilter, 'min_age' => $minAge, 'max_age' => $maxAge, 'q' => $search]);
 };
 ?>
 <!doctype html>
@@ -28,6 +28,8 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
     <form method="get" action="/clients">
         <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
         <input type="hidden" name="direction" value="<?= htmlspecialchars($direction, ENT_QUOTES, 'UTF-8') ?>">
+        <label for="search">Rechercher un client</label>
+        <input type="search" id="search" name="q" value="<?= htmlspecialchars($search, ENT_QUOTES, 'UTF-8') ?>" placeholder="Nom, prénom, e-mail…">
         <label for="genre">Genre</label>
         <select id="genre" name="genre">
             <option value="">Tous</option>
@@ -42,6 +44,14 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
         <button type="submit">Filtrer</button>
         <a href="/clients">Effacer les filtres</a>
     </form>
+    <script>
+        const searchInput = document.getElementById('search');
+        let searchDelay;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchDelay);
+            searchDelay = setTimeout(() => searchInput.form.requestSubmit(), 400);
+        });
+    </script>
 
     <?php if ($updated): ?>
         <p role="status">Le client a ete modifie avec succes.</p>
@@ -54,7 +64,8 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
     <?php endif; ?>
 
     <?php if (empty($clients)): ?>
-        <p>Aucun client enregistré.</p>
+        <?php $hasClientCriteria = $search !== '' || $genreFilter !== '' || $minAge !== null || $maxAge !== null; ?>
+        <p><?= $hasClientCriteria ? 'Aucun client ne correspond à la recherche et aux filtres.' : 'Aucun client enregistré.' ?></p>
     <?php else: ?>
         <table>
             <thead>
