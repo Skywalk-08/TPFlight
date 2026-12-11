@@ -940,3 +940,629 @@ body.auth-page form button {
         padding: 24px 16px 36px;
     }
 }
+
+/* =========================================
+   DASHBOARD (scoped to .dashboard-page)
+========================================= */
+
+.dashboard-page {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+}
+
+.dashboard-page section {
+    margin: 0;
+}
+
+.dashboard-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px 24px;
+}
+
+.dashboard-title-block h1 {
+    margin: 0 0 6px;
+}
+
+.dashboard-subtitle {
+    margin: 0;
+    color: var(--muted);
+    max-width: 640px;
+}
+
+.dashboard-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+}
+
+.dashboard-actions .button-secondary {
+    color: var(--primary-dark);
+    background: var(--surface);
+    border: 1px solid #a9c5c1;
+}
+
+.dashboard-actions .button-secondary:hover {
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+    border-color: var(--primary);
+}
+
+/* Period selector bar */
+.dashboard-period-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 18px 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.period-bar-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+}
+
+.period-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.period-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: 5px 12px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    font-size: 0.84rem;
+    font-weight: 600;
+    transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+
+.period-pill:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+    text-decoration: none;
+}
+
+.period-pill.is-active {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: #fff;
+}
+
+.period-active-label {
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+.period-active-label strong {
+    color: var(--ink);
+}
+
+.dashboard-period-form {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px 16px;
+    padding-top: 12px;
+    border-top: 1px solid #ecf2f1;
+}
+
+.dashboard-period-form .period-field {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    margin: 0;
+    min-width: 170px;
+    flex: 0 1 200px;
+}
+
+.dashboard-period-form .period-field label {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.dashboard-period-form .period-field input[type="date"] {
+    min-height: 40px;
+    padding: 7px 10px;
+}
+
+.dashboard-period-form .period-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0;
+}
+
+.dashboard-period-form button[type="submit"] {
+    min-height: 40px;
+    padding: 8px 18px;
+}
+
+.period-reset-link {
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+}
+
+.period-reset-link:hover {
+    color: var(--primary);
+}
+
+/* KPI Grid */
+.kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.kpi-card {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 20px 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+    box-shadow: 0 4px 14px rgb(32 58 64 / 3%);
+    transition: transform 140ms ease, box-shadow 140ms ease;
+}
+
+.kpi-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgb(32 58 64 / 6%);
+}
+
+.kpi-card--accent {
+    border-color: #bfe0da;
+    background: linear-gradient(180deg, #ffffff 0%, #f5fbfa 100%);
+}
+
+.kpi-label {
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+.kpi-value {
+    color: var(--ink);
+    font-size: clamp(1.5rem, 2.2vw, 1.95rem);
+    font-weight: 760;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+}
+
+.kpi-card--accent .kpi-value {
+    color: var(--primary-dark);
+}
+
+.kpi-detail {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.86rem;
+    line-height: 1.4;
+    flex: 1;
+}
+
+.kpi-link {
+    margin-top: 4px;
+    font-size: 0.85rem;
+    font-weight: 650;
+    color: var(--primary);
+}
+
+/* Secondary resource strip */
+.dashboard-meta-strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+    padding: 0 !important;
+    border: 0 !important;
+    background: transparent !important;
+    box-shadow: none !important;
+}
+
+.meta-chip {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 13px 18px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface-soft);
+    color: var(--ink);
+    transition: border-color 140ms ease, background-color 140ms ease;
+}
+
+a.meta-chip:hover {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    text-decoration: none;
+}
+
+.meta-chip-label {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 600;
+}
+
+.meta-chip-value {
+    color: var(--ink);
+    font-size: 1.05rem;
+    font-weight: 750;
+}
+
+/* Panels & analytical / operational grids */
+.dashboard-analytics-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(290px, 1fr);
+    gap: 18px;
+    align-items: stretch;
+}
+
+.dashboard-ops-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+    align-items: start;
+}
+
+.dashboard-details-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr);
+    gap: 18px;
+    align-items: start;
+}
+
+.dashboard-panel {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 22px;
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    background: var(--surface);
+}
+
+.panel-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 16px;
+}
+
+.panel-header h2 {
+    margin: 0 0 3px;
+    font-size: 1.1rem;
+}
+
+.panel-subtitle {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.85rem;
+}
+
+.panel-link {
+    font-size: 0.86rem;
+    font-weight: 650;
+    white-space: nowrap;
+}
+
+.dashboard-panel .table-responsive {
+    margin-top: 4px;
+}
+
+.dashboard-panel table tfoot th,
+.dashboard-panel table tfoot td {
+    background: var(--surface-soft);
+    border-top: 2px solid var(--line);
+    border-bottom: 0;
+    color: var(--ink);
+    font-size: 0.9rem;
+}
+
+.dashboard-empty {
+    margin: 8px 0 4px;
+    padding: 18px;
+    border: 1px dashed var(--line);
+    border-radius: 10px;
+    background: var(--surface-soft);
+    color: var(--muted);
+    text-align: center;
+    font-size: 0.9rem;
+}
+
+/* Chart panel */
+.chart-controls {
+    display: inline-flex;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--surface-soft);
+    gap: 3px;
+}
+
+.chart-mode-btn {
+    min-height: 32px;
+    padding: 5px 12px;
+    border: 0;
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 650;
+}
+
+.chart-mode-btn:hover {
+    background: var(--primary-soft);
+    color: var(--primary-dark);
+}
+
+.chart-mode-btn.is-active {
+    background: var(--primary);
+    color: #fff;
+}
+
+.chart-stage {
+    position: relative;
+    width: 100%;
+    min-height: 240px;
+}
+
+.dashboard-chart-canvas {
+    width: 100%;
+}
+
+.dashboard-svg-chart {
+    display: block;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+}
+
+.chart-hit-area {
+    cursor: pointer;
+}
+
+.chart-hit-area:hover,
+.chart-hit-area:focus {
+    fill: rgb(8 119 123 / 6%);
+    outline: none;
+}
+
+.chart-tooltip {
+    position: absolute;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 205px;
+    padding: 10px 12px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    font-size: 0.8rem;
+    line-height: 1.35;
+    box-shadow: 0 10px 26px rgb(32 58 64 / 14%);
+    pointer-events: none;
+}
+
+.chart-tooltip[hidden] {
+    display: none;
+}
+
+.chart-tooltip strong {
+    font-size: 0.84rem;
+    color: var(--primary-dark);
+    margin-bottom: 2px;
+}
+
+.chart-legend {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #ecf2f1;
+}
+
+.legend-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.legend-group[hidden] {
+    display: none;
+}
+
+.legend-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+}
+
+.legend-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    display: inline-block;
+}
+
+.legend-swatch--primary {
+    background: #08777b;
+}
+
+.legend-swatch--soft {
+    background: #89c7c0;
+}
+
+.legend-swatch--muted {
+    background: #c8dad7;
+}
+
+.chart-empty {
+    margin: 32px 0;
+    text-align: center;
+    color: var(--muted);
+}
+
+/* Status breakdown */
+.status-breakdown-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    flex: 1;
+}
+
+.status-breakdown-item {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.status-breakdown-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.status-breakdown-label:hover {
+    text-decoration: none;
+}
+
+.status-breakdown-metrics {
+    font-size: 0.86rem;
+    color: var(--muted);
+    white-space: nowrap;
+}
+
+.status-breakdown-metrics strong {
+    color: var(--ink);
+}
+
+.status-progress-track {
+    width: 100%;
+    height: 7px;
+    border-radius: 999px;
+    background: #eaf1f0;
+    overflow: hidden;
+}
+
+.status-progress-fill {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary);
+    transition: width 200ms ease;
+}
+
+.panel-footer-total {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.panel-footer-total strong {
+    color: var(--ink);
+}
+
+/* Status badge variants (using existing theme palette) */
+.status-badge--planned {
+    border-color: #ecd89a;
+    color: var(--warning);
+    background: var(--warning-soft);
+}
+
+.status-badge--confirmed {
+    border-color: #bfe0da;
+    color: var(--primary-dark);
+    background: var(--primary-soft);
+}
+
+.status-badge--completed {
+    border-color: #bfe3d1;
+    color: var(--success);
+    background: var(--success-soft);
+}
+
+.status-badge--cancelled {
+    border-color: #efc4c6;
+    color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.status-badge--absent {
+    border-color: #d6dfe0;
+    color: var(--muted);
+    background: #f1f5f4;
+}
+
+@media (max-width: 1120px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .dashboard-analytics-grid,
+    .dashboard-ops-grid,
+    .dashboard-details-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 720px) {
+    .kpi-grid,
+    .dashboard-meta-strip {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-period-form {
+        align-items: stretch;
+    }
+
+    .dashboard-period-form .period-field {
+        flex: 1 1 100%;
+    }
+
+    .dashboard-period-form .period-form-actions {
+        width: 100%;
+    }
+
+    .dashboard-period-form button[type="submit"] {
+        flex: 1;
+    }
+}

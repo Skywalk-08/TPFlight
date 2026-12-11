@@ -42,7 +42,7 @@ class ClientController
             return;
         }
 
-        $perPage = 2;
+        $perPage = 10;
         $sortColumns = ['nom', 'prenom', 'email', 'genre', 'age', 'description'];
         $requestedSort = (string) ($this->app->request()->query->sort ?? 'nom');
         $sort = in_array($requestedSort, $sortColumns, true) ? $requestedSort : 'nom';
