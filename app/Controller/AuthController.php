@@ -272,6 +272,66 @@ class AuthController
         ]);
     }
 
+    public function resendVerification(): void
+    {
+        $errors = [];
+        $values = ['email' => ''];
+        $message = null;
+
+        if ($this->app->request()->method === 'POST') {
+            $this->requireCsrfToken();
+
+            $rawEmail = $this->app->request()->data->email ?? '';
+            $email = is_string($rawEmail) ? trim($rawEmail) : '';
+            $values['email'] = $email;
+
+            if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                $errors['email'] = 'Saisissez une adresse e-mail valide.';
+            } else {
+                $message = 'lien disponible dans les journaux log';
+
+                $publicUrl = null;
+                try {
+                    $publicUrl = $this->publicApplicationUrl();
+                } catch (\InvalidArgumentException $exception) {
+                    error_log('Unable to process an email verification resend request: invalid APP_URL configuration.');
+                }
+
+                if ($publicUrl !== null) {
+                    $now = new \DateTimeImmutable();
+                    $token = bin2hex(random_bytes(32));
+                    $expiresAt = $now->modify('+24 hours')->format('Y-m-d H:i:s');
+                    $resendAllowedAfter = $now->modify('+23 hours 59 minutes')->format('Y-m-d H:i:s');
+
+                    try {
+                        $issued = $this->utilisateurModel->issueEmailVerificationToken(
+                            $email,
+                            hash('sha256', $token),
+                            $expiresAt,
+                            $resendAllowedAfter
+                        );
+
+                        if ($issued) {
+                            $this->verificationEmailLogger->send(
+                                $email,
+                                $publicUrl . '/auth/verify-email?token=' . rawurlencode($token)
+                            );
+                        }
+                    } catch (\RuntimeException $exception) {
+                        error_log('Unable to process an email verification resend request: ' . $exception->getMessage());
+                    }
+                }
+            }
+        }
+
+        $this->app->render('auth/resend-verification', [
+            'errors' => $errors,
+            'values' => $values,
+            'message' => $message,
+            'csrfToken' => $this->getCsrfToken(),
+        ]);
+    }
+
     private function publicApplicationUrl(): string
     {
         $url = trim((string) $this->config->get('app.url', ''));
