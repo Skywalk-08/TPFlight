@@ -41,7 +41,7 @@
 | 3 | Tri, recherche et filtres | Terminé | 10/12/2026 |
 | 4 | Formulaires complets | Terminé | 10/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/2026 |
-| 6 | Tableau de bord | En cours |  |
+| 6 | Tableau de bord | Terminé | 11/12/2026 |
 | 7 | Profil et paramètres | En cours | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
@@ -139,18 +139,33 @@ Blocage de la suppression (logique ou définitive) si des rendez-vous sont liés
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Commandes du jour | [ ] | … | … |
-| Chiffre d'affaires | [ ] | … | … |
-| Commandes en attente | [ ] | … | … |
-| Choix de la période | [ ] | … | … |
-| Graphique d'évolution adapté à la donnée | [ ] | … | … |
-| Totaux identiques à ceux des listes | [ ] | … | … |
+| Commandes du jour | [X] | 11/12/2026 | ETU 2 |
+| Chiffre d'affaires | [X] | 11/12/2026 | ETU 2 |
+| Commandes en attente | [X] | 11/12/2026 | ETU 2 |
+| Choix de la période | [X] | 11/12/2026 | ETU 2 |
+| Graphique d'évolution adapté à la donnée | [X] | 11/12/2026 | ETU 2 |
+| Totaux identiques à ceux des listes | [X] | 11/12/2026 | ETU 2 |
 
-**Type de graphique choisi et justification :** …
+**Type de graphique choisi et justification :**  graphique en barre est mieux qu'un camambert ou une courbe pour comparer les totaux par intervalle de temps
 
 **Requête SQL principale du tableau de bord (à coller) :**
 
-```sql
+``` sql 
+        SELECT strftime(:fmt, rv.date_heure) AS bucket,
+       COUNT(rv.id) AS total_count,
+       COALESCE(SUM(CASE WHEN s.libelle NOT IN ('Annulé', 'Absent') THEN 1 ELSE 0 END), 0) AS active_count,
+       COALESCE(SUM(CASE WHEN s.libelle = 'Terminé' THEN appt_totals.total ELSE 0 END), 0) AS revenue_realized,
+       COALESCE(SUM(CASE WHEN s.libelle IN ('Planifié', 'Confirmé') THEN appt_totals.total ELSE 0 END), 0) AS revenue_planned
+FROM rendez_vous rv
+LEFT JOIN rendez_vous_statut s ON s.id = rv.rendez_vous_statut_id
+LEFT JOIN (
+    SELECT rendez_vous_id, COALESCE(SUM(unit_price), 0) AS total
+    FROM rendez_vous_details
+    GROUP BY rendez_vous_id
+) AS appt_totals ON appt_totals.rendez_vous_id = rv.id
+WHERE date(rv.date_heure) BETWEEN :start AND :end
+GROUP BY bucket
+ORDER BY bucket ASC;
 …
 ```
 
