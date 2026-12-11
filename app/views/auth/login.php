@@ -19,6 +19,8 @@
         <h1>Connexion</h1>
 
         <?php if (!empty($loggedOut)): ?><p role="status">Vous avez été déconnecté.</p><?php endif; ?>
+        <?php if (($verificationResult ?? '') === 'success'): ?><p role="status">Votre adresse e-mail a été vérifiée.</p><?php endif; ?>
+        <?php if (($verificationResult ?? '') === 'invalid'): ?><p role="alert">Ce lien de vérification est invalide, expiré ou a déjà été utilisé.</p><?php endif; ?>
         <?php $errors = isset($errors) && is_array($errors) ? $errors : []; $values = isset($values) && is_array($values) ? $values : []; ?>
 
         <form action="/auth/login" method="post">

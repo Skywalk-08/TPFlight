@@ -4,6 +4,7 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\ActiveRecord;
+use RuntimeException;
 
 /**
  * Active Record for client accounts stored in utilisateur.
@@ -13,6 +14,8 @@ use flight\ActiveRecord;
  * @property string $prenom
  * @property string $email
  * @property string|null $email_verified_at
+ * @property string|null $email_verification_token_hash
+ * @property string|null $email_verification_expires_at
  * @property string $mot_de_passe
  * @property string $role_id 
  * @property string|null $deleted_at
@@ -94,5 +97,31 @@ class UtilisateurModel extends ActiveRecord
         $user->save();
 
         return true;
+    }
+
+    public function verifyEmailToken(string $tokenHash, string $verifiedAt): bool
+    {
+        $statement = $this->databaseConnection->prepare(
+            'UPDATE utilisateur
+             SET email_verified_at = :verified_at,
+                 email_verification_token_hash = NULL,
+                 email_verification_expires_at = NULL
+             WHERE email_verification_token_hash = :token_hash
+               AND email_verification_expires_at > :verified_at
+               AND email_verified_at IS NULL
+               AND deleted_at IS NULL',
+        );
+        if ($statement === false) {
+            throw new RuntimeException('Unable to prepare the email verification query.');
+        }
+
+        if (!$statement->execute([
+            'verified_at' => $verifiedAt,
+            'token_hash' => $tokenHash,
+        ])) {
+            throw new RuntimeException('Unable to execute the email verification query.');
+        }
+
+        return $statement->rowCount() === 1;
     }
 }

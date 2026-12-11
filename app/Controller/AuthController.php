@@ -6,6 +6,8 @@ namespace App\Controller;
 
 use App\Model\UtilisateurModel;
 use App\Model\FicheClientModel;
+use App\Utils\Config;
+use App\Utils\VerificationEmailLogger;
 use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -20,14 +22,23 @@ class AuthController
     private UtilisateurModel $utilisateurModel;
     private FicheClientModel $ficheClientModel;
     private Session $sessionPerson;
+    private Config $config;
+    private VerificationEmailLogger $verificationEmailLogger;
 
-    public function __construct(Engine $app, SimplePdo $db, Session $session)
-    {
+    public function __construct(
+        Engine $app,
+        SimplePdo $db,
+        Session $session,
+        Config $config,
+        VerificationEmailLogger $verificationEmailLogger
+    ) {
         $this->app = $app;
         $this->db = $db;
         $this->utilisateurModel = new UtilisateurModel($db);
         $this->ficheClientModel = new FicheClientModel($db);
         $this->sessionPerson = $session;
+        $this->config = $config;
+        $this->verificationEmailLogger = $verificationEmailLogger;
     }
 
     public function setSession(Session $session): void
@@ -159,10 +170,27 @@ class AuthController
             }
 
             try {
+                $publicUrl = $this->publicApplicationUrl();
+            } catch (\InvalidArgumentException $exception) {
+                $this->app->render('auth/inscription', [
+                    'errors' => [],
+                    'values' => $values,
+                    'formError' => 'La configuration du lien de vérification est invalide.',
+                    'csrfToken' => $this->getCsrfToken(),
+                ]);
+                return;
+            }
+
+            $verificationToken = bin2hex(random_bytes(32));
+            $verificationExpiresAt = (new \DateTimeImmutable('+24 hours'))->format('Y-m-d H:i:s');
+
+            try {
                 $utilisateur = new UtilisateurModel($this->db);
                 $utilisateur->nom = $nom;
                 $utilisateur->prenom = $prenom;
                 $utilisateur->email = $email;
+                $utilisateur->email_verification_token_hash = hash('sha256', $verificationToken);
+                $utilisateur->email_verification_expires_at = $verificationExpiresAt;
                 $utilisateur->mot_de_passe = password_hash($mot_de_passe, PASSWORD_DEFAULT);
                 $utilisateur->role_id = 'client';
 
@@ -187,9 +215,25 @@ class AuthController
                 return;
             }
 
+            $verificationUrl = $publicUrl . '/auth/verify-email?token=' . rawurlencode($verificationToken);
+            try {
+                $this->verificationEmailLogger->send($email, $verificationUrl);
+            } catch (\RuntimeException $exception) {
+                $this->app->render('auth/inscription', [
+                    'errors' => [],
+                    'values' => $values,
+                    'formError' => 'Votre compte a été créé, mais le lien de vérification n’a pas pu être enregistré. Veuillez contacter le cabinet.',
+                    'csrfToken' => $this->getCsrfToken(),
+                ]);
+                return;
+            }
+
             $this->sessionPerson->set('user_id', $utilisateur->id);
             $this->sessionPerson->set('user_role', 'client');
-            $this->sessionPerson->set('flash_success', 'Votre compte client a bien été créé. Bienvenue !');
+            $this->sessionPerson->set(
+                'flash_success',
+                'Votre compte a été créé. En mode simulation, le lien de vérification est disponible dans les journaux de développement.'
+            );
 
             $this->app->redirect('/clients/dashboard');
         } else {
@@ -208,5 +252,46 @@ class AuthController
             'values' => ['nom' => '', 'prenom' => '', 'email' => '', 'genre' => '', 'date_naissance' => '', 'description' => ''],
             'csrfToken' => $this->getCsrfToken(),
         ]);
+    }
+
+    public function verifyEmail(): void
+    {
+        $rawToken = $this->app->request()->query->token ?? '';
+        $token = is_string($rawToken) ? $rawToken : '';
+        $verified = preg_match('/\A[a-f0-9]{64}\z/', $token) === 1
+            && $this->utilisateurModel->verifyEmailToken(
+                hash('sha256', $token),
+                (new \DateTimeImmutable())->format('Y-m-d H:i:s')
+            );
+
+        $this->app->render('auth/login', [
+            'errors' => [],
+            'values' => ['email' => ''],
+            'csrfToken' => $this->getCsrfToken(),
+            'verificationResult' => $verified ? 'success' : 'invalid',
+        ]);
+    }
+
+    private function publicApplicationUrl(): string
+    {
+        $url = trim((string) $this->config->get('app.url', ''));
+        $parts = parse_url($url);
+        if (
+            $parts === false
+            || !isset($parts['scheme'], $parts['host'])
+            || !in_array(strtolower((string) $parts['scheme']), ['http', 'https'], true)
+            || isset($parts['user'])
+            || isset($parts['pass'])
+            || isset($parts['query'])
+            || isset($parts['fragment'])
+            || (
+                strtolower((string) $parts['scheme']) !== 'https'
+                && !in_array(strtolower((string) $parts['host']), ['localhost', '127.0.0.1', '[::1]'], true)
+            )
+        ) {
+            throw new \InvalidArgumentException('app.url must be HTTPS, or HTTP on localhost, without credentials or query parameters.');
+        }
+
+        return rtrim($url, '/');
     }
 }

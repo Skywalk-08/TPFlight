@@ -51,6 +51,8 @@ PHP
 
 Les fichiers `schema.sql` et `seed.sql` sont des scripts d’initialisation. Ils ne sont pas des migrations Runway horodatées ; ne relance pas ce script sur une base déjà initialisée.
 
+En développement, l’inscription écrit le lien de vérification dans `app/log/email-verification.log` au lieu d’envoyer un e-mail. Ce fichier est ignoré par Git. Le jeton est stocké haché, expire après 24 heures et ne peut servir qu’une fois. Configure `APP_URL` dans `.env` avec l’URL publique de l’application (par défaut `http://localhost:8000`) ; utilise HTTPS hors de `localhost`. Après avoir récupéré une migration sur une base déjà créée, applique-la avec `php runway migrate`.
+
 ## Lancer l’application
 
 ```bash
