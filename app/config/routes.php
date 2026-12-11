@@ -52,6 +52,8 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/auth/inscription', [AuthController::class, "inscription"]);
     $router->post('/auth/inscription', [AuthController::class, "inscription"]);
     $router->get('/auth/verify-email', [AuthController::class, 'verifyEmail']);
+    $router->get('/auth/resend-verification', [AuthController::class, 'resendVerification']);
+    $router->post('/auth/resend-verification', [AuthController::class, 'resendVerification']);
 
     $router->group('', function (Router $router) {
         $router->get('/admin/dashboard', [DashboardController::class, 'admin']);
