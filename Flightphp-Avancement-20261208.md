@@ -278,7 +278,7 @@ Une ligne par séance de travail.
 | Membre | Principales contributions |
 |---|---|
 | Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 2 (ETU 2) | Module Rendez Vous, Dashboard, Suppression, Formulaire |
 
 ---
 
