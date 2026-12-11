@@ -12,6 +12,7 @@ CREATE TABLE utilisateur(
     email VARCHAR(100) NOT NULL UNIQUE,
     mot_de_passe VARCHAR(255) NOT NULL,
     role_id TEXT NOT NULL,
+    deleted_at DATETIME DEFAULT NULL,
     FOREIGN KEY (role_id) REFERENCES role(id),
     UNIQUE (id, role_id)
 );
@@ -38,6 +39,7 @@ CREATE TABLE service(
     libelle VARCHAR(50) NOT NULL,
     prix DECIMAL(10, 2) NOT NULL,
     categorie_id INT NOT NULL,
+    deleted_at DATETIME DEFAULT NULL,
     FOREIGN KEY (categorie_id) REFERENCES categorie(id)
 );
 
@@ -73,3 +75,6 @@ CREATE TABLE historique_rendez_vous(
     FOREIGN KEY (rendez_vous_id) REFERENCES rendez_vous(id),
     FOREIGN KEY (rendez_vous_statut_id) REFERENCES rendez_vous_statut(id)
 );
+
+CREATE INDEX IF NOT EXISTS idx_utilisateur_deleted_at ON utilisateur(deleted_at);
+CREATE INDEX IF NOT EXISTS idx_service_deleted_at ON service(deleted_at);

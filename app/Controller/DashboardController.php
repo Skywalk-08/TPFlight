@@ -47,4 +47,6 @@ class DashboardController
 
         $this->app->render($view);
     }
+
+    
 }

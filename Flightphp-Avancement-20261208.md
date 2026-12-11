@@ -124,15 +124,14 @@ un utilisateur ne peut voir et modifier uniquement ses réservations
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [X] Champ `deleted_at` présent sur les entités concernées (utilisateur, service)
+- [X] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne (soft delete)
+- [X] Les listes et les recherches ignorent les lignes supprimées (filtres ajoutés dans les modèles)
+- [X] Suppression définitive réservée à l'administrateur (méthodes `hardDeleteClient`, `hardDelete` ajoutées)
+- [X] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
-
-…
+Blocage de la suppression (logique ou définitive) si des rendez-vous sont liés au client ou au service. Cela préserve l'intégrité référentielle et l'historique des rendez-vous. La suppression définitive (hard delete) reste possible pour l'admin seulement si aucune donnée liée n'existe.
 
 ---
 

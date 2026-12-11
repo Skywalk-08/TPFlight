@@ -96,7 +96,7 @@ class RendezVousController
         if ($timeFrom !== '' && $timeTo !== '' && $timeFrom > $timeTo) {
             [$timeFrom, $timeTo] = [$timeTo, $timeFrom];
         }
-        $serviceOptions = (new ServiceModel($this->db))->orderByColumn('libelle')->findAll();
+        $serviceOptions = (new ServiceModel($this->db))->findAllWithCategory();
         $serviceIds = [];
         foreach ($serviceOptions as $serviceOption) {
             $serviceIds[] = (int) $serviceOption->id;
@@ -502,9 +502,9 @@ class RendezVousController
 
         $servicePrices = [];
         foreach ($serviceIds as $serviceId) {
-            $service = (new ServiceModel($this->db))->find($serviceId);
-            if (!$service->isHydrated()) {
-                $this->renderForm($date, $time, $serviceIds, ['service_ids' => 'Un des services sélectionnés n’existe plus.']);
+            $service = (new ServiceModel($this->db))->findByIdWithCategory($serviceId);
+            if (!$service) {
+                $this->renderForm($date, $time, $serviceIds, ['service_ids' => 'Un des services sélectionnés n\'existe plus.']);
                 return;
             }
             $servicePrices[$serviceId] = (float) $service->prix;

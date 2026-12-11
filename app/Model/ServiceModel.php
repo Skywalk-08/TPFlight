@@ -15,6 +15,7 @@ use flight\ActiveRecord;
  * @property int $categorie_id
  * @property string $categorie_libelle
  * @property string|null $categorie_description
+ * @property string|null $delete_at
  */
 class ServiceModel extends ActiveRecord
 {
@@ -58,6 +59,7 @@ class ServiceModel extends ActiveRecord
         $query = $this
             ->select('service.id, service.libelle, service.prix, categorie.libelle AS categorie_libelle, categorie.description AS categorie_description')
             ->join('categorie', 'categorie.id = service.categorie_id', 'INNER')
+            ->where('service.deleted_at IS NULL')
             ->order($orderBy . ' ' . $direction . ', service.id ASC');
         if ($categoryId !== null) {
             $query->eq('categorie_id', $categoryId);
@@ -82,9 +84,39 @@ class ServiceModel extends ActiveRecord
         $service = $this
             ->select('service.id, service.libelle, service.prix, categorie.libelle AS categorie_libelle, categorie.description AS categorie_description')
             ->join('categorie', 'categorie.id = service.categorie_id', 'INNER')
+            ->where('service.deleted_at IS NULL')
             ->eq('id', $id)
             ->find();
 
         return $service->isHydrated() ? $service : null;
+    }
+
+    /**
+     * Soft delete a service (sets deleted_at)
+     */
+    public function softDelete(int $id): bool
+    {
+        $service = $this->find($id);
+        if (!$service->isHydrated()) {
+            return false;
+        }
+        $service->deleted_at = date('Y-m-d H:i:s');
+        return $service->save();
+    }
+
+    /**
+     * Suppression def d'un service reservé Amdin
+     * supprime tout si aucun rendez vous n'y est associé
+     */
+    public function hardDelete(int $id): bool
+    {
+        if ($this->hasAppointments($id)) {
+            return false;
+        }
+        $service = $this->find($id);
+        if (!$service->isHydrated()) {
+            return false;
+        }
+        return $service->delete();
     }
 }

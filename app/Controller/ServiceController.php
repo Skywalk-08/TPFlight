@@ -145,7 +145,8 @@ class ServiceController
             return;
         }
 
-        $service = (new ServiceModel($this->db))->find((int) $id);
+        $serviceModel = new ServiceModel($this->db);
+        $service = $serviceModel->find((int) $id);
         if (!$service->isHydrated()) {
             $this->app->notFound();
             return;
@@ -155,7 +156,7 @@ class ServiceController
             return;
         }
 
-        $service->delete();
+        $serviceModel->softDelete((int) $id);
         $this->app->redirect('/services?deleted=1');
     }
 
