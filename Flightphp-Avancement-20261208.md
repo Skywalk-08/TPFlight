@@ -40,9 +40,9 @@
 | 2 | Commandes et lignes de commande | Terminé | 9/12/2026 |
 | 3 | Tri, recherche et filtres | Terminé | 10/12/2026 |
 | 4 | Formulaires complets | Terminé | 10/12/2026 |
-| 5 | Suppression logique et suppression définitive | En cours | … |
-| 6 | Tableau de bord | À faire | … |
-| 7 | Profil et paramètres | À faire | … |
+| 5 | Suppression logique et suppression définitive | Terminé | 11/12/2026 |
+| 6 | Tableau de bord | En cours |  |
+| 7 | Profil et paramètres | En cours | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
 | 9 | Design finalisé | À faire | … |
 | 10 | Jalon final et démonstration | À faire | … |

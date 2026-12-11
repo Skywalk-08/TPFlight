@@ -66,6 +66,10 @@ Les comptes créés par `migrations/seed.sql` utilisent le mot de passe `passwor
 | Rôle | Adresse e-mail | Mot de passe |
 |---|---|---|
 | Client | `windy.adriane@gmail.com` | WinAdr123.|
+| Dentiste | praticien@cabinet.mg | Praticien123! | 
+| Secretaire | secretaire@cabinet.mg | Secret123!| 
+| Admin | admin.local@dentexemple.test | 458ce18eb390c36193110f7e | 
+
 
 
 ## Pages et droits d’accès
