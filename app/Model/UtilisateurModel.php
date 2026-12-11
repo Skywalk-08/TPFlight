@@ -124,4 +124,38 @@ class UtilisateurModel extends ActiveRecord
 
         return $statement->rowCount() === 1;
     }
+
+    public function issueEmailVerificationToken(
+        string $email,
+        string $tokenHash,
+        string $expiresAt,
+        string $resendAllowedAfter
+    ): bool {
+        $statement = $this->databaseConnection->prepare(
+            'UPDATE utilisateur
+             SET email_verification_token_hash = :token_hash,
+                 email_verification_expires_at = :expires_at
+             WHERE email = :email
+               AND email_verified_at IS NULL
+               AND deleted_at IS NULL
+               AND (
+                   email_verification_expires_at IS NULL
+                   OR email_verification_expires_at <= :resend_allowed_after
+               )'
+        );
+        if ($statement === false) {
+            throw new RuntimeException('Unable to prepare the email verification resend query.');
+        }
+
+        if (!$statement->execute([
+            'token_hash' => $tokenHash,
+            'expires_at' => $expiresAt,
+            'email' => $email,
+            'resend_allowed_after' => $resendAllowedAfter,
+        ])) {
+            throw new RuntimeException('Unable to execute the email verification resend query.');
+        }
+
+        return $statement->rowCount() === 1;
+    }
 }
