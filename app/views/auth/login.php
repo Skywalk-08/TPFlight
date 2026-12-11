@@ -19,8 +19,10 @@
         <h1>Connexion</h1>
 
         <?php if (!empty($loggedOut)): ?><p role="status">Vous avez été déconnecté.</p><?php endif; ?>
-        <?php if (($verificationResult ?? '') === 'success'): ?><p role="status">Votre adresse e-mail a été vérifiée.</p><?php endif; ?>
-        <?php if (($verificationResult ?? '') === 'invalid'): ?><p role="alert">Ce lien de vérification est invalide, expiré ou a déjà été utilisé.</p><?php endif; ?>
+        <?php if (!empty($verificationPending)): ?><p role="status">Compte créé. L’envoi d’e-mail est simulé : ouvrez le lien de vérification enregistré dans <code>app/log/email-verification.log</code>, puis revenez vous connecter.</p><?php endif; ?>
+        <?php if (!empty($verificationRequired)): ?><p role="alert">Vous devez vérifier votre adresse e-mail avant d’accéder à votre espace. L’envoi est simulé : après avoir demandé un nouveau lien, ouvrez-le dans <code>app/log/email-verification.log</code>. <a href="/auth/resend-verification">Renvoyer le lien</a>.</p><?php endif; ?>
+        <?php if (($verificationResult ?? '') === 'success'): ?><p role="status">Votre adresse e-mail a été vérifiée. Vous pouvez maintenant vous connecter.</p><?php endif; ?>
+        <?php if (($verificationResult ?? '') === 'invalid'): ?><p role="alert">Ce lien de vérification est invalide, expiré ou a déjà été utilisé. Demandez-en un nouveau, puis ouvrez le lien consigné dans <code>app/log/email-verification.log</code>.</p><?php endif; ?>
         <?php $errors = isset($errors) && is_array($errors) ? $errors : []; $values = isset($values) && is_array($values) ? $values : []; ?>
 
         <form action="/auth/login" method="post">

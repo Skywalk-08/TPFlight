@@ -84,6 +84,16 @@ class AuthController
                 return;
             }
 
+            if ($utilisateur->role_id === 'client' && empty($utilisateur->email_verified_at)) {
+                $this->app->render('auth/login', [
+                    'errors' => [],
+                    'values' => ['email' => $email],
+                    'csrfToken' => $this->getCsrfToken(),
+                    'verificationRequired' => true,
+                ]);
+                return;
+            }
+
             $this->sessionPerson->set('user_id', $utilisateur->id);
             $this->sessionPerson->set('user_role', $utilisateur->role_id);
 
@@ -96,10 +106,14 @@ class AuthController
             $this->app->redirect($dashboardByRole[$utilisateur->role_id] ?? '/auth/login');
         } else {
             $loggedOut = (string) ($this->app->request()->query->logged_out ?? '') === '1';
+            $verificationRequired = (string) ($this->app->request()->query->verification_required ?? '') === '1';
+            $verificationPending = (string) ($this->app->request()->query->verification_pending ?? '') === '1';
             $this->app->render('auth/login', [
                 'errors' => [],
                 'values' => ['email' => ''],
                 'loggedOut' => $loggedOut,
+                'verificationRequired' => $verificationRequired,
+                'verificationPending' => $verificationPending,
                 'csrfToken' => $this->getCsrfToken(),
             ]);
         }
@@ -228,14 +242,7 @@ class AuthController
                 return;
             }
 
-            $this->sessionPerson->set('user_id', $utilisateur->id);
-            $this->sessionPerson->set('user_role', 'client');
-            $this->sessionPerson->set(
-                'flash_success',
-                'Votre compte a été créé. En mode simulation, le lien de vérification est disponible dans les journaux de développement.'
-            );
-
-            $this->app->redirect('/clients/dashboard');
+            $this->app->redirect('/auth/login?verification_pending=1');
         } else {
             $this->app->render('auth/inscription', [
                 'errors' => [],
@@ -288,7 +295,7 @@ class AuthController
             if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 $errors['email'] = 'Saisissez une adresse e-mail valide.';
             } else {
-                $message = 'lien disponible dans les journaux log';
+                $message = 'Si un lien a été envoyé, il est disponible dans app/log/email-verification.log.';
 
                 $publicUrl = null;
                 try {

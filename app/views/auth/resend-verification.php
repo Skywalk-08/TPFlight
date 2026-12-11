@@ -18,6 +18,7 @@
     <main>
         <h1>Renvoyer le lien</h1>
         <p>Indiquez l’adresse utilisée lors de votre inscription.</p>
+        <p>L’envoi d’e-mail est simulé dans ce projet : après la demande, ouvrez le lien de vérification correspondant dans <code>app/log/email-verification.log</code>. Le simple fait de demander un renvoi ne vérifie pas l’adresse.</p>
 
         <?php $errors = isset($errors) && is_array($errors) ? $errors : []; $values = isset($values) && is_array($values) ? $values : []; ?>
         <?php if (isset($message)): ?><p role="status"><?= htmlspecialchars((string) $message, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>

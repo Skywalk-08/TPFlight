@@ -80,6 +80,11 @@ class UtilisateurModel extends ActiveRecord
 
         $user->nom = $nom;
         $user->prenom = $prenom;
+        if ((string) $user->email !== $email) {
+            $user->email_verified_at = null;
+            $user->email_verification_token_hash = null;
+            $user->email_verification_expires_at = null;
+        }
         $user->email = $email;
         $user->save();
 
