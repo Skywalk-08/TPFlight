@@ -101,7 +101,8 @@ class ServiceModel extends ActiveRecord
             return false;
         }
         $service->deleted_at = date('Y-m-d H:i:s');
-        return $service->save();
+        $service->save();
+        return true;
     }
 
     /**
