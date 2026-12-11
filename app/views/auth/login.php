@@ -39,6 +39,8 @@
                 <?php if (isset($errors['mot_de_passe'])): ?><span class="field-error" id="mot-de-passe-error" role="alert"><?= htmlspecialchars((string) $errors['mot_de_passe'], ENT_QUOTES, 'UTF-8') ?></span><?php endif; ?>
             </p>
 
+            <p><a href="/auth/forgot-password">Mot de passe oublié ?</a></p>
+
             <button type="submit">Se connecter</button>
         </form>
 

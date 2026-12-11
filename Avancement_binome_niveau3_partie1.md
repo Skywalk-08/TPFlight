@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | À faire | … |
+| 1 | Mot de passe oublié | En cours | … |
 | 2 | Vérification de l'adresse e-mail | À faire | … |
 | 3 | Journal des actions sensibles | À faire | … |
 | 4 | Historique des changements de statut des commandes | À faire | … |
@@ -49,19 +49,20 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Page de demande de réinitialisation | [ ] | … | … |
-| Jeton aléatoire stocké avec une date d'expiration | [ ] | … | … |
-| Lien de réinitialisation envoyé (envoi réel ou simulé) | [ ] | … | … |
-| Page de saisie du nouveau mot de passe | [ ] | … | … |
-| Jeton à usage unique, invalidé après emploi | [ ] | … | … |
-| Message identique que le compte existe ou non | [ ] | … | … |
-| Limite du nombre de demandes par adresse ou par période | [ ] | … | … |
+| Page de demande de réinitialisation | [x] | 11/12/2026 | ETU 1 |
+| Jeton aléatoire stocké avec une date d'expiration | [x] | 11/12/2026 | ETU 1 |
+| Lien de réinitialisation envoyé (envoi réel ou simulé) | [x] | 11/12/2026 | ETU 1 |
+| Page de saisie du nouveau mot de passe | [x] | 11/12/2026 | ETU 1 |
+| Jeton à usage unique, invalidé après emploi | [x] | 11/12/2026 | ETU 1 |
+| Message identique que le compte existe ou non | [x] | 11/12/2026 | ETU 1 |
+| Limite du nombre de demandes par adresse ou par période | [x] | 11/12/2026 | ETU 1 |
 
 **Choix à justifier :**
 
-- Durée de validité du jeton et raison de ce choix : …
-- Jeton stocké en clair ou haché, avec la raison : …
-- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : …
+- Durée de validité du jeton et raison de ce choix : une heure, pour limiter le temps d'utilisation d'un lien volé.
+- Jeton stocké en clair ou haché, avec la raison : haché en base pour éviter qu'un accès à la base révèle un lien utilisable.
+- Envoi réel d'e-mail ou envoi simulé (fichier de log, outil de test) : envoi simulé dans `app/log/reset-mailbox.txt` pour les essais locaux.
+- Limite des demandes : une demande par adresse toutes les 15 minutes, même pour les adresses inconnues.
 
 **Explication en 3 lignes : pourquoi le jeton doit expirer et ne servir qu'une fois :**
 
@@ -155,7 +156,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Étape 1 | Codex | Ajouter la demande et le changement du mot de passe avec jeton temporaire | Vérification PHPStan ciblée ; explication à vérifier par le binôme | Lien simulé dans la boîte locale ignorée par Git ; jeton haché en base et supprimé après usage |
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 

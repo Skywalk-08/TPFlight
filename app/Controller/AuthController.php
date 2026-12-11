@@ -6,6 +6,8 @@ namespace App\Controller;
 
 use App\Model\UtilisateurModel;
 use App\Model\FicheClientModel;
+use App\Model\PasswordResetTokenModel;
+use App\Model\PasswordResetRequestModel;
 use App\Utils\Config;
 use App\Utils\VerificationEmailLogger;
 use App\Traits\CsrfTrait;
@@ -20,7 +22,6 @@ class AuthController
     private Engine $app;
     private SimplePdo $db;
     private UtilisateurModel $utilisateurModel;
-    private FicheClientModel $ficheClientModel;
     private Session $sessionPerson;
     private Config $config;
     private VerificationEmailLogger $verificationEmailLogger;
@@ -35,7 +36,6 @@ class AuthController
         $this->app = $app;
         $this->db = $db;
         $this->utilisateurModel = new UtilisateurModel($db);
-        $this->ficheClientModel = new FicheClientModel($db);
         $this->sessionPerson = $session;
         $this->config = $config;
         $this->verificationEmailLogger = $verificationEmailLogger;
@@ -123,6 +123,118 @@ class AuthController
     {
         $this->sessionPerson->clear();
         $this->app->redirect('/auth/login?logged_out=1');
+    }
+
+    public function forgotPassword(): void
+    {
+        $email = '';
+        $errors = [];
+        $message = '';
+
+        if ($this->app->request()->method === 'POST') {
+            $this->requireCsrfToken();
+            $email = trim($this->app->request()->data->email ?? '');
+
+            if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
+                $errors['email'] = 'Saisissez une adresse e-mail valide.';
+            } else {
+                $now = new \DateTimeImmutable();
+                $requestModel = new PasswordResetRequestModel($this->db);
+                $emailHash = hash('sha256', strtolower($email));
+                $limited = $requestModel->wasRequestedRecently(
+                    $emailHash,
+                    $now->modify('-15 minutes')->format('Y-m-d H:i:s')
+                );
+
+                if (!$limited) {
+                    $requestModel->record($emailHash, $now->format('Y-m-d H:i:s'));
+                    $user = $this->utilisateurModel->findActiveByEmail($email);
+                    if ($user !== null) {
+                        $token = bin2hex(random_bytes(32));
+                        $expiresAt = $now->modify('+1 hour')->format('Y-m-d H:i:s');
+                        (new PasswordResetTokenModel($this->db))->store((int) $user->id, hash('sha256', $token), $expiresAt);
+
+                        $resetLink = '/auth/reset-password?token=' . urlencode($token);
+                        $mailboxPath = __DIR__ . '/../log/reset-mailbox.txt';
+                        file_put_contents($mailboxPath, "À : {$email}\nLien : {$resetLink}\n");
+                    }
+                }
+
+                $message = 'Si un compte correspond à cette adresse, la demande a été prise en compte.';
+            }
+        }
+
+        $this->app->render('auth/forgot-password', [
+            'email' => $email,
+            'errors' => $errors,
+            'message' => $message,
+            'csrfToken' => $this->getCsrfToken(),
+        ]);
+    }
+
+    public function resetPassword(): void
+    {
+        $request = $this->app->request();
+        $token = (string) ($request->method === 'POST'
+            ? ($request->data->token ?? '')
+            : ($request->query->token ?? ''));
+        $errors = [];
+        $success = '';
+        $resetToken = $this->findValidResetToken($token);
+
+        if ($request->method === 'POST') {
+            $this->requireCsrfToken();
+
+            if ($resetToken === null) {
+                $errors['token'] = 'Ce lien est invalide ou a expiré.';
+            } elseif ($this->utilisateurModel->findActiveById((int) $resetToken->user_id) === null) {
+                $errors['token'] = 'Ce lien est invalide ou a expiré.';
+            } else {
+                $password = (string) ($request->data->mot_de_passe ?? '');
+                $confirmation = (string) ($request->data->confirmation ?? '');
+                if (strlen($password) < 8) {
+                    $errors['mot_de_passe'] = 'Le mot de passe doit contenir au moins 8 caractères.';
+                }
+                if ($password !== $confirmation) {
+                    $errors['confirmation'] = 'Les deux mots de passe ne correspondent pas.';
+                }
+
+                if ($errors === []) {
+                    $this->db->transaction(function () use ($resetToken, $password): void {
+                        $this->utilisateurModel->updatePassword(
+                            (int) $resetToken->user_id,
+                            password_hash($password, PASSWORD_DEFAULT)
+                        );
+                        (new PasswordResetTokenModel($this->db))->deleteToken((int) $resetToken->id);
+                    });
+                    $token = '';
+                    $success = 'Votre mot de passe a été modifié. Vous pouvez vous connecter.';
+                }
+            }
+        } elseif ($resetToken === null) {
+            $errors['token'] = 'Ce lien est invalide ou a expiré.';
+        }
+
+        $this->app->render('auth/reset-password', [
+            'token' => $token,
+            'errors' => $errors,
+            'success' => $success,
+            'csrfToken' => $this->getCsrfToken(),
+        ]);
+    }
+
+    private function findValidResetToken(string $token): ?PasswordResetTokenModel
+    {
+        if (preg_match('/^[a-f0-9]{64}$/', $token) !== 1) {
+            return null;
+        }
+
+        $resetToken = (new PasswordResetTokenModel($this->db))->findByHash(hash('sha256', $token));
+        if ($resetToken === null || new \DateTimeImmutable($resetToken->expires_at) <= new \DateTimeImmutable()) {
+            return null;
+        }
+
+        return $resetToken;
     }
 
     public function inscription(): void
