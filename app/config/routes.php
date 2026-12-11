@@ -50,6 +50,10 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/', [AuthController::class, "login"]);
     $router->get('/auth/login', [AuthController::class, "login"]);
     $router->post('/auth/login', [AuthController::class, "login"]);
+    $router->get('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
+    $router->post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
+    $router->get('/auth/reset-password', [AuthController::class, 'resetPassword']);
+    $router->post('/auth/reset-password', [AuthController::class, 'resetPassword']);
     $router->get('/auth/inscription', [AuthController::class, "inscription"]);
     $router->post('/auth/inscription', [AuthController::class, "inscription"]);
     $router->get('/auth/verify-email', [AuthController::class, 'verifyEmail']);
