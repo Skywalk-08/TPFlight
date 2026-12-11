@@ -12,7 +12,7 @@
 | ETU 1 (numéro étudiant du membre 1) | 4365 |
 | Membre 2 (user git) | Skywalk-08 |
 | ETU 2 (numéro étudiant du membre 2) | 3901 |
-| Contexte choisi (gargote, papeterie, autre) | cabinet dentaire |
+| Contexte choisi (gargote, papeterie, autre) | Cabinet dentaire |
 | Nom du projet | TPFlight |
 | Adresse du dépôt Git | github.com/Skywalk-08/TPFlight.git |
 

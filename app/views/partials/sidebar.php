@@ -15,6 +15,7 @@ $sidebarRole = isset($sidebarRole) && isset($roleLabels[$sidebarRole]) ? $sideba
 $activeNav = isset($activeNav) ? $activeNav : '';
 $navigationItems = [
     ['key' => 'dashboard', 'label' => 'Tableau de bord', 'href' => $dashboardPaths[$sidebarRole]],
+    ['key' => 'profile', 'label' => 'Mon profil', 'href' => '/profile'],
 ];
 if ($sidebarRole !== 'client') {
     $navigationItems[] = ['key' => 'clients', 'label' => 'Clients', 'href' => '/clients'];

@@ -12,6 +12,7 @@ use App\Controller\ClientController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\AssetController;
+use App\Controller\ProfileController;
 use App\Controller\RendezVousController;
 use App\Controller\ServiceController;
 use App\Middleware\AuthenticatedMiddleware;
@@ -55,6 +56,12 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('/admin/dashboard', [DashboardController::class, 'admin']);
         $router->get('/secretaire/dashboard', [DashboardController::class, 'secretaire']);
         $router->get('/praticien/dashboard', [DashboardController::class, 'praticien']);
+    }, [AuthenticatedMiddleware::class]);
+
+    $router->group('/profile', function (Router $router) {
+        $router->get('', [ProfileController::class, 'index']);
+        $router->post('', [ProfileController::class, 'update']);
+        $router->post('/password', [ProfileController::class, 'updatePassword']);
     }, [AuthenticatedMiddleware::class]);
 
     $router->group('/clients', function (Router $router) {
