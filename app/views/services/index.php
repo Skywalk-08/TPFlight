@@ -23,6 +23,7 @@ $sortUrl = static function (string $column) use ($sort, $direction, $categoryId,
         <?php if ($canWrite): ?>
             <p><a href="/services/new">Créer un service</a></p>
         <?php endif; ?>
+        <?php if (!empty($successMessage)): ?><p role="status"><?= htmlspecialchars((string) $successMessage, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
         <?php if ($deleted): ?><p role="status">Le service a été supprimé.</p><?php endif; ?>
         <?php if ($deleteError): ?><p role="alert">Ce service est utilisé par un ou plusieurs rendez-vous et ne peut pas être supprimé.</p><?php endif; ?>
 
@@ -58,7 +59,19 @@ $sortUrl = static function (string $column) use ($sort, $direction, $categoryId,
 
         <?php if (empty($services)): ?>
             <?php $hasServiceCriteria = $search !== '' || $categoryId !== null || $minPrice !== null || $maxPrice !== null; ?>
-            <p><?= $hasServiceCriteria ? 'Aucun service ne correspond à la recherche et aux filtres.' : 'Aucun service n’est disponible pour le moment.' ?></p>
+            <div class="empty-state">
+                <p class="empty-state-title"><?= $hasServiceCriteria ? 'Aucun service ne correspond à la recherche et aux filtres.' : 'Aucun service n’est disponible pour le moment.' ?></p>
+                <p class="empty-state-hint">
+                    <?= $hasServiceCriteria
+                        ? 'Ajustez la catégorie, la fourchette de prix ou le texte recherché, ou réinitialisez les filtres.'
+                        : ($canWrite ? 'Ajoutez un premier soin au catalogue pour qu’il soit visible lors de la prise de rendez-vous.' : 'Revenez plus tard ou contactez le secrétariat pour plus d’informations.') ?>
+                </p>
+                <?php if ($hasServiceCriteria): ?>
+                    <p class="empty-state-action"><a class="button-link" href="/services">Effacer les filtres</a></p>
+                <?php elseif ($canWrite): ?>
+                    <p class="empty-state-action"><a class="button-link" href="/services/new">Créer un service</a></p>
+                <?php endif; ?>
+            </div>
         <?php else: ?>
             <div class="table-responsive">
                 <table>

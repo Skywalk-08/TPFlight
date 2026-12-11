@@ -28,7 +28,15 @@ $errors = isset($errors) && is_array($errors) ? $errors : [];
     <div class="app-main">
 <header class="app-topbar"><span>Demander un rendez-vous</span><span class="topbar-caption">Espace client</span></header>
 <main class="page-content">
-
+<?php
+$breadcrumbs = [
+    ['label' => 'Tableau de bord', 'href' => $dashboardPaths[$sidebarRole] ?? '/clients/dashboard'],
+    ['label' => 'Mes rendez-vous', 'href' => '/rendez-vous'],
+    ['label' => 'Demander un rendez-vous', 'href' => null],
+];
+require __DIR__ . '/../partials/breadcrumb.php';
+?>
+<p><a href="/rendez-vous">← Retour à mes rendez-vous</a></p>
 <h1>Demander un rendez-vous</h1>
 
 <?php if (!empty($created)): ?>

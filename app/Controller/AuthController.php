@@ -84,14 +84,20 @@ class AuthController
             ];
             $this->app->redirect($dashboardByRole[$utilisateur->role_id] ?? '/auth/login');
         } else {
-            $this->app->render('auth/login', ['errors' => [], 'values' => ['email' => ''], 'csrfToken' => $this->getCsrfToken()]);
+            $loggedOut = (string) ($this->app->request()->query->logged_out ?? '') === '1';
+            $this->app->render('auth/login', [
+                'errors' => [],
+                'values' => ['email' => ''],
+                'loggedOut' => $loggedOut,
+                'csrfToken' => $this->getCsrfToken(),
+            ]);
         }
     }
 
     public function logout(): void
     {
         $this->sessionPerson->clear();
-        $this->app->redirect('/auth/login');
+        $this->app->redirect('/auth/login?logged_out=1');
     }
 
     public function inscription(): void
@@ -183,6 +189,7 @@ class AuthController
 
             $this->sessionPerson->set('user_id', $utilisateur->id);
             $this->sessionPerson->set('user_role', 'client');
+            $this->sessionPerson->set('flash_success', 'Votre compte client a bien été créé. Bienvenue !');
 
             $this->app->redirect('/clients/dashboard');
         } else {

@@ -13,7 +13,15 @@
         <div class="app-main">
             <header class="app-topbar"><span>Détail du service</span><span class="topbar-caption">Catalogue des soins</span></header>
     <main class="page-content">
-        <p><a href="/services">Retour à la liste des services</a></p>
+        <?php
+        $breadcrumbs = [
+            ['label' => 'Tableau de bord', 'href' => $dashboardPaths[$sidebarRole] ?? '/'],
+            ['label' => 'Services', 'href' => '/services'],
+            ['label' => (string) $service->libelle, 'href' => null],
+        ];
+        require __DIR__ . '/../partials/breadcrumb.php';
+        ?>
+        <p><a href="/services">← Retour à la liste des services</a></p>
         <?php if ($canWrite): ?>
             <p><a href="/services/<?= (int) $service->id ?>/edit">Modifier ce service</a></p>
             <form method="post" action="/services/<?= (int) $service->id ?>/delete" onsubmit="return confirm('Voulez-vous vraiment supprimer ce service ?');">

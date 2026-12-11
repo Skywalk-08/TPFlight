@@ -88,9 +88,13 @@ class ClientController
             return;
         }
 
+        $successMessage = $this->sessionPerson->get('flash_success');
+        $this->sessionPerson->delete('flash_success');
+
         $this->app->render('clients/dashboard', [
             'client' => $client,
             'fiche' => $client,
+            'successMessage' => is_string($successMessage) ? $successMessage : null,
             'sidebarRole' => 'client',
             'activeNav' => 'dashboard',
         ]);
@@ -193,7 +197,12 @@ class ClientController
             return;
         }
 
-        $this->clients->updateClient((int) $client['id'], $old);
+        try {
+            $this->clients->updateClient((int) $client['id'], $old);
+        } catch (\Throwable $exception) {
+            $this->renderEditForm($client, $old, [], 'Les modifications n’ont pas pu être enregistrées. Réessayez.');
+            return;
+        }
         $this->app->redirect('/clients?updated=1');
     }
 
@@ -240,7 +249,7 @@ class ClientController
      * @param array<string, mixed> $client
      * @param array<string, mixed> $old
      */
-    private function renderEditForm(array $client, array $old, array $errors = []): void
+    private function renderEditForm(array $client, array $old, array $errors = [], ?string $formError = null): void
     {
         $genreLabels = ['homme' => 'Homme', 'femme' => 'Femme', 'autre' => 'Autre'];
         $old['genre'] = $genreLabels[strtolower((string) ($old['genre'] ?? ''))] ?? ($old['genre'] ?? '');
@@ -248,6 +257,7 @@ class ClientController
             'client' => $client,
             'old' => $old,
             'errors' => $errors,
+            'formError' => $formError,
             'csrfToken' => $this->getCsrfToken(),
             'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'clients',

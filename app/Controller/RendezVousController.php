@@ -244,6 +244,23 @@ class RendezVousController
         $statusValues = $this->sessionPerson->get('rdv_status_values');
         $this->sessionPerson->delete('rdv_status_values');
 
+        $currentQueryParams = array_filter([
+            'sort' => $sort,
+            'direction' => $direction,
+            'q' => $search !== '' ? $search : null,
+            'status' => $statusFilter,
+            'date_from' => $dateFrom !== '' ? $dateFrom : null,
+            'date_to' => $dateTo !== '' ? $dateTo : null,
+            'time_from' => $timeFrom !== '' ? $timeFrom : null,
+            'time_to' => $timeTo !== '' ? $timeTo : null,
+            'service_id' => $serviceFilter,
+            'min_total' => $minTotal,
+            'max_total' => $maxTotal,
+        ], static function ($value): bool {
+            return $value !== null && $value !== '';
+        });
+        $currentListUrl = '/rendez-vous' . ($currentQueryParams !== [] ? '?' . http_build_query($currentQueryParams) : '');
+
         $this->app->render('rdv/index', [
             'appointments' => $appointmentRows,
             'statuses' => $statusesByLabel,
@@ -262,6 +279,7 @@ class RendezVousController
             'serviceFilter' => $serviceFilter,
             'minTotal' => $minTotal,
             'maxTotal' => $maxTotal,
+            'currentListUrl' => $currentListUrl,
             'sidebarRole' => (string) $role,
             'activeNav' => 'appointments',
             'statusErrors' => is_array($statusErrors) ? $statusErrors : [],
@@ -391,7 +409,8 @@ class RendezVousController
             return;
         }
         $detailsPath = '/rendez-vous/' . $id;
-        $returnTo = (string) ($data->return_to ?? '') === $detailsPath ? $detailsPath : '/rendez-vous';
+        $rawReturnTo = trim((string) ($data->return_to ?? ''));
+        $returnTo = $this->resolveSafeReturnTo($rawReturnTo, $detailsPath);
 
         $submittedStatusId = $data->status_id ?? null;
         $targetStatusId = filter_var($submittedStatusId, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1]]);
@@ -591,6 +610,26 @@ class RendezVousController
         ];
 
         return $transitions[$currentStatus] ?? [];
+    }
+
+    private function resolveSafeReturnTo(string $rawReturnTo, string $detailsPath): string
+    {
+        if ($rawReturnTo === $detailsPath) {
+            return $detailsPath;
+        }
+        if ($rawReturnTo === '' || strpos($rawReturnTo, '/rendez-vous') !== 0) {
+            return '/rendez-vous';
+        }
+        $parsed = parse_url($rawReturnTo);
+        if (!is_array($parsed) || isset($parsed['scheme']) || isset($parsed['host'])) {
+            return '/rendez-vous';
+        }
+        if (($parsed['path'] ?? '') !== '/rendez-vous') {
+            return '/rendez-vous';
+        }
+        $query = isset($parsed['query']) && $parsed['query'] !== '' ? '?' . $parsed['query'] : '';
+
+        return '/rendez-vous' . $query;
     }
 
     private function setStatusMessage(string $message): void

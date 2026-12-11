@@ -123,6 +123,28 @@ $app->map('notFound', function () use ($app, $config) {
     $app->response()->clearBody()->status(404);
     $app->render('clients/erreur', [
         'base_url' => $config->baseUrl(),
+        'code' => 404,
+        'title' => 'Page introuvable',
+        'message' => 'La page demandée n’existe pas ou a été déplacée.',
+        'homeUrl' => '/',
+    ]);
+});
+
+// Render a generic user-friendly error page with no technical trace.
+$app->map('error', function (Throwable $exception) use ($app, $config) {
+    if (class_exists(Debugger::class)) {
+        Debugger::log($exception, Debugger::EXCEPTION);
+    } else {
+        error_log($exception->getMessage());
+    }
+
+    $app->response()->clearBody()->status(500);
+    $app->render('clients/erreur', [
+        'base_url' => $config->baseUrl(),
+        'code' => 500,
+        'title' => 'Une erreur est survenue',
+        'message' => 'L’opération n’a pas pu aboutir pour le moment. Veuillez réessayer ou revenir à l’accueil.',
+        'homeUrl' => '/',
     ]);
 });
 

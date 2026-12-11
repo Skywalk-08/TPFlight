@@ -59,6 +59,9 @@ class ServiceController
         if ($minPrice !== null && $maxPrice !== null && $minPrice > $maxPrice) {
             [$minPrice, $maxPrice] = [$maxPrice, $minPrice];
         }
+        $successMessage = $this->sessionPerson->get('service_flash_success');
+        $this->sessionPerson->delete('service_flash_success');
+
         $this->app->render('services/index', [
             'services' => $this->services->findAllWithCategory($sort, $direction, $categoryId, $minPrice, $maxPrice, $search),
             'categories' => $categories,
@@ -71,6 +74,7 @@ class ServiceController
             'direction' => $direction,
             'deleted' => (string) ($this->app->request()->query->deleted ?? '') === '1',
             'deleteError' => (string) ($this->app->request()->query->delete_error ?? '') === 'appointments',
+            'successMessage' => is_string($successMessage) ? $successMessage : null,
             'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'services',
             'csrfToken' => $this->getCsrfToken(),
@@ -209,6 +213,7 @@ private function saveService(ServiceModel $service): void
             return;
         }
 
+        $isNew = !$service->isHydrated();
         $service->libelle = $values['libelle'];
         $service->prix = (float) $prix;
         $service->categorie_id = (int) $categorieId;
@@ -218,6 +223,10 @@ private function saveService(ServiceModel $service): void
             $this->renderForm($service, $values, [], 'Le service n\'a pas pu être enregistré. Réessayez.');
             return;
         }
+        $this->sessionPerson->set(
+            'service_flash_success',
+            $isNew ? 'Le service a été créé avec succès.' : 'Le service a été modifié avec succès.'
+        );
         $this->app->redirect('/services');
     }
 

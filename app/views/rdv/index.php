@@ -95,7 +95,19 @@ $sortLabel = static function (string $column, string $label) use ($sort, $direct
 
     <?php if (empty($appointments)): ?>
         <?php $hasAppointmentCriteria = $search !== '' || $statusFilter !== null || $dateFrom !== '' || $dateTo !== '' || $timeFrom !== '' || $timeTo !== '' || $serviceFilter !== null || $minTotal !== null || $maxTotal !== null; ?>
-        <p><?= $hasAppointmentCriteria ? 'Aucun rendez-vous ne correspond à la recherche et aux filtres.' : 'Aucun rendez-vous à afficher.' ?></p>
+        <div class="empty-state">
+            <p class="empty-state-title"><?= $hasAppointmentCriteria ? 'Aucun rendez-vous ne correspond à la recherche et aux filtres.' : 'Aucun rendez-vous à afficher.' ?></p>
+            <p class="empty-state-hint">
+                <?= $hasAppointmentCriteria
+                    ? 'Modifiez les dates, le statut ou le texte recherché, ou réinitialisez les filtres.'
+                    : (!empty($isClient) ? 'Vous n’avez pas encore de rendez-vous enregistré. Planifiez votre prochaine consultation en quelques clics.' : 'Les rendez-vous demandés par les clients apparaîtront ici dès leur création.') ?>
+            </p>
+            <?php if ($hasAppointmentCriteria): ?>
+                <p class="empty-state-action"><a class="button-link" href="/rendez-vous">Effacer les filtres</a></p>
+            <?php elseif (!empty($isClient)): ?>
+                <p class="empty-state-action"><a class="button-link" href="/rendez-vous/booking">Demander un rendez-vous</a></p>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <div class="table-responsive">
             <table class="appointments-table">
@@ -147,7 +159,7 @@ $sortLabel = static function (string $column, string $label) use ($sort, $direct
                             <?php if ($row['availableStatuses'] !== []): ?>
                                 <form method="post" action="/rendez-vous/<?= $escape($appointment->id) ?>/status">
                                     <input type="hidden" name="csrf_token" value="<?= $escape($csrfToken ?? '') ?>">
-                                    <input type="hidden" name="return_to" value="/rendez-vous">
+                                    <input type="hidden" name="return_to" value="<?= $escape($currentListUrl ?? '/rendez-vous') ?>">
                                     <label class="sr-only" for="status-<?= $escape($appointment->id) ?>">Nouveau statut du rendez-vous #<?= $escape($appointment->id) ?></label>
                                     <select id="status-<?= $escape($appointment->id) ?>" name="status_id" required aria-invalid="<?= is_string($statusError) ? 'true' : 'false' ?>" <?= is_string($statusError) ? 'aria-describedby="status-error-' . $escape($appointment->id) . '"' : '' ?>>
                                         <?php foreach ($row['availableStatuses'] as $status): ?>

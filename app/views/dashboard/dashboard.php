@@ -77,7 +77,7 @@ $renderAnalyticsSection = static function () use (
                         <p class="muted">Activez JavaScript pour afficher le graphique interactif d’évolution.</p>
                     </noscript>
                 </div>
-                <div id="dashboardChartTooltip" class="chart-tooltip" role="status" hidden></div>
+                <div id="dashboardChartTooltip" class="chart-tooltip" aria-live="polite" hidden></div>
             </div>
 
             <div class="chart-legend" aria-label="Légende du graphique">
@@ -152,7 +152,7 @@ $renderOpsSection = static function () use (
             </div>
 
             <?php if (empty($todaysAppointments)): ?>
-                <p class="dashboard-empty">Aucun rendez-vous prévu aujourd’hui.</p>
+                <p class="dashboard-empty">Aucun rendez-vous prévu aujourd’hui. Consultez la liste complète pour voir les prochains créneaux.</p>
             <?php else: ?>
                 <div class="table-responsive">
                     <table>
@@ -195,7 +195,7 @@ $renderOpsSection = static function () use (
             </div>
 
             <?php if (empty($pendingAppointments)): ?>
-                <p class="dashboard-empty">Aucun rendez-vous en attente de confirmation.</p>
+                <p class="dashboard-empty">Aucun rendez-vous en attente de confirmation. Toutes les demandes ont été traitées.</p>
             <?php else: ?>
                 <div class="table-responsive">
                     <table>
@@ -366,7 +366,7 @@ $renderOpsSection = static function () use (
                     </div>
 
                     <?php if (empty($periodAppointments)): ?>
-                        <p class="dashboard-empty">Aucun rendez-vous enregistré sur cette période.</p>
+                        <p class="dashboard-empty">Aucun rendez-vous enregistré sur cette période. Sélectionnez une autre période ou réinitialisez sur le mois en cours.</p>
                     <?php else: ?>
                         <div class="table-responsive">
                             <table>
@@ -454,5 +454,6 @@ $renderOpsSection = static function () use (
     </div>
 </div>
 <script src="/js/dashboard-chart.js" defer></script>
+<script src="/js/form-submit.js" defer></script>
 </body>
 </html>

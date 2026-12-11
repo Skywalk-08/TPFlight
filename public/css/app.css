@@ -367,13 +367,24 @@ td > a {
     border: 0;
 }
 
-[role="alert"] {
+[role="alert"]:not(.field-error) {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin: 16px 0;
     padding: 12px 14px;
     border: 1px solid #f2c9c9;
     border-radius: 10px;
     color: var(--danger);
     background: var(--danger-soft);
+    font-weight: 550;
+}
+
+[role="alert"]:not(.field-error)::before {
+    content: "⚠";
+    flex: 0 0 auto;
+    font-weight: 700;
+    line-height: 1.4;
 }
 
 .field-error {
@@ -385,6 +396,9 @@ td > a {
 }
 
 .field-error[role="alert"] {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
     margin: 6px 0 0;
     padding: 0;
     border: 0;
@@ -392,17 +406,43 @@ td > a {
     background: transparent;
 }
 
+.field-error[role="alert"]::before {
+    content: "!";
+    display: inline-grid;
+    width: 16px;
+    height: 16px;
+    flex: 0 0 16px;
+    place-items: center;
+    border-radius: 50%;
+    color: #fff;
+    background: var(--danger);
+    font-size: 0.72rem;
+    font-weight: 800;
+    line-height: 1;
+}
+
 [aria-invalid="true"] {
     border-color: var(--danger) !important;
 }
 
-[role="status"] {
+[role="status"]:not(.chart-tooltip) {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
     margin: 16px 0;
     padding: 12px 14px;
     border: 1px solid #c9e8d8;
     border-radius: 10px;
     color: var(--success);
     background: var(--success-soft);
+    font-weight: 550;
+}
+
+[role="status"]:not(.chart-tooltip)::before {
+    content: "✓";
+    flex: 0 0 auto;
+    font-weight: 800;
+    line-height: 1.4;
 }
 
 .status-badge {
@@ -1564,5 +1604,90 @@ a.meta-chip:hover {
 
     .dashboard-period-form button[type="submit"] {
         flex: 1;
+    }
+}
+
+/* =========================================
+   ÉTAPE 8 : Navigation, états vides et chargement
+========================================= */
+
+.breadcrumb {
+    margin: 0 0 18px;
+    padding: 0;
+}
+
+.breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.88rem;
+}
+
+.breadcrumb li {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    color: var(--muted);
+}
+
+.breadcrumb li + li::before {
+    content: "/";
+    color: #9ab0ae;
+    font-weight: 500;
+}
+
+.breadcrumb a {
+    font-weight: 600;
+}
+
+.breadcrumb [aria-current="page"] {
+    color: var(--ink);
+    font-weight: 650;
+}
+
+.empty-state {
+    margin: 22px 0;
+    padding: 24px 22px;
+    border: 1px dashed #bfd3d0;
+    border-radius: 14px;
+    background: var(--surface);
+    text-align: left;
+}
+
+.empty-state-title {
+    margin: 0 0 6px;
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.empty-state-hint {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.empty-state-action {
+    margin: 14px 0 0;
+}
+
+.btn-spinner {
+    display: inline-block;
+    width: 14px;
+    height: 14px;
+    border: 2px solid currentColor;
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: btn-spin 0.7s linear infinite;
+}
+
+@keyframes btn-spin {
+    to {
+        transform: rotate(360deg);
     }
 }

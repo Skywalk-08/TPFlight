@@ -65,7 +65,17 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
 
     <?php if (empty($clients)): ?>
         <?php $hasClientCriteria = $search !== '' || $genreFilter !== '' || $minAge !== null || $maxAge !== null; ?>
-        <p><?= $hasClientCriteria ? 'Aucun client ne correspond à la recherche et aux filtres.' : 'Aucun client enregistré.' ?></p>
+        <div class="empty-state">
+            <p class="empty-state-title"><?= $hasClientCriteria ? 'Aucun client ne correspond à la recherche et aux filtres.' : 'Aucun client enregistré.' ?></p>
+            <p class="empty-state-hint">
+                <?= $hasClientCriteria
+                    ? 'Modifiez vos critères de recherche ou réinitialisez les filtres pour afficher tous les clients.'
+                    : 'Les clients inscrits depuis la page d’inscription apparaîtront automatiquement dans cette liste.' ?>
+            </p>
+            <?php if ($hasClientCriteria): ?>
+                <p class="empty-state-action"><a class="button-link" href="/clients">Effacer les filtres</a></p>
+            <?php endif; ?>
+        </div>
     <?php else: ?>
         <table>
             <thead>
