@@ -28,9 +28,21 @@ class UtilisateurModel extends ActiveRecord
      */
     public function findActiveByEmail(string $email): ?self
     {
+        /** @var self $user */
         $user = $this
             ->where('deleted_at IS NULL')
             ->eq('email', $email)
+            ->find();
+
+        return $user->isHydrated() ? $user : null;
+    }
+
+    public function findActiveById(int $id): ?self
+    {
+        /** @var self $user */
+        $user = (new self($this->databaseConnection))
+            ->where('deleted_at IS NULL')
+            ->eq('id', $id)
             ->find();
 
         return $user->isHydrated() ? $user : null;
@@ -43,5 +55,43 @@ class UtilisateurModel extends ActiveRecord
     {
         $user = $this->eq('email', $email)->find();
         return $user->isHydrated();
+    }
+
+    public function emailExistsForAnotherUser(string $email, int $userId): bool
+    {
+        $user = (new self($this->databaseConnection))
+            ->eq('email', $email)
+            ->ne('id', $userId)
+            ->find();
+
+        return $user->isHydrated();
+    }
+
+    public function updateProfile(int $id, string $nom, string $prenom, string $email): bool
+    {
+        $user = $this->findActiveById($id);
+        if ($user === null) {
+            return false;
+        }
+
+        $user->nom = $nom;
+        $user->prenom = $prenom;
+        $user->email = $email;
+        $user->save();
+
+        return true;
+    }
+
+    public function updatePassword(int $id, string $passwordHash): bool
+    {
+        $user = $this->findActiveById($id);
+        if ($user === null) {
+            return false;
+        }
+
+        $user->mot_de_passe = $passwordHash;
+        $user->save();
+
+        return true;
     }
 }
