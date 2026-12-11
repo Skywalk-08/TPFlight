@@ -36,11 +36,11 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Produits et catégories | En cours | … |
-| 2 | Commandes et lignes de commande | À faire | … |
-| 3 | Tri, recherche et filtres | À faire | … |
-| 4 | Formulaires complets | En cours | … |
-| 5 | Suppression logique et suppression définitive | À faire | … |
+| 1 | Produits et catégories | Terminé | 8/12/2026 |
+| 2 | Commandes et lignes de commande | Terminé | 9/12/2026 |
+| 3 | Tri, recherche et filtres | Terminé | 10/12/2026 |
+| 4 | Formulaires complets | Terminé | 10/12/2026 |
+| 5 | Suppression logique et suppression définitive | En cours | … |
 | 6 | Tableau de bord | À faire | … |
 | 7 | Profil et paramètres | À faire | … |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
@@ -124,15 +124,14 @@ un utilisateur ne peut voir et modifier uniquement ses réservations
 
 ## Étape 5 : Suppression logique et suppression définitive
 
-- [ ] Champ `deleted_at` présent sur les entités concernées
-- [ ] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne
-- [ ] Les listes et les recherches ignorent les lignes supprimées
-- [ ] Suppression définitive réservée à l'administrateur
-- [ ] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
+- [X] Champ `deleted_at` présent sur les entités concernées (utilisateur, service)
+- [X] La suppression normale remplit `deleted_at` au lieu d'effacer la ligne (soft delete)
+- [X] Les listes et les recherches ignorent les lignes supprimées (filtres ajoutés dans les modèles)
+- [X] Suppression définitive réservée à l'administrateur (méthodes `hardDeleteClient`, `hardDelete` ajoutées)
+- [X] Règle appliquée aux données liées (blocage, cascade ou autre) documentée
 
 **Règle choisie pour les données liées et justification :**
-
-…
+Blocage de la suppression (logique ou définitive) si des rendez-vous sont liés au client ou au service. Cela préserve l'intégrité référentielle et l'historique des rendez-vous. La suppression définitive (hard delete) reste possible pour l'admin seulement si aucune donnée liée n'existe.
 
 ---
 

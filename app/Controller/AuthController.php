@@ -15,7 +15,7 @@ class AuthController
 {
     use CsrfTrait;
 
-    private App $app;
+    private Engine $app;
     private SimplePdo $db;
     private UtilisateurModel $utilisateurModel;
     private FicheClientModel $ficheClientModel;
@@ -62,11 +62,9 @@ class AuthController
                 return;
             }
 
-            $utilisateur = (new UtilisateurModel($this->db))
-                ->eq('email', $email)
-                ->find();
+            $utilisateur = (new UtilisateurModel($this->db))->findActiveByEmail($email);
 
-            if (!$utilisateur->isHydrated() || !password_verify($mot_de_passe, $utilisateur->mot_de_passe)) {
+            if (!$utilisateur || !password_verify($mot_de_passe, $utilisateur->mot_de_passe)) {
                 $this->app->render('auth/login', [
                     'errors' => ['mot_de_passe' => 'Adresse e-mail ou mot de passe incorrect.'],
                     'values' => ['email' => $email],
@@ -145,7 +143,7 @@ class AuthController
                 return;
             }
 
-            if ((new UtilisateurModel($this->db))->eq('email', $email)->find()->isHydrated()) {
+            if ((new UtilisateurModel($this->db))->emailExists($email)) {
                 $this->app->render('auth/inscription', [
                     'errors' => ['email' => 'Cette adresse e-mail est déjà utilisée.'],
                     'values' => $values,

@@ -19,7 +19,7 @@ class ClientModel
     public function countClients(?string $genre = null, ?int $minAge = null, ?int $maxAge = null, string $search = ''): int
     {
         $age = "(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', f.date_naissance) AS INTEGER) - (strftime('%m-%d', 'now') < strftime('%m-%d', f.date_naissance)))";
-        $sql = 'SELECT COUNT(*) FROM utilisateur u INNER JOIN fiche_client f ON f.client_id = u.id WHERE u.role_id = :role';
+        $sql = 'SELECT COUNT(*) FROM utilisateur u INNER JOIN fiche_client f ON f.client_id = u.id WHERE u.role_id = :role AND u.deleted_at IS NULL';
         $params = ['role' => 'client'];
         if ($genre !== null) {
             $sql .= ' AND f.genre = :genre';
@@ -69,7 +69,7 @@ class ClientModel
         $sql = 'SELECT u.id, u.nom, u.prenom, u.email, f.genre, f.date_naissance, ' . $age . ' AS age, f.description
              FROM utilisateur u
              INNER JOIN fiche_client f ON f.client_id = u.id
-             WHERE u.role_id = :role';
+             WHERE u.role_id = :role AND u.deleted_at IS NULL';
         $params = ['role' => 'client'];
         if ($genre !== null) {
             $sql .= ' AND f.genre = :genre';
@@ -106,7 +106,7 @@ class ClientModel
             'SELECT u.id, u.nom, u.prenom, u.email, f.genre, f.date_naissance, f.description
              FROM utilisateur u
              INNER JOIN fiche_client f ON f.client_id = u.id
-             WHERE u.id = :id AND u.role_id = :role
+             WHERE u.id = :id AND u.role_id = :role AND u.deleted_at IS NULL
              LIMIT 1'
         );
         $stmt->execute([
@@ -121,7 +121,7 @@ class ClientModel
     public function emailExists(string $email, int $exceptId): bool
     {
         $stmt = $this->db->prepare(
-            'SELECT id FROM utilisateur WHERE email = :email AND id != :id LIMIT 1'
+            'SELECT id FROM utilisateur WHERE email = :email AND id != :id AND deleted_at IS NULL LIMIT 1'
         );
         $stmt->execute([
             'email' => $email,
@@ -178,6 +178,46 @@ class ClientModel
     }
 
     public function deleteClient(int $id): bool
+    {
+        $this->db->beginTransaction();
+
+        try {
+            $stmt = $this->db->prepare('SELECT COUNT(*) FROM rendez_vous WHERE client_id = :id');
+            $stmt->execute(['id' => $id]);
+
+            if ((int) $stmt->fetchColumn() > 0) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $stmt = $this->db->prepare(
+                'UPDATE utilisateur SET deleted_at = CURRENT_TIMESTAMP WHERE id = :id AND role_id = :role'
+            );
+            $stmt->execute([
+                'id' => $id,
+                'role' => 'client',
+            ]);
+
+            if ($stmt->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->db->commit();
+            return true;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
+    }
+
+    /**
+     * Suppression definitive seul admin peut faire
+     * supprimer utilisateur client et sa fiche client
+     */
+    public function hardDeleteClient(int $id): bool
     {
         $this->db->beginTransaction();
 

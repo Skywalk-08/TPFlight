@@ -201,7 +201,7 @@ class ClientController
     {
         $this->requireCsrfToken();
 
-        if ($this->sessionPeson->get('user_role') === 'client') {
+        if ($this->sessionPerson->get('user_role') === 'client') {
             $this->app->halt(403, 'Acces interdit.', false);
             return;
         }
