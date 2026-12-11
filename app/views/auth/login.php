@@ -40,6 +40,7 @@
             <button type="submit">Se connecter</button>
         </form>
 
+        <p><a href="/auth/resend-verification">Renvoyer le lien de vérification</a></p>
         <p>Vous n'avez pas encore de compte ? <a href="/auth/inscription">Créer un compte</a></p>
     </main>
     <script src="/js/form-submit.js" defer></script>
