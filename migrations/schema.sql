@@ -10,6 +10,7 @@ CREATE TABLE utilisateur(
     nom VARCHAR(50) NOT NULL,
     prenom VARCHAR(50) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
+    email_verified_at DATETIME DEFAULT NULL,
     mot_de_passe VARCHAR(255) NOT NULL,
     role_id TEXT NOT NULL,
     deleted_at DATETIME DEFAULT NULL,

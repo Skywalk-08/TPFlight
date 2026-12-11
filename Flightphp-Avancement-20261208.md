@@ -285,10 +285,10 @@ Une ligne par séance de travail.
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :**  SErvice Module, Rendez Vous Module, Tri, Recherche, Filtre, Suppression, Dashboard
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** Résolution de conflits, 
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** CSRFToken
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** savoir bien concevoir la base de données pour un projet précis

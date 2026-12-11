@@ -12,6 +12,7 @@ use flight\ActiveRecord;
  * @property string $nom
  * @property string $prenom
  * @property string $email
+ * @property string|null $email_verified_at
  * @property string $mot_de_passe
  * @property string $role_id 
  * @property string|null $deleted_at

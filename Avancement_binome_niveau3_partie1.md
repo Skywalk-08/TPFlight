@@ -25,8 +25,8 @@
 - [X] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
 - [X] Tri, recherche et filtres fonctionnent côté serveur
 - [X] La suppression logique (`deleted_at`) fonctionne
-- [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
-- [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
+- [X] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
+- [X] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
 **Points du niveau 2 encore fragiles à corriger avant de continuer :** …
 
@@ -73,7 +73,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Champ de suivi de la vérification (par exemple `email_verified_at`) | [ ] | … | … |
+| Champ de suivi de la vérification (par exemple `email_verified_at`) | [X] | 11/12/2026 | ETU 2 |
 | Lien de vérification envoyé à l'inscription | [ ] | … | … |
 | Renvoi possible du lien | [ ] | … | … |
 | Accès limité tant que l'adresse n'est pas vérifiée | [ ] | … | … |
