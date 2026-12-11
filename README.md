@@ -51,6 +51,8 @@ PHP
 
 Les fichiers `schema.sql` et `seed.sql` sont des scripts d’initialisation. Ils ne sont pas des migrations Runway horodatées ; ne relance pas ce script sur une base déjà initialisée.
 
+En développement, l’inscription et le renvoi du lien écrivent le lien de vérification dans `app/log/email-verification.log` au lieu d’envoyer un e-mail. Ce fichier est ignoré par Git. Le jeton est stocké haché, expire après 24 heures et ne peut servir qu’une fois. Le renvoi est limité à une demande par minute et affiche toujours le même résultat pour éviter de révéler si une adresse est inscrite. Les clients ne peuvent pas accéder à leur espace ni se connecter tant que leur adresse n’est pas vérifiée ; une nouvelle adresse saisie dans le profil doit également être vérifiée. Configure `APP_URL` dans `.env` avec l’URL publique de l’application (par défaut `http://localhost:8000`) ; utilise HTTPS hors de `localhost`. Après avoir récupéré une migration sur une base déjà créée, applique-la avec `php runway migrate`.
+
 ## Lancer l’application
 
 ```bash
@@ -70,7 +72,8 @@ Les comptes créés par `migrations/seed.sql` utilisent le mot de passe `passwor
 | Secretaire | secretaire@cabinet.mg | Secret123!| 
 | Admin | admin.local@dentexemple.test | 458ce18eb390c36193110f7e | 
 
-
+Vérification d'email avant l'accés aux pages
+FLow : vérifier l'email -> log/ en local -> lien dans le fichier log -> email vérifié -> accés aux pages
 
 ## Pages et droits d’accès
 

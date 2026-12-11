@@ -18,6 +18,7 @@ use App\Controller\ServiceController;
 use App\Middleware\AuthenticatedMiddleware;
 use App\Middleware\ClientAccessMiddleware;
 use App\Middleware\ClientsAccessMiddleware;
+use App\Middleware\EmailVerifiedMiddleware;
 use App\Middleware\SecurityHeadersMiddleware;
 use App\Utils\DatabaseFactory;
 use flight\net\Router;
@@ -35,38 +36,41 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('', [RendezVousController::class, 'index']);
         $router->get('/@id/status', [RendezVousController::class, 'statusGet']);
         $router->post('/@id/status', [RendezVousController::class, 'changeStatus']);
-    }, [AuthenticatedMiddleware::class]);
+    }, [AuthenticatedMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->group('/rendez-vous', function (Router $router) {
         $router->get('/booking', [RendezVousController::class, 'booking']);
         $router->post('/booking', [RendezVousController::class, 'booking']);
-    }, [ClientAccessMiddleware::class]);
+    }, [ClientAccessMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->group('/rendez-vous', function (Router $router) {
         $router->get('/@id', [RendezVousController::class, 'details']);
-    }, [AuthenticatedMiddleware::class]);
+    }, [AuthenticatedMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->get('/', [AuthController::class, "login"]);
     $router->get('/auth/login', [AuthController::class, "login"]);
     $router->post('/auth/login', [AuthController::class, "login"]);
     $router->get('/auth/inscription', [AuthController::class, "inscription"]);
     $router->post('/auth/inscription', [AuthController::class, "inscription"]);
+    $router->get('/auth/verify-email', [AuthController::class, 'verifyEmail']);
+    $router->get('/auth/resend-verification', [AuthController::class, 'resendVerification']);
+    $router->post('/auth/resend-verification', [AuthController::class, 'resendVerification']);
 
     $router->group('', function (Router $router) {
         $router->get('/admin/dashboard', [DashboardController::class, 'admin']);
         $router->get('/secretaire/dashboard', [DashboardController::class, 'secretaire']);
         $router->get('/praticien/dashboard', [DashboardController::class, 'praticien']);
-    }, [AuthenticatedMiddleware::class]);
+    }, [AuthenticatedMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->group('/profile', function (Router $router) {
         $router->get('', [ProfileController::class, 'index']);
         $router->post('', [ProfileController::class, 'update']);
         $router->post('/password', [ProfileController::class, 'updatePassword']);
-    }, [AuthenticatedMiddleware::class]);
+    }, [AuthenticatedMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->group('/clients', function (Router $router) {
         $router->get('/dashboard', [ClientController::class, 'dashboard']);
-    }, [ClientAccessMiddleware::class]);
+    }, [ClientAccessMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->group('/clients', function (Router $router) {
         $router->get('', [ClientController::class, 'index']);
@@ -74,7 +78,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->post('/@id/edit', [ClientController::class, 'update']);
         $router->post('/@id/delete', [ClientController::class, 'delete']);
         $router->get('/@id', [ClientController::class, 'clientDetails']);
-    }, [ClientsAccessMiddleware::class]);
+    }, [ClientsAccessMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->group('/auth', function (Router $router) {
         $router->get('/logout', [AuthController::class, 'logout']);
