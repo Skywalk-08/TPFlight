@@ -248,10 +248,11 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
-
+lors de la génération du Trait csrfToken, l'ia a créer deux variable session ce qui a poser probleme parce que les controller possédaient séjà tous une variable session pour stocker les informations de l'utilisateur connecté, on aurait pu seulement changer le nom de la variable session dans la classe Csrf token
 …
 
 **Une notion comprise grâce à l'IA et expliquée ici avec les mots du binôme :**
+le token csrf c'est une forme de protection de l'application contre les actions sur un site web allant à l'insu de l'utilisateur, ça protege les formulaires contre les requetes externes, le serveur crée un token et demande au formulaire de le renvoyer lors de sa soumission 
 
 …
 
