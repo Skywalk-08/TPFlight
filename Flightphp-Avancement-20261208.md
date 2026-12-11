@@ -266,7 +266,8 @@ Une ligne par séance de travail.
 |---|---|---|---|---|
 | 8/12/2026 | estimation 5h | Service module | order, tri, verification formulaire, suppression logique ,dashboard, test | … |
 | 9/12/2026 | estimation 5h | Rendez vous | tri, verification formulaire, suppression logique , dashboard, test | … |
-| 10/12/2026 |  | Tri, verification formulaire | suppression logique , dashboard, test| … |
+| 10/12/2026 | estimation 6h | Tri, verification formulaire | suppression logique , dashboard, test| … |
+| 11/12/2026 | 3h | suppression, dahsboard, test, design | profil | |
 
 
 
