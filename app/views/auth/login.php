@@ -18,6 +18,7 @@
     <main>
         <h1>Connexion</h1>
 
+        <?php if (!empty($loggedOut)): ?><p role="status">Vous avez été déconnecté.</p><?php endif; ?>
         <?php $errors = isset($errors) && is_array($errors) ? $errors : []; $values = isset($values) && is_array($values) ? $values : []; ?>
 
         <form action="/auth/login" method="post">

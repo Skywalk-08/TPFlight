@@ -13,7 +13,20 @@
         <div class="app-main">
             <header class="app-topbar"><span>Gestion des services</span><span class="topbar-caption">Catalogue des soins</span></header>
     <main class="page-content">
-        <p><a href="/services">Retour à la liste des services</a></p>
+        <?php
+        $breadcrumbs = [
+            ['label' => 'Tableau de bord', 'href' => $dashboardPaths[$sidebarRole] ?? '/'],
+            ['label' => 'Services', 'href' => '/services'],
+        ];
+        if ($service !== null) {
+            $breadcrumbs[] = ['label' => (string) $service->libelle, 'href' => '/services/' . (int) $service->id];
+            $breadcrumbs[] = ['label' => 'Modifier', 'href' => null];
+        } else {
+            $breadcrumbs[] = ['label' => 'Créer un service', 'href' => null];
+        }
+        require __DIR__ . '/../partials/breadcrumb.php';
+        ?>
+        <p><a href="/services">← Retour à la liste des services</a></p>
         <h1><?= $service === null ? 'Créer un service' : 'Modifier un service' ?></h1>
 
         <?php $errors = isset($errors) && is_array($errors) ? $errors : []; ?>

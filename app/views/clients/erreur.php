@@ -1,3 +1,17 @@
+<?php
+
+declare(strict_types=1);
+
+$escape = static function ($value): string {
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+};
+$code = isset($code) ? (int) $code : 404;
+$title = isset($title) && is_string($title) && $title !== '' ? $title : 'Page introuvable';
+$message = isset($message) && is_string($message) && $message !== ''
+    ? $message
+    : 'La page demandée n’existe pas ou n’est plus accessible.';
+$homeUrl = isset($homeUrl) && is_string($homeUrl) && $homeUrl !== '' ? $homeUrl : '/';
+?>
 <!doctype html>
 <html lang="fr">
 <head>
@@ -5,14 +19,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="stylesheet" href="/css/app.css">
-    <title>Page introuvable</title>
+    <title><?= $escape($title) ?></title>
 </head>
-<body>
+<body class="auth-page">
     <main>
-        <p class="code">404</p>
-        <h1>Page introuvable</h1>
-        <p>La page demandée n’existe pas.</p>
-        <p><a href="<?= htmlspecialchars("/clients", ENT_QUOTES, 'UTF-8') ?>">Retour à l’accueil</a></p>
+        <p class="eyebrow">Erreur <?= $escape((string) $code) ?></p>
+        <h1><?= $escape($title) ?></h1>
+        <p role="alert"><?= $escape($message) ?></p>
+        <p><a class="button-link" href="<?= $escape($homeUrl) ?>">Retour à l’accueil</a></p>
     </main>
 </body>
 </html>

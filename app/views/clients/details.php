@@ -19,6 +19,23 @@ $escape = static function ($value): string {
         <div class="app-main">
             <header class="app-topbar"><span>Dossier client</span><span class="topbar-caption">Gestion des clients</span></header>
     <main class="page-content">
+        <?php
+        $dashboardPaths = [
+            'admin' => '/admin/dashboard',
+            'secretaire' => '/secretaire/dashboard',
+            'praticien' => '/praticien/dashboard',
+            'client' => '/clients/dashboard',
+        ];
+        $roleKey = isset($sidebarRole) && is_string($sidebarRole) ? $sidebarRole : 'client';
+        $breadcrumbs = [
+            ['label' => 'Tableau de bord', 'href' => $dashboardPaths[$roleKey] ?? '/clients/dashboard'],
+        ];
+        if ($roleKey !== 'client') {
+            $breadcrumbs[] = ['label' => 'Clients', 'href' => '/clients'];
+        }
+        $breadcrumbs[] = ['label' => $client['prenom'] . ' ' . $client['nom'], 'href' => null];
+        require __DIR__ . '/../partials/breadcrumb.php';
+        ?>
         <p><a href="/clients">← Retour à la liste des clients</a></p>
         <h1><?= $escape($client['prenom'] . ' ' . $client['nom']) ?></h1>
 

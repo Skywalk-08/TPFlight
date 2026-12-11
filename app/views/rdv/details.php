@@ -23,9 +23,17 @@ $statusValues = isset($statusValues) && is_array($statusValues) ? $statusValues 
     <div class="app-main">
 <header class="app-topbar"><span>Détail du rendez-vous</span><span class="topbar-caption">Cabinet dentaire</span></header>
 <main class="page-content">
+    <?php
+    $breadcrumbs = [
+        ['label' => 'Tableau de bord', 'href' => $dashboardPaths[$sidebarRole] ?? '/'],
+        ['label' => !empty($isClient) ? 'Mes rendez-vous' : 'Rendez-vous', 'href' => '/rendez-vous'],
+        ['label' => 'Rendez-vous #' . (int) $appointment->id, 'href' => null],
+    ];
+    require __DIR__ . '/../partials/breadcrumb.php';
+    ?>
     <?php $statusError = $statusErrors[(string) $appointment->id] ?? null; ?>
     <?php $statusValue = $statusValues[(string) $appointment->id] ?? ''; ?>
-    <p><a href="/rendez-vous">Retour à la liste des rendez-vous</a></p>
+    <p><a href="/rendez-vous">← Retour à la liste des rendez-vous</a></p>
     <h1>Rendez-vous #<?= $escape($appointment->id) ?></h1>
 
     <?php if (isset($message) && is_string($message) && $message !== ''): ?>

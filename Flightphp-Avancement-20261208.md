@@ -184,16 +184,17 @@ ORDER BY bucket ASC;
 
 ## Étape 8 : Navigation et retours à l'utilisateur
 
-- [ ] Fil d'Ariane sur les écrans de détail et de formulaire
-- [ ] Retour arrière et rafraîchissement sans perte de contexte
-- [ ] Message de succès et d'erreur après chaque action
-- [ ] Indicateur de chargement ou retour visuel après une action
-- [ ] État « liste vide » avec consigne
-- [ ] Aucune trace technique affichée à l'utilisateur
-- [ ] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
+- [X] Fil d'Ariane sur les écrans de détail et de formulaire
+- [X] Retour arrière et rafraîchissement sans perte de contexte
+- [X] Message de succès et d'erreur après chaque action
+- [X] Indicateur de chargement ou retour visuel après une action
+- [X] État « liste vide » avec consigne
+- [X] Aucune trace technique affichée à l'utilisateur
+- [X] Messages accompagnés d'un texte ou d'une icône, pas seulement de la couleur
 
-**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** …
-
+**Écrans testés avec le bouton « retour » du navigateur et le rafraîchissement :** 
+Services -> voir detail d'un service
+Rendez-vous -> voir detail d'un rendez vous 
 ---
 
 ## Étape 9 : Design finalisé
@@ -239,7 +240,12 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| Double envoie de formulaire | Codex integré à VScode | Verification si les formulaires du projet sont protégé contre le double envoi de données | Test  | aucune |
+| Dashboard  | Codex integré à VScode | generation de code php pour l'affiche de la page dashboard avec les données envoyé à la page depuis le controller, generation du js pour les graphe du dahsboard | vérification visuelle de la cohérence des données affichées sur le dahsboard avec ceux des listes faits précédemment | aucune |
+| Explication de csrfToken | ChatGpt | explication de la différence entre HasValidToken et getCsrfToken | test en code | … |
+
+
+
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
