@@ -173,12 +173,12 @@ ORDER BY bucket ASC;
 
 ## Étape 7 : Profil et paramètres
 
-- [ ] Modification du nom et de l'e-mail
-- [ ] Changement de mot de passe avec saisie de l'ancien
-- [ ] Aucun champ « rôle » accepté dans une requête de profil
-- [ ] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
+- [X] Modification du nom et de l'e-mail
+- [X] Changement de mot de passe avec saisie de l'ancien
+- [X] Aucun champ « rôle » accepté dans une requête de profil
+- [X] Test réalisé pour vérifier que le rôle ne peut pas être modifié depuis le profil
 
-**Résultat du test :** …
+**Résultat du test :** le test envoie `role=admin` avec une requête de profil d'un compte client. Le nom, le prénom et l'e-mail sont mis à jour, mais le rôle reste `client`.
 
 ---
 
@@ -243,6 +243,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Double envoie de formulaire | Codex integré à VScode | Verification si les formulaires du projet sont protégé contre le double envoi de données | Test  | aucune |
 | Dashboard  | Codex integré à VScode | generation de code php pour l'affiche de la page dashboard avec les données envoyé à la page depuis le controller, generation du js pour les graphe du dahsboard | vérification visuelle de la cohérence des données affichées sur le dahsboard avec ceux des listes faits précédemment | aucune |
 | Explication de csrfToken | ChatGpt | explication de la différence entre HasValidToken et getCsrfToken | test en code | … |
+| Étape 7 : profil et paramètres | Codex | Ajout de la page profil, modification des informations du compte et changement du mot de passe après vérification de l'ancien | 3 tests PHPUnit ciblés, dont une tentative de modification du rôle par requête | Le rôle est ignoré et reste inchangé |
 
 
 
