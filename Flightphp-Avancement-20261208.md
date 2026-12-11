@@ -42,9 +42,9 @@
 | 4 | Formulaires complets | Terminé | 10/12/2026 |
 | 5 | Suppression logique et suppression définitive | Terminé | 11/12/2026 |
 | 6 | Tableau de bord | Terminé | 11/12/2026 |
-| 7 | Profil et paramètres | En cours | … |
+| 7 | Profil et paramètres | Terminé | 11/12/2026 |
 | 8 | Navigation et retours à l'utilisateur | À faire | … |
-| 9 | Design finalisé | À faire | … |
+| 9 | Design finalisé | Terminé | 11/12/2026 |
 | 10 | Jalon final et démonstration | À faire | … |
 
 ---
@@ -278,7 +278,7 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
+| Membre 1 (ETU 1) | Module Services et catégories, Tri, recherche et filtre, Profil et paramètres |
 | Membre 2 (ETU 2) | Module Rendez Vous, Dashboard, Suppression, Formulaire |
 
 ---

@@ -22,9 +22,9 @@
 
 ## Prérequis : niveau 2 validé
 
-- [ ] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
-- [ ] Tri, recherche et filtres fonctionnent côté serveur
-- [ ] La suppression logique (`deleted_at`) fonctionne
+- [X] Produits, commandes et lignes de commande fonctionnent, avec le total recalculé
+- [X] Tri, recherche et filtres fonctionnent côté serveur
+- [X] La suppression logique (`deleted_at`) fonctionne
 - [ ] Le tableau de bord, le profil et les retours à l'utilisateur sont en place
 - [ ] Le `README` et les scripts `schema.sql` et `seed.sql` sont à jour
 
