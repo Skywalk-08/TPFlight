@@ -26,12 +26,12 @@
 | 1 | Organisation du binôme | Terminé | 5/12/2026 |
 | 2 | Environnement installé | Terminé | 4/12/2026 |
 | 3 | Premier « Hello » avec Flight | Terminé | 4/12/2026 |
-| 4 | Cahier des charges lu et note de recherche commencée | En cours | … |
-| 5 | Modèle de données et base SQLite | En cours | … |
-| 6 | Première entité de bout en bout (clients) | À faire | … |
-| 7 | Authentification et rôles | À faire | … |
-| 8 | Maquettes et retours visuels | À faire | … |
-| 9 | Jalon de fin de séance | À faire | … |
+| 4 | Cahier des charges lu et note de recherche commencée | Terminé | 8/12/2026 |
+| 5 | Modèle de données et base SQLite | Terminé | 7/12/2026 |
+| 6 | Première entité de bout en bout (clients) | Terminé | 8/12/2026 |
+| 7 | Authentification et rôles | Terminé | 8/12/2026 |
+| 8 | Maquettes et retours visuels | Terminé | 8/12/2026 |
+| 9 | Jalon de fin de séance | En cours | … |
 
 ---
 
@@ -78,7 +78,7 @@ le framework renvoye le resultat au serveur pour l'afficher dans le navigateur
 
 - [X] Cahier des charges lu par les deux membres
 - [X] Rôles et droits de chaque rôle définis (tableau ci-dessous)
-- [ ] Réponses aux pistes de recherche commencées
+- [X] Réponses aux pistes de recherche commencées
 
 **Droits par rôle :**
 
@@ -98,7 +98,8 @@ le framework renvoye le resultat au serveur pour l'afficher dans le navigateur
 
 | Piste | Réponse en 3 à 5 lignes | Source consultée |
 |---|---|---|
-| … | … | … |
+| Gestion des sessions et authentification | Les sessions permettent de conserver l'identité d'un utilisateur entre plusieurs requete après une connexion réussie, nous pouvons stocker son identifiant et son rôle dans la session | ancien code |
+| Gestion des autorisations selon les rôles | Chaque utilisateur possède un rôle qui détermine les fonctionnalités auxquelles il peut accéder il faut vérifier les autorisations côté serveur avant d'exécuter une action ou d'afficher une page protégée | ancien code |
 
 ---
 
@@ -127,13 +128,13 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Liste | [ ] | … | … |
-| Pagination | [ ] | … | … |
-| Détail | [ ] | … | … |
-| Page 404 pour un identifiant inexistant | [ ] | … | … |
-| Formulaire de création avec validation côté serveur | [ ] | … | … |
-| Modification | [ ] | … | … |
-| Suppression avec confirmation | [ ] | … | … |
+| Liste | [X] | 7/12/2026 | ETU 2 |
+| Pagination | [X] | 7/12/2026 | ETU 2 |
+| Détail | [X] | 7/12/2026 | ETU 2 |
+| Page 404 pour un identifiant inexistant | [X] | 7/12/2026 | ETU 2 |
+| Formulaire de création avec validation côté serveur | [X] | 8/12/2026 | ETU 2 |
+| Modification | [X] | 8/12/2026 | ETU 1 |
+| Suppression avec confirmation | [X] | 8/12/2026 | ETU 1 |
 
 **Choix techniques justifiés (organisation du code, gestion des erreurs, validation) :**
 
@@ -145,37 +146,48 @@ Mise en place des contraintes sur la date de naissance et sur l'association d'un
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Inscription | [ ] | … | … |
-| Connexion avec mot de passe haché | [ ] | … | … |
-| Déconnexion | [ ] | … | … |
-| Protection des pages selon le rôle | [ ] | … | … |
-| Contrôle des droits sur chaque route | [ ] | … | … |
+| Inscription | [X] | 8/12/2026 | ETU 2 |
+| Connexion avec mot de passe haché | [X] | 8/12/2026 | ETU 2 |
+| Déconnexion | [X] | 8/12/2026 | ETU 2 |
+| Protection des pages selon le rôle | [X] | 08/12/2026 | ETU 1 |
+| Contrôle des droits sur chaque route | [X] | 08/12/2026 | ETU 1 |
 
 **Test de sécurité réalisé (exemple : changer l'identifiant dans l'adresse) et résultat :**
-
-…
+changer l'id sur /clients/id avec un id autre que celui qui est connecté, ca renvoye un code http 403 forbidden en console
 
 ---
 
 ## Étape 8 : Maquettes et retours visuels
 
-- [ ] Croquis ou maquettes des écrans principaux ajoutés au dépôt
-- [ ] Messages de succès et d'erreur présents
-- [ ] État « liste vide » présent
-- [ ] Indicateur de chargement ou retour après une action
+- [X] Croquis ou maquettes des écrans principaux ajoutés au dépôt
+- [X] Messages de succès et d'erreur présents
+- [X] État « liste vide » présent
+- [X] Indicateur de chargement ou retour après une action
 
-**Décisions de design prises (couleurs, polices, composants) :** …
+**Décisions de design prises (couleurs, polices, composants) :** 
+Police : Inter
+Couleurs :
+ #0A6A73 pour les actions principales, avec #0A3D45 pour le menu latéral.
+Fond : #F5F9F9, 
+Texte : #12303A, texte secondaire #5B7480.
+Erreur en rouge #A12626, succès en vert #1B5E4B.
+Planning : trois états de créneau (Libre en vert, RDV en bleu, Indisponible en gris)
+Composants :
+Cartes arrondies (12 px), boutons de 44 px de haut avec variante contour.
+Tableaux simples avec actions texte (Voir, Modifier, Supprimer).
+Tag de statut « En attente ».
+Navigation : barre du haut pour visiteur et client, menu latéral pour le personnel.
 
 ---
 
 ## Étape 9 : Jalon de fin de séance
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` expliquant comment installer et lancer le projet
-- [ ] Base SQLite créée par script
-- [ ] Liste des clients affichée depuis la base
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` expliquant comment installer et lancer le projet
+- [X] Base SQLite créée par script
+- [X] Liste des clients affichée depuis la base
 
-**Adresse du dernier commit : …**
+**Adresse du dernier commit :** `8b75757e062d046a1e7850664622637caa781e0e`
 
 ---
 
@@ -185,7 +197,8 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+| 7/12/2026 | 4h | modele de base de données liste clients avec pagination et page d'erreur 404 | CRUD client | reflexion sur le modele de base de données |
+| 8/12/2026 | 4h | CRUD client et authentification | css des pages et adaptation de la maquette | création d'un client et protection des routes |
 
 ---
 
@@ -193,17 +206,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 | … |
-| Membre 2 | … |
+| Membre 1 | CRUD clients |
+| Membre 2 | liste clients et authentification |
 
 ---
 
 ## Bilan du binôme
 
-**Points réussis :** …
+**Points réussis :** mise en place de l’inscription, de la connexion et de la déconnexion, ainsi que de la gestion des clients.
 
-**Difficultés principales du projet :** …
+**Difficultés principales du projet :** travail avec Git en équipe (branches, pull requests et résolution des conflits) et compréhension du code déjà écrit par le binôme.
 
-**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** …
+**Notions apprises sur les fondamentaux du web (routes, données envoyées, accès à la base) :** création de routes GET et POST, récupération et validation des données envoyées par les formulaires, requêtes préparées et accès à SQLite, gestion des sessions, hachage des mots de passe et contrôle des accès selon le rôle.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** compréhension des fonctions existantes dans FlightPHP, résolution des conflits Git et vérification des autorisations sur les routes avec des tests de sécurité.

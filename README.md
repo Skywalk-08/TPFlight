@@ -1,264 +1,114 @@
-# Flight PHP Skeleton
+# Cabinet dentaire — FlightPHP
 
-Official starter for [Flight PHP](https://docs.flightphp.com) — a fast, simple, extensible micro-framework.
+Application web de gestion d’un cabinet dentaire, construite avec FlightPHP et SQLite. Elle propose l’inscription et la connexion des clients, un espace client personnel ainsi qu’une liste et des fiches clients réservées au personnel.
 
-This repository is what you get from:
+## Prérequis
 
-```bash
-composer create-project flightphp/skeleton cool-project-name
-```
-
-It is built so **you can write every line yourself**, following one clear application pattern, and so **AI coding tools succeed** when you choose to use them. Same codebase either way.
-
----
-
-## Who this is for
-
-| You… | Start here |
-|------|------------|
-| Want to code the app yourself | [Quick start](#quick-start) → [How you work day to day](#how-you-work-day-to-day) → [Flight docs ↔ this skeleton](#flight-docs--this-skeleton) |
-| Use any AI coding agent | Same as above, then [AI-assisted development](#ai-assisted-development), root **`AGENTS.md`**, and **`SECURITY.md`** |
-| Are comparing to older Flight demos | [Flight docs ↔ this skeleton](#flight-docs--this-skeleton) |
-
-Flight’s **framework APIs** live in the docs and in `vendor/flightphp/core`. This skeleton’s job is a **default application layout** (folders, DI, config, views, models) so you are not inventing structure on day one.
-
----
-
-## Requirements
-
-- PHP 8.1+ recommended (app code stays careful about syntax; some deps such as Runway 1.x need 8.2+)
+- PHP 8.1 ou plus récent
 - Composer
-- `ext-json`, `ext-pdo` (`pdo_sqlite` for the default database)
+- L’extension PDO SQLite (`pdo_sqlite`)
+- SQLite, si tu souhaites utiliser la commande `sqlite3` au lieu du script PHP ci-dessous
 
----
-
-## Create a project
-
-```bash
-composer create-project flightphp/skeleton cool-project-name
-cd cool-project-name
-```
-
-That step copies `config_sample.php` → `config.php`, `.env.example` → `.env` (when present), creates cache/log dirs, and writes `.runway-config.json` if needed.
-
----
-
-## Quick start
+Vérifie les extensions PHP avec :
 
 ```bash
-# Optional: edit .env or app/config/config.php
-composer start
-# → http://localhost:8000
-
-# Sample data (posts table + ActiveRecord example)
-php runway migrate
-# → http://localhost:8000/posts
-# → http://localhost:8000/api/posts
+php -m
 ```
 
-### Docker
+La sortie doit contenir `PDO` et `pdo_sqlite`.
+
+## Installation
+
+Depuis la racine du projet :
 
 ```bash
-docker compose up -d
-# → http://localhost:8080
+composer install
+cp app/config/config_sample.php app/config/config.php
+cp .env.example .env
 ```
 
-### Vagrant
+Les deux dernières commandes ne sont nécessaires que si `app/config/config.php` et `.env` n’existent pas encore. Elles créent la configuration locale, ignorée par Git.
+
+La configuration par défaut utilise SQLite et crée le fichier `database.sqlite` à la racine du projet. Pour initialiser la base avec le schéma et les données de démonstration, exécute une seule fois :
 
 ```bash
-vagrant up
-# → http://localhost:8000
-```
+php <<'PHP'
+<?php
+$pdo = new PDO('sqlite:' . __DIR__ . '/database.sqlite');
+$pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
----
-
-## Project structure
-
-```
-project-root/
-├── README.md             # You are here (humans first)
-├── AGENTS.md             # Root AI instructions (source of truth)
-├── SECURITY.md           # Security policy (secrets, headers, reporting)
-├── .env.example          # Documented env overlays (secrets / deploy)
-├── public/index.php      # Web entry only
-├── app/
-│   ├── config/           # bootstrap, routes, services + AGENTS.md
-│   ├── Utils/            # Config, Env, DatabaseFactory + AGENTS.md
-│   ├── Controller/       # App\Controller\* + AGENTS.md
-│   ├── Middleware/       # App\Middleware\* + AGENTS.md
-│   ├── Model/            # App\Model\* + AGENTS.md
-│   ├── commands/         # Runway CLI + AGENTS.md
-│   ├── views/            # Twig + AGENTS.md
-│   ├── cache/
-│   └── log/
-├── migrations/           # SQL + AGENTS.md
-└── tests/                # PHPUnit + AGENTS.md
-```
-
-Namespaces are **`App\…`** (PascalCase folders: `Controller`, not `controllers`). Framework code stays **`flight\…`**.
-
----
-
-## How you work day to day
-
-You do not need an AI tool. The loop is:
-
-1. **Route** — add a line in `app/config/routes.php`
-2. **Controller** — class under `app/Controller/` with constructor injection
-3. **View or JSON** — Twig under `app/views/`, or `$this->app->json(...)`
-4. **Database (optional)** — migration in `migrations/`, model under `app/Model/`, inject `SimplePdo`
-
-### Minimal controller
-
-```php
-namespace App\Controller;
-
-use flight\Engine;
-
-class HelloController
-{
-    private $app;
-
-    public function __construct(Engine $app)
-    {
-        $this->app = $app;
+foreach (['migrations/schema.sql', 'migrations/seed.sql'] as $file) {
+    $sql = file_get_contents(__DIR__ . '/' . $file);
+    if ($sql === false) {
+        throw new RuntimeException('Fichier SQL introuvable : ' . $file);
     }
-
-    public function index(): void
-    {
-        $this->app->render('welcome', [
-            'message' => 'Hello from a controller',
-        ]);
-    }
+    $pdo->exec($sql);
 }
+
+echo "Base SQLite initialisée.\n";
+PHP
 ```
 
-```php
-// app/config/routes.php
-$router->get('/hello', [HelloController::class, 'index']);
+Les fichiers `schema.sql` et `seed.sql` sont des scripts d’initialisation. Ils ne sont pas des migrations Runway horodatées ; ne relance pas ce script sur une base déjà initialisée.
+
+En développement, l’inscription et le renvoi du lien écrivent le lien de vérification dans `app/log/email-verification.log` au lieu d’envoyer un e-mail. Ce fichier est ignoré par Git. Le jeton est stocké haché, expire après 24 heures et ne peut servir qu’une fois. Le renvoi est limité à une demande par minute et affiche toujours le même résultat pour éviter de révéler si une adresse est inscrite. Les clients ne peuvent pas accéder à leur espace ni se connecter tant que leur adresse n’est pas vérifiée ; une nouvelle adresse saisie dans le profil doit également être vérifiée. Configure `APP_URL` dans `.env` avec l’URL publique de l’application (par défaut `http://localhost:8000`) ; utilise HTTPS hors de `localhost`. Après avoir récupéré une migration sur une base déjà créée, applique-la avec `php runway migrate`.
+
+## Lancer l’application
+
+```bash
+php -S localhost:8000 -t public public/index.php
 ```
 
-Dice builds the controller and injects the **same** `Engine` instance used at boot (see `app/config/services.php`). That matches Flight’s dependency-injection and unit-testing guidance: prefer `$app` / injected services over the static `Flight::` facade in application classes.
+Ouvre ensuite [http://localhost:8000](http://localhost:8000). Pour arrêter le serveur, utilise `Ctrl+C` dans le terminal.
 
-### Configuration
+## Connexion de démonstration
 
-Three layers:
+Les comptes créés par `migrations/seed.sql` utilisent le mot de passe `password` :
 
-1. **`.env`** — secrets and deploy overrides (`DB_PASSWORD`, `APP_ENV`, Docker)
-2. **`app/config/config.php`** — structured **literal** defaults (safe for `runway config:set`)
-3. **Bootstrap merge** — mapped env keys win when set (`App\Utils\Config::mergeEnv`)
+| Rôle | Adresse e-mail | Mot de passe |
+|---|---|---|
+| Client | `windy.adriane@gmail.com` | WinAdr123.|
+| Dentiste | praticien@cabinet.mg | Praticien123! | 
+| Secretaire | secretaire@cabinet.mg | Secret123!| 
+| Admin | admin.local@dentexemple.test | 458ce18eb390c36193110f7e | 
 
-| Task | Where |
-|------|--------|
-| Local defaults / non-secret flags | `config.php` or `php runway config:set …` |
-| Secrets / production | `.env` (gitignored) |
-| Read file config | `php runway config:get` |
+Vérification d'email avant l'accés aux pages
+FLow : vérifier l'email -> log/ en local -> lien dans le fichier log -> email vérifié -> accés aux pages
 
-Do **not** put `$_ENV[...]` expressions inside `config.php`. Runway rewrites that file as static PHP and would bake resolved values (including secrets) into the file.
+## Pages et droits d’accès
 
-Full env→config map: **`AGENTS.md`**.
+| Adresse | Accès |
+|---|---|
+| `/` ou `/auth/login` | Connexion |
+| `/auth/inscription` | Inscription client |
+| `/clients` | Le personnel voit la liste ; un client voit son propre espace |
+| `/clients/dashboard` | Espace du client connecté |
+| `/clients/{id}` | Le personnel peut consulter les fiches ; un client ne peut consulter que la sienne |
+| `/auth/logout` | Déconnexion d’un compte connecté |
 
-### Useful commands
+Les rôles du personnel sont `admin`, `praticien` et `secretaire`. Les routes protégées redirigent les visiteurs non connectés vers la connexion et refusent les rôles non autorisés.
 
-| Command | Purpose |
-|---------|---------|
-| `composer start` | PHP built-in server on port 8000 |
-| `composer test` | PHPUnit |
-| `composer analyse` | PHPStan level 8 |
-| `composer check` | PHPUnit + PHPStan |
-| `php runway migrate` | Apply migrations for active driver (`.sql` / `.mysql.sql`) |
-| `php runway --help` | List CLI commands |
-| `php runway config:get` / `config:set` | File config helpers |
+## Configuration de la base
 
-Only rely on commands that actually appear in `php runway --help` for your install.
+Les paramètres par défaut se trouvent dans `app/config/config.php`.
 
----
+## Commandes utiles
 
-## Stack (this skeleton’s defaults)
+```bash
+composer start       # Serveur local sur http://localhost:8000
+composer test        # Tests PHPUnit
+composer analyse     # Analyse PHPStan niveau 8
+composer check       # Tests puis analyse statique
+php runway --help    # Commandes Runway disponibles
+```
 
-| Concern | Choice | Why this default |
-|---------|--------|------------------|
-| Framework | [flightphp/core](https://docs.flightphp.com) (`Engine`, `SimplePdo`) | Long-term Flight APIs |
-| DI | [Dice](https://docs.flightphp.com/en/v3/learn/dependency-injection-container) + Engine substitutions | Testable controllers; official DI pattern |
-| Views | [Twig](https://twig.symfony.com/) | Wide ecosystem; `$app->render()` is mapped to Twig |
-| Models | [ActiveRecord](https://docs.flightphp.com/awesome-plugins/active-record) | One model story |
-| DB connection | [`SimplePdo`](https://docs.flightphp.com/en/v3/learn/simple-pdo) | Preferred over deprecated PdoWrapper |
-| Sessions | [flightphp/session](https://docs.flightphp.com/awesome-plugins/session) | Injectable; avoid raw `$_SESSION` |
-| CLI | [Runway](https://docs.flightphp.com/awesome-plugins/runway) | Migrations + scaffolding host |
-| Debugger | Tracy (+ tracy-extensions in dev) | Error UX in development |
+## Organisation du projet
 
-These are **deliberate product defaults for the official starter**, not the only way to use Flight. A micro app can still be a single file and `Flight::route()` — that path is documented in core docs / zip installs, not duplicated here.
-
----
-
-## Flight docs ↔ this skeleton
-
-Docs teach the **framework**. The skeleton fixes an **application shape** so copy-paste from tutorials does not fight the tree. When they differ, **prefer this repository’s layout for code you add under `app/`**, and use docs for method names, options, and plugins.
-
-| Topic | Docs often show | This skeleton expects |
-|-------|-----------------|------------------------|
-| Entry / demo style | `Flight::route(...)`, sometimes one-file | `public/index.php` → bootstrap → `routes.php` + controllers |
-| App handle | `Flight::…` static facade | Inject `flight\Engine $app` in controllers/middleware; bootstrap may still call `Flight::app()` |
-| Controllers | Various namespaces / ad hoc classes | `App\Controller\…` → `app/Controller/` |
-| Routing file | Inline in index or mixed | All HTTP routes in `app/config/routes.php` |
-| Views | Built-in PHP views, Latte examples, etc. | **Twig only** under `app/views/`; `$app->render('name', $data)` |
-| Database helper | Older **PdoWrapper** examples still around | **`SimplePdo`** (PdoWrapper is deprecated as of core 3.18) |
-| Models | Raw SQL, or ActiveRecord in plugin docs | ActiveRecord under `App\Model\`; connection is SimplePdo |
-| Config | Arrays, env snippets, register() | Literal `config.php` + `.env` overlay; inject `App\Utils\Config` |
-| DI | Optional / several containers | Dice wired in `services.php` with **Engine substitutions** |
-| Testing | Construct controller with `new Engine()` + mocks | Same idea; see `tests/Unit/` and the [unit testing guide](https://docs.flightphp.com/en/v3/guides/unit-testing) |
-
-**Reading docs without fighting the skeleton**
-
-1. Learn the API from docs (`request()`, `json()`, `route` patterns, middleware `before`, ActiveRecord methods, SimplePdo helpers).
-2. Place new code in this tree (`Controller`, `Middleware`, `Model`, `views`, `routes.php`, `services.php`).
-3. Prefer constructor injection over new static `Flight::` calls inside app classes.
-4. If a doc example uses `Flight::db()` or `Flight::render()`, the equivalent here is usually injected `SimplePdo` / `$this->app->render()` (render is already mapped to Twig).
-
-**Where docs and skeleton already agree**
-
-Flight’s own [unit testing guide](https://docs.flightphp.com/en/v3/guides/unit-testing) steers away from `Flight::` globals toward `Engine` injection and DI — the same stance this skeleton takes for `app/` code. Short facade examples in learn pages remain valid for quick experiments; they are not the house style for this starter.
-
-**Docs site updates**
-
-Install / structure pages on docs.flightphp.com should stay in sync with this README (especially `App\` namespaces and Twig/SimplePdo defaults) whenever the skeleton ships a breaking layout change. Until then, **this README is the source of truth for create-project layout**.
-
----
-
-## AI-assisted development (optional)
-
-Nothing in the runtime requires an AI tool. There is **no create-project question** about which assistant you use.
-
-This repo standardizes on the open **`AGENTS.md`** convention only (no separate Copilot / Cursor / Gemini / Windsurf rule files):
-
-| File | Role |
-|------|------|
-| **[AGENTS.md](AGENTS.md)** | Root rules + **routing table** to scoped files |
-| **`app/**/AGENTS.md`**, **`migrations/AGENTS.md`**, **`tests/AGENTS.md`** | Light, area-specific tips (controllers, Twig, Runway, …) loaded when working in that tree |
-| **[SECURITY.md](SECURITY.md)** | Secrets, headers, XSS/SQL, reporting — keep security deliberate and separate |
-
-If you use an AI assistant:
-
-1. Point it at root **`AGENTS.md`** (and let it follow links to scoped files when editing those folders).
-2. Prefer [docs.flightphp.com](https://docs.flightphp.com) and MCP `https://mcp.flightphp.com/mcp`.
-3. Verify APIs under `vendor/flightphp/core` — do not invent Flight methods.
-4. **Project AGENTS / SECURITY win** over generic training data.
-5. After application-code changes: add/update unit tests and run **`composer check`** (PHPUnit + PHPStan level 8).
-
-Hand-written and AI-generated code should look the same: one controller style, one config path, one view layer.
-
----
-
-## First customization checklist
-
-1. Add a route in `app/config/routes.php`
-2. Add `app/Controller/YourController.php` (constructor injection)
-3. Add a Twig template under `app/views/` **or** return JSON from the controller
-4. For DB: SQL file in `migrations/` (`.sql` for SQLite, `.mysql.sql` for MySQL), `php runway migrate`, model in `app/Model/`, inject `SimplePdo`
-5. After code changes: add/update tests, then run `composer check` (PHPUnit + PHPStan level 8)
-
----
-
-## License
-
-MIT — see [LICENSE](LICENSE).
+- `public/` : point d’entrée web
+- `app/Controller/` : contrôleurs HTTP
+- `app/Middleware/` : contrôle d’accès et middleware
+- `app/Model/` : modèles ActiveRecord
+- `app/views/` : pages PHP
+- `app/config/` : routes, services et configuration
+- `migrations/` : schéma et données de démonstration
+- `tests/` : tests PHPUnit

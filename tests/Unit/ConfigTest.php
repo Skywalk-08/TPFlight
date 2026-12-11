@@ -93,4 +93,14 @@ class ConfigTest extends TestCase
         $this->assertSame('/myapp/', (new Config(['app' => ['base_url' => '/myapp/']]))->baseUrl());
         $this->assertSame('/', (new Config([]))->baseUrl());
     }
+
+    public function testAppUrlCanBeOverriddenByEnvironment(): void
+    {
+        $merged = Config::mergeEnv(
+            ['app' => ['url' => 'http://localhost:8000']],
+            ['APP_URL' => 'https://cabinet.example.test']
+        );
+
+        $this->assertSame('https://cabinet.example.test', $merged['app']['url']);
+    }
 }
