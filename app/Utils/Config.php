@@ -28,6 +28,14 @@ final class Config
         'FLIGHT_BASE_URL' => 'app.base_url',
         'APP_URL' => 'app.url',
         'APP_TIMEZONE' => 'app.timezone',
+        'MAIL_TRANSPORT' => 'mail.transport',
+        'MAIL_FROM_EMAIL' => 'mail.from_email',
+        'MAIL_FROM_NAME' => 'mail.from_name',
+        'MAIL_SMTP_HOST' => 'mail.smtp_host',
+        'MAIL_SMTP_PORT' => 'mail.smtp_port',
+        'MAIL_SMTP_USERNAME' => 'mail.smtp_username',
+        'MAIL_SMTP_PASSWORD' => 'mail.smtp_password',
+        'MAIL_SMTP_ENCRYPTION' => 'mail.smtp_encryption',
         'DB_DRIVER' => 'database.driver',
         'DB_HOST' => 'database.host',
         'DB_DATABASE' => 'database.dbname',
@@ -146,6 +154,10 @@ final class Config
     {
         if ($path === 'app.debug') {
             return in_array(strtolower($raw), ['1', 'true', 'yes', 'on'], true);
+        }
+
+        if ($path === 'mail.smtp_port') {
+            return (int) $raw;
         }
 
         return $raw;
