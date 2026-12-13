@@ -176,7 +176,7 @@ final class EmailSender
 
     private function buildMessage(string $to, string $subject, string $htmlBody, string $textBody, string $fromName, string $fromEmail): string
     {
-        $boundary = '----=' . md5(uniqid(time(), true));
+        $boundary = '----=' . md5(uniqid((string) time(), true));
         $from = $this->formatAddress($fromName, $fromEmail);
 
         $headers = [
