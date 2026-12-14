@@ -200,6 +200,121 @@ textarea {
     transition: border-color 140ms ease, box-shadow 140ms ease;
 }
 
+.password-field {
+    position: relative;
+    display: block;
+    width: 100%;
+}
+
+.password-field input {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    padding-right: 45px;
+}
+
+.password-toggle {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    color: inherit;
+}
+
+.password-toggle svg {
+    width: 20px;
+    height: 20px;
+}
+
+/* Auth message styles */
+.auth-message {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    margin: 16px 0;
+    padding: 12px 14px;
+    border-radius: 10px;
+    font-weight: 550;
+    line-height: 1.5;
+}
+
+.auth-message__icon {
+    flex: 0 0 auto;
+    width: 20px;
+    height: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.9rem;
+    line-height: 1;
+}
+
+.auth-message__content {
+    flex: 1;
+    min-width: 0;
+}
+
+.auth-message__content a {
+    font-weight: 650;
+    text-underline-offset: 2px;
+}
+
+.auth-message--success {
+    border: 1px solid #c9e8d8;
+    color: var(--success);
+    background: var(--success-soft);
+}
+
+.auth-message--success .auth-message__icon {
+    color: var(--success);
+}
+
+.auth-message--error {
+    border: 1px solid #f2c9c9;
+    color: var(--danger);
+    background: var(--danger-soft);
+}
+
+.auth-message--error .auth-message__icon {
+    color: var(--danger);
+}
+
+.auth-message--warning {
+    border: 1px solid #f2d9c9;
+    color: var(--warning);
+    background: var(--warning-soft);
+}
+
+.auth-message--warning .auth-message__icon {
+    color: var(--warning);
+}
+
+.auth-message--info {
+    border: 1px solid #c9d8f2;
+    color: #2a5d9f;
+    background: #eaf0f8;
+}
+
+.auth-message--info .auth-message__icon {
+    color: #2a5d9f;
+}
+
+.auth-intro {
+    margin: 12px 0;
+    color: var(--muted);
+    font-size: 0.95rem;
+}
+
 textarea {
     min-height: 110px;
     resize: vertical;
@@ -1572,6 +1687,18 @@ a.meta-chip:hover {
     background: #f1f5f4;
 }
 
+.status-badge--verified {
+    border-color: #bfe3d1;
+    color: var(--success);
+    background: var(--success-soft);
+}
+
+.status-badge--unverified {
+    border-color: #efc4c6;
+    color: var(--danger);
+    background: var(--danger-soft);
+}
+
 @media (max-width: 1120px) {
     .kpi-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1690,4 +1817,48 @@ a.meta-chip:hover {
     to {
         transform: rotate(360deg);
     }
+}
+/* Correction du bouton afficher/masquer le mot de passe */
+body.auth-page form .password-field {
+    position: relative;
+    width: 100%;
+}
+
+body.auth-page form .password-field input {
+    display: block;
+    width: 100%;
+    padding-right: 45px;
+}
+
+body.auth-page form .password-field .password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 10px;
+    transform: translateY(-50%);
+
+    width: 28px !important;
+    min-width: 28px;
+    height: 28px;
+    min-height: 28px !important;
+
+    padding: 0 !important;
+    border: none !important;
+    border-radius: 5px;
+    background: transparent !important;
+    color: var(--muted);
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    cursor: pointer;
+}
+
+body.auth-page form .password-field .password-toggle:hover {
+    background: var(--primary-soft) !important;
+}
+
+.password-toggle svg {
+    width: 20px;
+    height: 20px;
 }

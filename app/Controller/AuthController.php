@@ -9,7 +9,7 @@ use App\Model\FicheClientModel;
 use App\Model\PasswordResetTokenModel;
 use App\Model\PasswordResetRequestModel;
 use App\Utils\Config;
-use App\Utils\VerificationEmailLogger;
+use App\Utils\EmailSender;
 use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -24,21 +24,21 @@ class AuthController
     private UtilisateurModel $utilisateurModel;
     private Session $sessionPerson;
     private Config $config;
-    private VerificationEmailLogger $verificationEmailLogger;
+    private EmailSender $emailSender;
 
     public function __construct(
         Engine $app,
         SimplePdo $db,
         Session $session,
         Config $config,
-        VerificationEmailLogger $verificationEmailLogger
+        EmailSender $emailSender
     ) {
         $this->app = $app;
         $this->db = $db;
         $this->utilisateurModel = new UtilisateurModel($db);
         $this->sessionPerson = $session;
         $this->config = $config;
-        $this->verificationEmailLogger = $verificationEmailLogger;
+        $this->emailSender = $emailSender;
     }
 
     public function setSession(Session $session): void
@@ -154,13 +154,22 @@ class AuthController
                         $expiresAt = $now->modify('+1 hour')->format('Y-m-d H:i:s');
                         (new PasswordResetTokenModel($this->db))->store((int) $user->id, hash('sha256', $token), $expiresAt);
 
-                        $resetLink = '/auth/reset-password?token=' . urlencode($token);
-                        $mailboxPath = __DIR__ . '/../log/reset-mailbox.txt';
-                        file_put_contents($mailboxPath, "À : {$email}\nLien : {$resetLink}\n");
+                        try {
+                            $publicUrl = $this->publicApplicationUrl();
+                            $resetUrl = $publicUrl . '/auth/reset-password?token=' . urlencode($token);
+                            $this->emailSender->send(
+                                $email,
+                                'Réinitialisation de votre mot de passe',
+                                $this->buildPasswordResetEmailHtml($resetUrl),
+                                $this->buildPasswordResetEmailText($resetUrl)
+                            );
+                        } catch (\RuntimeException $exception) {
+                            error_log('Failed to send password reset email: ' . $exception->getMessage());
+                        }
                     }
                 }
 
-                $message = 'Si un compte correspond à cette adresse, la demande a été prise en compte.';
+                $message = 'Si un compte correspond à cette adresse, un e-mail de réinitialisation a été envoyé.';
             }
         }
 
@@ -343,12 +352,17 @@ class AuthController
 
             $verificationUrl = $publicUrl . '/auth/verify-email?token=' . rawurlencode($verificationToken);
             try {
-                $this->verificationEmailLogger->send($email, $verificationUrl);
+                $this->emailSender->send(
+                    $email,
+                    'Vérifiez votre adresse e-mail',
+                    $this->buildVerificationEmailHtml($verificationUrl),
+                    $this->buildVerificationEmailText($verificationUrl)
+                );
             } catch (\RuntimeException $exception) {
                 $this->app->render('auth/inscription', [
                     'errors' => [],
                     'values' => $values,
-                    'formError' => 'Votre compte a été créé, mais le lien de vérification n’a pas pu être enregistré. Veuillez contacter le cabinet.',
+                    'formError' => 'Votre compte a été créé, mais l\'e-mail de vérification n\'a pas pu être envoyé. Veuillez contacter le cabinet.',
                     'csrfToken' => $this->getCsrfToken(),
                 ]);
                 return;
@@ -407,7 +421,7 @@ class AuthController
             if ($email === '' || filter_var($email, FILTER_VALIDATE_EMAIL) === false) {
                 $errors['email'] = 'Saisissez une adresse e-mail valide.';
             } else {
-                $message = 'Si un lien a été envoyé, il est disponible dans app/log/email-verification.log.';
+                $message = 'Si un lien a été envoyé, il a été transmis à votre adresse e-mail.';
 
                 $publicUrl = null;
                 try {
@@ -431,9 +445,12 @@ class AuthController
                         );
 
                         if ($issued) {
-                            $this->verificationEmailLogger->send(
+                            $verificationUrl = $publicUrl . '/auth/verify-email?token=' . rawurlencode($token);
+                            $this->emailSender->send(
                                 $email,
-                                $publicUrl . '/auth/verify-email?token=' . rawurlencode($token)
+                                'Vérifiez votre adresse e-mail',
+                                $this->buildVerificationEmailHtml($verificationUrl),
+                                $this->buildVerificationEmailText($verificationUrl)
                             );
                         }
                     } catch (\RuntimeException $exception) {
@@ -472,5 +489,95 @@ class AuthController
         }
 
         return rtrim($url, '/');
+    }
+
+    private function buildVerificationEmailHtml(string $verificationUrl): string
+    {
+        return <<<HTML
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Vérification de votre adresse e-mail</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <div style="background-color: #f8f9fa; padding: 30px; border-radius: 8px;">
+        <h2 style="color: #2c3e50; margin-top: 0;">Vérification de votre adresse e-mail</h2>
+        <p>Bonjour,</p>
+        <p>Merci de vous être inscrit. Pour activer votre compte, veuillez cliquer sur le lien ci-dessous :</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{$verificationUrl}" style="background-color: #3498db; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Vérifier mon adresse e-mail</a>
+        </p>
+        <p>Ou copiez ce lien dans votre navigateur :</p>
+        <p style="word-break: break-all; color: #666; font-size: 14px;">{$verificationUrl}</p>
+        <p>Ce lien expirera dans 24 heures.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+        <p style="color: #999; font-size: 12px;">Si vous n'avez pas créé de compte, vous pouvez ignorer cet e-mail.</p>
+    </div>
+</body>
+</html>
+HTML;
+    }
+
+    private function buildVerificationEmailText(string $verificationUrl): string
+    {
+        return <<<TEXT
+Vérification de votre adresse e-mail
+
+Bonjour,
+
+Merci de vous être inscrit. Pour activer votre compte, veuillez cliquer sur le lien ci-dessous :
+
+{$verificationUrl}
+
+Ce lien expirera dans 24 heures.
+
+Si vous n'avez pas créé de compte, vous pouvez ignorer cet e-mail.
+TEXT;
+    }
+
+    private function buildPasswordResetEmailHtml(string $resetUrl): string
+    {
+        return <<<HTML
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Réinitialisation de votre mot de passe</title>
+</head>
+<body style="font-family: Arial, sans-serif; line-height: 1.6; color: #333; max-width: 600px; margin: 0 auto; padding: 20px;">
+    <div style="background-color: #f8f9fa; padding: 30px; border-radius: 8px;">
+        <h2 style="color: #2c3e50; margin-top: 0;">Réinitialisation de votre mot de passe</h2>
+        <p>Bonjour,</p>
+        <p>Vous avez demandé la réinitialisation de votre mot de passe. Cliquez sur le lien ci-dessous pour définir un nouveau mot de passe :</p>
+        <p style="text-align: center; margin: 30px 0;">
+            <a href="{$resetUrl}" style="background-color: #e74c3c; color: white; padding: 12px 24px; text-decoration: none; border-radius: 4px; display: inline-block;">Réinitialiser mon mot de passe</a>
+        </p>
+        <p>Ou copiez ce lien dans votre navigateur :</p>
+        <p style="word-break: break-all; color: #666; font-size: 14px;">{$resetUrl}</p>
+        <p>Ce lien expirera dans 1 heure.</p>
+        <hr style="border: none; border-top: 1px solid #eee; margin: 20px 0;">
+        <p style="color: #999; font-size: 12px;">Si vous n'avez pas demandé cette réinitialisation, vous pouvez ignorer cet e-mail.</p>
+    </div>
+</body>
+</html>
+HTML;
+    }
+
+    private function buildPasswordResetEmailText(string $resetUrl): string
+    {
+        return <<<TEXT
+Réinitialisation de votre mot de passe
+
+Bonjour,
+
+Vous avez demandé la réinitialisation de votre mot de passe. Cliquez sur le lien ci-dessous pour définir un nouveau mot de passe :
+
+{$resetUrl}
+
+Ce lien expirera dans 1 heure.
+
+Si vous n'avez pas demandé cette réinitialisation, vous pouvez ignorer cet e-mail.
+TEXT;
     }
 }

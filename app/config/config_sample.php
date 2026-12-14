@@ -23,6 +23,19 @@ return [
         'url' => 'http://localhost:8000',
         'timezone' => 'UTC',
     ],
+    'mail' => [
+        // Default 'log' writes emails to app/log/email-verification.log for development.
+        // Set to 'mail' to use PHP mail() function, or 'smtp' to use SMTP.
+        'transport' => 'log',
+        'from_email' => 'noreply@example.com',
+        'from_name' => 'Application',
+        // SMTP settings (used when transport is 'smtp')
+        'smtp_host' => '',
+        'smtp_port' => 587,
+        'smtp_username' => '',
+        'smtp_password' => '',
+        'smtp_encryption' => 'tls', // tls, ssl, or empty
+    ],
     'database' => [
         // sqlite (default — works after create-project with no MySQL)
         // or mysql. Empty string disables DB registration and post/demo routes.

@@ -83,6 +83,7 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('nom'), ENT_QUOTES, 'UTF-8') ?>">Nom<?= $sort === 'nom' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('prenom'), ENT_QUOTES, 'UTF-8') ?>">Prénom<?= $sort === 'prenom' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('email'), ENT_QUOTES, 'UTF-8') ?>">E-mail<?= $sort === 'email' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
+                    <th scope="col"><a href="<?= htmlspecialchars($sortUrl('email_verified_at'), ENT_QUOTES, 'UTF-8') ?>">Email vérifié<?= $sort === 'email_verified_at' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('genre'), ENT_QUOTES, 'UTF-8') ?>">Genre<?= $sort === 'genre' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('age'), ENT_QUOTES, 'UTF-8') ?>">Âge<?= $sort === 'age' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
                     <th scope="col"><a href="<?= htmlspecialchars($sortUrl('description'), ENT_QUOTES, 'UTF-8') ?>">Description<?= $sort === 'description' ? ($direction === 'asc' ? ' ↑' : ' ↓') : '' ?></a></th>
@@ -95,8 +96,18 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
                     <td><a href="<?= htmlspecialchars("/clients/" . (int) $client['id'], ENT_QUOTES, 'UTF-8') ?>"><?= htmlspecialchars($client['nom'], ENT_QUOTES, 'UTF-8') ?></a></td>
                     <td><?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></td>
                     <td><?= htmlspecialchars($client['email'], ENT_QUOTES, 'UTF-8') ?></td>
+                    <td>
+                        <?php if (!empty($client['email_verified_at'])): ?>
+                            <span class="status-badge status-badge--verified" title="Vérifié le <?= htmlspecialchars((string) $client['email_verified_at'], ENT_QUOTES, 'UTF-8') ?>">
+                                ✓ Vérifié
+                            </span>
+                        <?php else: ?>
+                            <span class="status-badge status-badge--unverified" title="Accès limité tant que l'adresse n'est pas vérifiée">
+                                ✕ Non vérifié
+                            </span>
+                        <?php endif; ?>
+                    </td>
                     <td><?= htmlspecialchars($client['genre'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
-                    <td><?= (int) $client['age'] ?> ans</td>
                     <td><?= htmlspecialchars($client['description'] ?? '', ENT_QUOTES, 'UTF-8') ?></td>
                     <td>
                         <a href="/clients/<?= (int) $client['id'] ?>/edit">Modifier</a>

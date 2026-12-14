@@ -66,7 +66,7 @@ class ClientModel
         ];
         $orderBy = $columns[$sort] ?? $columns['nom'];
         $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
-        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, f.genre, f.date_naissance, ' . $age . ' AS age, f.description
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.email_verified_at, f.genre, f.date_naissance, ' . $age . ' AS age, f.description
              FROM utilisateur u
              INNER JOIN fiche_client f ON f.client_id = u.id
              WHERE u.role_id = :role AND u.deleted_at IS NULL';
