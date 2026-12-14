@@ -130,7 +130,33 @@ class UtilisateurModel extends ActiveRecord
         return $statement->rowCount() === 1;
     }
 
-    public function issueEmailVerificationToken(
+    public function verifyPendingEmailToken(string $tokenHash, string $verifiedAt): bool
+    {
+        $statement = $this->databaseConnection->prepare(
+            'UPDATE utilisateur
+             SET email = pending_email,
+                 email_verified_at = :verified_at,
+                 pending_email = NULL,
+                 pending_email_verification_token_hash = NULL,
+                 pending_email_verification_expires_at = NULL
+             WHERE pending_email_verification_token_hash = :token_hash
+               AND pending_email_verification_expires_at > :verified_at
+               AND pending_email IS NOT NULL
+               AND deleted_at IS NULL',
+        );
+        if ($statement === false) {
+            throw new RuntimeException('Unable to prepare the pending email verification query.');
+        }
+
+        if (!$statement->execute([
+            'verified_at' => $verifiedAt,
+            'token_hash' => $tokenHash,
+        ])) {
+            throw new RuntimeException('Unable to execute the pending email verification query.');
+        }
+
+        return $statement->rowCount() === 1;
+    }
         string $email,
         string $tokenHash,
         string $expiresAt,
