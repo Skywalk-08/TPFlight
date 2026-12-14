@@ -4,8 +4,8 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Model\UtilisateurModel;
-use App\Traits\CsrfTrait;
+use App\Utils\Config;
+use App\Utils\EmailSender;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
@@ -17,12 +17,16 @@ class ProfileController
     private Engine $app;
     private UtilisateurModel $users;
     private Session $session;
+    private ?Config $config;
+    private ?EmailSender $emailSender;
 
-    public function __construct(Engine $app, SimplePdo $db, Session $session)
+    public function __construct(Engine $app, SimplePdo $db, Session $session, ?Config $config = null, ?EmailSender $emailSender = null)
     {
         $this->app = $app;
         $this->users = new UtilisateurModel($db);
         $this->session = $session;
+        $this->config = $config;
+        $this->emailSender = $emailSender;
     }
 
     protected function getSession(): Session
@@ -78,8 +82,45 @@ class ProfileController
             $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
         }
 
+        if ($values['email'] === '' || filter_var($values['email'], FILTER_VALIDATE_EMAIL) === false) {
+            $errors['email'] = 'Saisissez une adresse e-mail valide.';
+        } elseif (strlen($values['email']) > 100) {
+            $errors['email'] = 'L’adresse e-mail ne doit pas dépasser 100 caractères.';
+        } elseif ($this->users->emailExistsForAnotherUser($values['email'], (int) $user->id)) {
+            $errors['email'] = 'Cette adresse e-mail est déjà utilisée.';
+        }
+
         if ($errors !== []) {
             $this->renderProfile($user, $errors, [], null, $values);
+            return;
+        }
+
+        if ($values['email'] !== (string) $user->email) {
+            // Require current email verified before allowing change
+            if (empty($user->email_verified_at)) {
+                $this->renderProfile($user, ['email' => 'Veuillez d’abord vérifier votre adresse e-mail actuelle.'], [], null, $values);
+                return;
+            }
+            $token = bin2hex(random_bytes(32));
+            $expiresAt = (new \DateTimeImmutable('+24 hours'))->format('Y-m-d H:i:s');
+            // update pending via ActiveRecord
+            $u = $this->users->findActiveById((int)$user->id);
+            $u->pending_email = $values['email'];
+            $u->pending_email_verification_token_hash = hash('sha256', $token);
+            $u->pending_email_verification_expires_at = $expiresAt;
+            $u->save();
+            // keep name/prenom update
+            $this->users->updateProfile((int)$user->id, $values['nom'], $values['prenom'], (string)$user->email);
+            // send verification to new email
+            if ($this->emailSender !== null && $this->config !== null) {
+                try {
+                    $publicUrl = rtrim((string)$this->config->get('app.url',''), '/');
+                    $url = $publicUrl . '/profile/verify-email-change?token=' . rawurlencode($token);
+                    $this->emailSender->send($values['email'], 'Vérifiez votre nouvelle adresse e-mail', 'Lien: '.$url, 'Lien: '.$url);
+                } catch (\Throwable $e) {}
+            }
+            $this->session->set('profile_success', 'Un e-mail de vérification a été envoyé à la nouvelle adresse.');
+            $this->app->redirect('/profile');
             return;
         }
 
@@ -138,6 +179,19 @@ class ProfileController
         $this->app->redirect('/profile');
     }
 
+    public function verifyEmailChange(): void
+    {
+        $token = (string) ($this->app->request()->query->token ?? '');
+        if (preg_match('/\A[a-f0-9]{64}\z/', $token) !== 1) {
+            $this->app->halt(400, 'Lien invalide.', false);
+            return;
+        }
+        $verified = $this->users->verifyPendingEmailToken(hash('sha256', $token), (new \DateTimeImmutable())->format('Y-m-d H:i:s'));
+        if ($verified) {
+            $this->session->set('profile_success', 'Votre adresse e-mail a été mise à jour.');
+        }
+        $this->app->redirect('/profile');
+    }
     private function currentUser(): ?UtilisateurModel
     {
         $userId = (int) $this->session->get('user_id');
