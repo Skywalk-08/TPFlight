@@ -9,6 +9,7 @@
  */
 
 use App\Controller\ClientController;
+use App\Controller\CorbeilleController;
 use App\Controller\AdminAuditLogController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
@@ -64,6 +65,14 @@ $router->group('', function (Router $router) use ($config) {
     $router->group('/admin', function (Router $router) {
         $router->get('/journal', [AdminAuditLogController::class, 'index']);
     }, [AuthenticatedMiddleware::class]);
+
+    $router->group('/corbeille', function (Router $router) {
+        $router->get('', [CorbeilleController::class, 'index']);
+        $router->post('/@id/restore', [CorbeilleController::class, 'restoreClient']);
+        $router->post('/service/@id/restore', [CorbeilleController::class, 'restoreService']);
+        $router->post('/@id/delete', [CorbeilleController::class, 'hardDeleteClient']);
+        $router->post('/service/@id/delete', [CorbeilleController::class, 'hardDeleteService']);
+    }, [AuthenticatedMiddleware::class, EmailVerifiedMiddleware::class]);
 
     $router->group('', function (Router $router) {
         $router->get('/admin/dashboard', [DashboardController::class, 'admin']);

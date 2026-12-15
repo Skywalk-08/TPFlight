@@ -8,13 +8,13 @@
 
 | Champ | Valeur |
 |---|---|
-| Membre 1 (nom, prénom) | … |
-| ETU 1 (numéro étudiant du membre 1) | … |
-| Membre 2 (nom, prénom) | … |
-| ETU 2 (numéro étudiant du membre 2) | … |
-| Contexte choisi (gargote, papeterie, autre) | … |
-| Nom du projet | … |
-| Adresse du dépôt Git | … |
+| Membre 1 (nom, prénom) | Hiraina |
+| ETU 1 (numéro étudiant du membre 1) | 4365 |
+| Membre 2 (nom, prénom) | Skywalk-08 |
+| ETU 2 (numéro étudiant du membre 2) | 3901 |
+| Contexte choisi (gargote, papeterie, autre) | cabinet dentaire |
+| Nom du projet | TPFlight |
+| Adresse du dépôt Git | github.com/Skywalk-08/TPFlight.git |
 
 **Légende des statuts :** `À faire` · `En cours` · `Terminé` · `Bloqué`
 
@@ -22,11 +22,11 @@
 
 ## Prérequis : niveau 3, partie 1 validée
 
-- [ ] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
-- [ ] Vérification de l'adresse e-mail fonctionnelle
-- [ ] Journal des actions sensibles consultable par l'administrateur
-- [ ] Historique des changements de statut visible dans le détail d'une commande
-- [ ] Les tests de sécurité de la partie 1 sont réussis
+- [X] Mot de passe oublié fonctionnel (jeton expirant et à usage unique)
+- [X] Vérification de l'adresse e-mail fonctionnelle
+- [X] Journal des actions sensibles consultable par l'administrateur
+- [X] Historique des changements de statut visible dans le détail d'une commande
+- [X] Les tests de sécurité de la partie 1 sont réussis
 
 **Points de la partie 1 encore fragiles à corriger avant de continuer :** …
 
@@ -36,7 +36,7 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Corbeille et restauration | À faire | … |
+| 1 | Corbeille et restauration | En cours | … |
 | 2 | Alertes du tableau de bord | À faire | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
 | 4 | Gestion de la perte de connexion | À faire | … |
@@ -49,7 +49,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [ ] | … | … |
+| Écran de la corbeille (éléments dont `deleted_at` est rempli) | [X] | 15/12/2026 | ETU 2 |
 | Restauration d'un élément | [ ] | … | … |
 | Suppression définitive depuis la corbeille, réservée à l'administrateur | [ ] | … | … |
 | Restauration et suppression définitive écrites dans le journal | [ ] | … | … |
