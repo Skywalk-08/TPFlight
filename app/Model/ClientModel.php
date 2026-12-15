@@ -6,6 +6,7 @@ namespace App\Model;
 
 use flight\database\SimplePdo;
 use PDO;
+use App\Model\AuditLogModel;
 
 class ClientModel
 {
@@ -217,7 +218,7 @@ class ClientModel
      * Suppression definitive seul admin peut faire
      * supprimer utilisateur client et sa fiche client
      */
-    public function hardDeleteClient(int $id): bool
+    public function hardDeleteClient(int $id, ?int $actorUserId = null): bool
     {
         $this->db->beginTransaction();
 
@@ -247,6 +248,7 @@ class ClientModel
             }
 
             $this->db->commit();
+            (new AuditLogModel($this->db))->recordDeletion($actorUserId, 'client', $id, true);
             return true;
         } catch (\Throwable $exception) {
             if ($this->db->inTransaction()) {

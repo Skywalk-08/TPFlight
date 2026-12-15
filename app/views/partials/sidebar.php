@@ -20,6 +20,9 @@ $navigationItems = [
 if ($sidebarRole !== 'client') {
     $navigationItems[] = ['key' => 'clients', 'label' => 'Clients', 'href' => '/clients'];
 }
+if ($sidebarRole === 'admin') {
+    $navigationItems[] = ['key' => 'audit-log', 'label' => 'Journal des actions', 'href' => '/admin/journal'];
+}
 $navigationItems[] = ['key' => 'appointments', 'label' => $sidebarRole === 'client' ? 'Mes rendez-vous' : 'Rendez-vous', 'href' => '/rendez-vous'];
 if ($sidebarRole === 'client') {
     $navigationItems[] = ['key' => 'booking', 'label' => 'Demander un rendez-vous', 'href' => '/rendez-vous/booking'];
