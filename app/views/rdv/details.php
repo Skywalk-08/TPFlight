@@ -105,9 +105,17 @@ $statusValues = isset($statusValues) && is_array($statusValues) ? $statusValues 
             <ul>
                 <?php foreach ($history as $event): ?>
                     <?php $eventStatus = $event->status; ?>
+                    <?php $ancienStatus = $event->ancienStatus; ?>
+                    <?php $eventUser = $event->utilisateur; ?>
                     <li>
                         <?= $escape($event->date_heure) ?> —
+                        <?php if ($ancienStatus): ?>
+                            <?= $escape($ancienStatus->libelle) ?> →
+                        <?php endif; ?>
                         <span class="status-badge"><?= $escape($eventStatus ? $eventStatus->libelle : 'Statut inconnu') ?></span>
+                        <?php if ($eventUser): ?>
+                            (<?= $escape($eventUser->prenom . ' ' . $eventUser->nom) ?>)
+                        <?php endif; ?>
                     </li>
                 <?php endforeach; ?>
             </ul>
