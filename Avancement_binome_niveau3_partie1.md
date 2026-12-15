@@ -37,11 +37,11 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Mot de passe oublié | Terminé | 11/12/2026 |
-| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
-| 3 | Journal des actions sensibles | Terminé | 15/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 13/12/1016 |
+| 3 | Journal des actions sensibles | Terminé | 14/12/2026 |
 | 4 | Historique des changements de statut des commandes | Terminé | 15/12/2026 |
-| 5 | Tests de sécurité de la partie 1 | Terminé | 15/12/2026 |
-| 6 | Jalon de la partie 1 | À faire | … |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 15/12/2026|
+| 6 | Jalon de la partie 1 | Terminé | 15/12/2026 |
 
 ---
 
@@ -83,7 +83,7 @@
 
 **Règle retenue pour l'accès avant vérification (fonctions bloquées ou non) et justification :**
 
-…
+le client ne peut pas avoir acces a l'apllication si son adresse mail n'a pas encore été vérifié
 
 ---
 
@@ -150,7 +150,11 @@
 - [X] Dépôt Git propre, avec un historique de commits lisible
 - [X] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
 - [X] `schema.sql` et `seed.sql` à jour
+<<<<<<< HEAD
 - [X] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+=======
+- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+>>>>>>> 6d710728dc0510bd24e42a4de3e5f3e77d7aaf99
 
 **Adresse du dernier commit : …**
 
@@ -163,6 +167,8 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 | Étape | Outil utilisé | Demande faite (résumée) | Vérification effectuée | Modifications apportées au résultat |
 |---|---|---|---|---|
 | Étape 1 | Codex | Ajouter la demande et le changement du mot de passe avec jeton temporaire | Vérification PHPStan ciblée ; explication à vérifier par le binôme | Lien simulé dans la boîte locale ignorée par Git ; jeton haché en base et supprimé après usage |
+| Étape 2 | Kilocode | Utilisation sur protocole smtp pour l'envoye d'un mail via l'application, avec la configuration du .env | Test d'envoye du lien de verification par mail |  |
+
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
 
@@ -176,7 +182,7 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-| … | … | … | … | … |
+|  | … | … | … | … |
 
 ---
 

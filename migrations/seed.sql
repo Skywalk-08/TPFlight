@@ -8,19 +8,19 @@ INSERT INTO role (id, libelle) VALUES
     ('secretaire', 'Secrétaire'),
     ('client', 'Client');
 
--- Comptes de démonstration. Les mots de passe sont des valeurs factices
--- préhachées en bcrypt (ne pas réutiliser en production).
-INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, role_id) VALUES
-    (1, 'Rakoto', 'Miora', 'admin@dentexemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'admin'),
-    (2, 'Andria', 'Hery', 'hery.andria@dentexemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'praticien'),
-    (3, 'Rasoanaivo', 'Lalao', 'lalao.rasoanaivo@dentexemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'secretaire'),
-    (4, 'Rakoto', 'Tiana', 'tiana.rakoto@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
-    (5, 'Rabe', 'Niry', 'niry.rabe@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
-    (6, 'Andrianina', 'Fara', 'fara.andrianina@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
-    (7, 'Razafindrakoto', 'Mamy', 'mamy.razafindrakoto@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
-    (8, 'Ranaivo', 'Soa', 'soa.ranaivo@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
-    (9, 'Rakotomalala', 'Haja', 'haja.rakotomalala@exemple.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2uheWG/igi.', 'client'),
-    (10, 'Admin', 'Local', 'admin.local@dentexemple.test', '$2y$10$Nw0vbfgGB4JXebSTwsBgdudQa62iP/kalrapddqIZ/U5l18ZAf07.', 'admin');
+-- Comptes de démonstration. Les mots de passe sont préhachés en bcrypt
+-- (ne pas réutiliser en production). Les emails sont déjà vérifiés.
+INSERT INTO utilisateur (id, nom, prenom, email, mot_de_passe, role_id, email_verified_at) VALUES
+    (1, 'Rakoto', 'Miora', 'admin@dentexemple.test', '$2y$10$rWCGPL3k8Vympg0ynmhU2OYzPXHPs6T7JBsdoYAlUa9mo1S9cswnO', 'admin', '2026-12-01 00:00:00'),
+    (2, 'Andria', 'Hery', 'hery.andria@dentexemple.test', '$2y$10$ClcWa6.9kADgzBrTJabZVOm55BeGqkzCSRv7VuoP33T4QxwxPLOg6', 'praticien', '2026-12-01 00:00:00'),
+    (3, 'Rasoanaivo', 'Lalao', 'lalao.rasoanaivo@dentexemple.test', '$2y$10$WFvh1URiEv/m8mVv8l/5SOkTRAVJKdHPi2Yw390SAtpsB6IvbeE5G', 'secretaire', '2026-12-01 00:00:00'),
+    (4, 'Rakoto', 'Tiana', 'tiana.rakoto@exemple.test', '$2y$10$8bQ9zBzkzOGA/oJcY2csUuDz27dssyC9wLJVLjDB5PCKI1.5c1pIi', 'client', '2026-12-01 00:00:00'),
+    (5, 'Rabe', 'Niry', 'niry.rabe@exemple.test', '$2y$10$qHc46hAekUAbleKu0XSs7.7Wso.c2kgCd5swInWLV47kCPncSve.y', 'client', '2026-12-01 00:00:00'),
+    (6, 'Andrianina', 'Fara', 'fara.andrianina@exemple.test', '$2y$10$hX8Xo7IejQD/J8M.xITT9uNQAXBei0fiX3N0hZ43yK5oJ2HRzYlQG', 'client', '2026-12-01 00:00:00'),
+    (7, 'Razafindrakoto', 'Mamy', 'mamy.razafindrakoto@exemple.test', '$2y$10$QvZC3GoAzS6Uh9EJxrzwj.KxK4gQ9P.56yGIPIgL8qjee1Qb8C6ge', 'client', '2026-12-01 00:00:00'),
+    (8, 'Ranaivo', 'Soa', 'soa.ranaivo@exemple.test', '$2y$10$HPwPnoP3VuGPLqEYF5iBh.bZJxsAYmGCHmOMiy6bVeZ1l9YCOD9Zu', 'client', '2026-12-01 00:00:00'),
+    (9, 'Rakotomalala', 'Haja', 'haja.rakotomalala@exemple.test', '$2y$10$O75qtiPupm44Yt65Bbgj8eII0NCuu11V1Y7bPJFFTnbwqYpuq.Oiy', 'client', '2026-12-01 00:00:00'),
+    (10, 'Admin', 'Local', 'admin.local@dentexemple.test', '$2y$10$Dcfao8HI7f9Chq4VHLxSBuihW8qhaBo8pAAEYzAKuaDAomqs1HUTG', 'admin', '2026-12-01 00:00:00');
 
 INSERT INTO fiche_client (id, genre, client_id, date_naissance, description) VALUES
     (1, 'Femme', 4, '1992-04-18', 'Patiente régulière, contrôle annuel.'),
