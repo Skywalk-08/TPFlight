@@ -92,6 +92,37 @@ Les rôles du personnel sont `admin`, `praticien` et `secretaire`. Les routes pr
 
 Les paramètres par défaut se trouvent dans `app/config/config.php`.
 
+## Configuration du fichier `.env`
+
+Copie `.env.example` vers `.env` puis adapte les valeurs :
+
+```bash
+cp .env.example .env
+```
+
+Les variables principales sont :
+
+| Variable | Rôle | Exemple |
+|---|---|---|
+| `APP_ENV` | Environnement (`development`, `production`) | `development` |
+| `APP_DEBUG` | Active le mode débogage | `true` |
+| `FLIGHT_BASE_URL` | URL de base de l’application | `/` |
+| `APP_TIMEZONE` | Fuseau horaire | `UTC` |
+| `MAIL_TRANSPORT` | `log` (fichier local), `mail` ou `smtp` | `log` |
+| `MAIL_SMTP_HOST` | Serveur SMTP | `smtp.gmail.com` |
+| `MAIL_SMTP_PORT` | Port SMTP | `465` |
+| `MAIL_SMTP_USERNAME` | Identifiant SMTP | `ton@email.com` |
+| `MAIL_SMTP_PASSWORD` | Mot de passe SMTP | `********` |
+| `MAIL_SMTP_ENCRYPTION` | Chiffrement SMTP (`ssl`, `tls`) | `ssl` |
+| `MAIL_FROM_EMAIL` | Adresse émettrice des e-mails | `noreply@ton-domaine.com` |
+| `MAIL_FROM_NAME` | Nom de l’expéditeur | `Cabinet dentaire` |
+| `DB_DRIVER` | Pilote de base (`sqlite`, `mysql`, vide) | `sqlite` |
+| `DB_SQLITE_PATH` | Chemin du fichier SQLite (relatif ou absolu) | `database.sqlite` |
+
+Les variables de base de données lues depuis `.env` priment sur `app/config/config.php` quand elles sont définies et non vides.
+
+Les variables non mappées (toutes les autres) sont ignorées par l’application. Ne mets jamais de secret en dur dans `config.php` ; utilise `.env` ou les variables d’environnement réelles en production.
+
 ## Commandes utiles
 
 ```bash
