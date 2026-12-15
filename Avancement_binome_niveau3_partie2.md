@@ -37,10 +37,10 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 15/12/2026 |
-| 2 | Alertes du tableau de bord | En cours | … |
-| 3 | Préférences de l'utilisateur | À faire | … |
+| 2 | Alertes du tableau de bord | Bloqué | … |
+| 3 | Préférences de l'utilisateur | Terminé | 15/12/2026  |
 | 4 | Gestion de la perte de connexion | Terminé | 15/12/2026 |
-| 5 | Contrôle qualité final | À faire | … |
+| 5 | Contrôle qualité final | En cours | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
 ---
@@ -92,11 +92,11 @@ il ne faut pas vider la corbeille automatiquement car elle sert de sécurité po
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [ ] | … | … |
-| Choix de la langue (au moins deux langues pour les libellés principaux) | [ ] | … | … |
-| Activation et désactivation des notifications | [ ] | … | … |
-| Préférences enregistrées côté serveur | [ ] | … | … |
-| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [ ] | … | … |
+| Table des préférences (par exemple `UserPreference`) ajoutée au schéma | [X] | ETU 1 | 15/12/2026 |
+| Choix de la langue (au moins deux langues pour les libellés principaux) | [X] | ETU 1 | 15/12/2026 |
+| Activation et désactivation des notifications | [X] | ETU 1 | 15/12/2026 |
+| Préférences enregistrées côté serveur | [X] | ETU 1 | 15/12/2026 |
+| Préférences retrouvées après déconnexion puis connexion depuis un autre navigateur | [X] | ETU 1 | 15/12/2026 |
 
 **Organisation retenue pour les textes traduits (fichiers de langue, tableau, autre) et justification :**
 

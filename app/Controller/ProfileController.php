@@ -7,6 +7,8 @@ namespace App\Controller;
 use App\Utils\Config;
 use App\Utils\EmailSender;
 use App\Traits\CsrfTrait;
+use App\Utils\Translator;
+use App\Model\UserPreferenceModel;
 use App\Model\UtilisateurModel;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -17,6 +19,7 @@ class ProfileController
     use CsrfTrait;
 
     private Engine $app;
+    private SimplePdo $db;
     private UtilisateurModel $users;
     private Session $session;
     private ?Config $config;
@@ -25,6 +28,7 @@ class ProfileController
     public function __construct(Engine $app, SimplePdo $db, Session $session, ?Config $config = null, ?EmailSender $emailSender = null)
     {
         $this->app = $app;
+        $this->db = $db;
         $this->users = new UtilisateurModel($db);
         $this->session = $session;
         $this->config = $config;
@@ -181,6 +185,30 @@ class ProfileController
         $this->app->redirect('/profile');
     }
 
+    public function updatePreferences(): void
+    {
+        $data = $this->app->request()->data;
+        if (!$this->hasValidCsrfToken($data->csrf_token ?? null)) {
+            $this->app->halt(403, 'Jeton de sécurité invalide.', false);
+            return;
+        }
+
+        $user = $this->currentUser();
+        if ($user === null) {
+            return;
+        }
+
+        $locale = Translator::normalize(trim((string) ($data->langue ?? Translator::DEFAULT_LOCALE)));
+        $notifications = isset($data->notifications) ? '1' : '0';
+
+        $preferences = new UserPreferenceModel($this->db);
+        $preferences->setValue((int) $user->id, 'langue', $locale);
+        $preferences->setValue((int) $user->id, 'notifications', $notifications);
+
+        $this->session->set('profile_success', 'Vos préférences ont été enregistrées.');
+        $this->app->redirect('/profile');
+    }
+
     public function verifyEmailChange(): void
     {
         $token = (string) ($this->app->request()->query->token ?? '');
@@ -207,6 +235,18 @@ class ProfileController
     }
 
     /**
+     * @return array<string, string|null>
+     */
+    private function safePreferences(int $userId): array
+    {
+        try {
+            return (new UserPreferenceModel($this->db))->getAllForUser($userId);
+        } catch (\Throwable $exception) {
+            return [];
+        }
+    }
+
+    /**
      * @param array<string, string> $profileErrors
      * @param array<string, string> $passwordErrors
      * @param array<string, string>|null $values
@@ -229,6 +269,7 @@ class ProfileController
             'passwordErrors' => $passwordErrors,
             'successMessage' => $successMessage,
             'csrfToken' => $this->getCsrfToken(),
+            'preferences' => $this->safePreferences((int) $user->id),
             'sidebarRole' => (string) $this->session->get('user_role'),
             'activeNav' => 'profile',
         ]);

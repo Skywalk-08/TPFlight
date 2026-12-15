@@ -23,8 +23,8 @@ $sortUrl = static function (string $column) use ($sort, $direction, $categoryId,
         <?php if ($canWrite): ?>
             <p><a href="/services/new">Créer un service</a></p>
         <?php endif; ?>
-        <?php if (!empty($successMessage)): ?><p role="status"><?= htmlspecialchars((string) $successMessage, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
-        <?php if ($deleted): ?><p role="status">Le service a été supprimé.</p><?php endif; ?>
+        <?php if ((!isset($notificationsEnabled) || $notificationsEnabled) && !empty($successMessage)): ?><p role="status"><?= htmlspecialchars((string) $successMessage, ENT_QUOTES, 'UTF-8') ?></p><?php endif; ?>
+        <?php if ((!isset($notificationsEnabled) || $notificationsEnabled) && $deleted): ?><p role="status">Le service a été supprimé.</p><?php endif; ?>
         <?php if ($deleteError): ?><p role="alert">Ce service est utilisé par un ou plusieurs rendez-vous et ne peut pas être supprimé.</p><?php endif; ?>
 
         <form method="get" action="/services">

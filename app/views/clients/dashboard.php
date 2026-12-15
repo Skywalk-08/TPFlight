@@ -13,7 +13,7 @@
         <div class="app-main">
             <header class="app-topbar"><span>Tableau de bord</span><span class="topbar-caption">Espace client</span></header>
     <main class="page-content">
-        <?php if (isset($successMessage) && is_string($successMessage) && $successMessage !== ''): ?>
+        <?php if ((!isset($notificationsEnabled) || $notificationsEnabled) && isset($successMessage) && is_string($successMessage) && $successMessage !== ''): ?>
             <p role="status"><?= htmlspecialchars($successMessage, ENT_QUOTES, 'UTF-8') ?></p>
         <?php endif; ?>
         <h1>Bienvenue <?= htmlspecialchars($client['prenom'], ENT_QUOTES, 'UTF-8') ?></h1>

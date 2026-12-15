@@ -109,6 +109,17 @@ CREATE TABLE password_reset_requests(
     requested_at DATETIME NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS user_preferences (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    preference_key VARCHAR(100) NOT NULL,
+    preference_value TEXT,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES utilisateur(id) ON DELETE CASCADE,
+    UNIQUE (user_id, preference_key)
+);
+
 CREATE INDEX IF NOT EXISTS idx_utilisateur_deleted_at ON utilisateur(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_service_deleted_at ON service(deleted_at);
 CREATE INDEX IF NOT EXISTS idx_utilisateur_pending_email_token ON utilisateur(pending_email_verification_token_hash);
@@ -116,3 +127,4 @@ CREATE INDEX IF NOT EXISTS idx_historique_rendez_vous_utilisateur ON historique_
 CREATE INDEX IF NOT EXISTS idx_historique_rendez_vous_ancien_statut ON historique_rendez_vous(ancien_rendez_vous_statut_id);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);
 CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_user_preferences_user ON user_preferences(user_id);

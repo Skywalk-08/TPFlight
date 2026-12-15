@@ -84,6 +84,7 @@ $router->group('', function (Router $router) use ($config) {
         $router->get('', [ProfileController::class, 'index']);
         $router->post('', [ProfileController::class, 'update']);
         $router->post('/password', [ProfileController::class, 'updatePassword']);
+        $router->post('/preferences', [ProfileController::class, 'updatePreferences']);
         $router->get('/verify-email-change', [ProfileController::class, 'verifyEmailChange']);
     }, [AuthenticatedMiddleware::class, EmailVerifiedMiddleware::class]);
 
