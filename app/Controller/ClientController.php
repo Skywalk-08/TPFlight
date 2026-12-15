@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\ClientModel;
+use App\Model\AuditLogModel;
 use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -15,12 +16,14 @@ class ClientController
     use CsrfTrait;
 
     private Engine $app;
+    private SimplePdo $db;
     private ClientModel $clients;
     private Session $sessionPerson;
 
     public function __construct(Engine $app, SimplePdo $db, Session $session)
     {
         $this->app = $app;
+        $this->db = $db;
         $this->clients = new ClientModel($db);
         $this->sessionPerson = $session;
     }
@@ -225,6 +228,13 @@ class ClientController
             $this->app->redirect('/clients?delete_error=appointments');
             return;
         }
+
+        (new AuditLogModel($this->db))->recordDeletion(
+            (int) $this->sessionPerson->get('user_id'),
+            'client',
+            (int) $client['id'],
+            false
+        );
 
         $this->app->redirect('/clients?deleted=1');
     }

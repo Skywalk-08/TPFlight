@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Model\ServiceModel;
+use App\Model\AuditLogModel;
 use App\Traits\CsrfTrait;
 use flight\database\SimplePdo;
 use flight\Engine;
@@ -160,7 +161,14 @@ class ServiceController
             return;
         }
 
-        $serviceModel->softDelete((int) $id);
+        if ($serviceModel->softDelete((int) $id)) {
+            (new AuditLogModel($this->db))->recordDeletion(
+                (int) $this->sessionPerson->get('user_id'),
+                'service',
+                (int) $id,
+                false
+            );
+        }
         $this->app->redirect('/services?deleted=1');
     }
 

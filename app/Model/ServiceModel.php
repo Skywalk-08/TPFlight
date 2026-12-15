@@ -109,7 +109,7 @@ class ServiceModel extends ActiveRecord
      * Suppression def d'un service reservé Amdin
      * supprime tout si aucun rendez vous n'y est associé
      */
-    public function hardDelete(int $id): bool
+    public function hardDelete(int $id, ?int $actorUserId = null): bool
     {
         if ($this->hasAppointments($id)) {
             return false;
@@ -118,6 +118,10 @@ class ServiceModel extends ActiveRecord
         if (!$service->isHydrated()) {
             return false;
         }
-        return $service->delete();
+        if (!$service->delete()) {
+            return false;
+        }
+        (new AuditLogModel($this->databaseConnection))->recordDeletion($actorUserId, 'service', $id, true);
+        return true;
     }
 }

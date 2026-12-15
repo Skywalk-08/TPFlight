@@ -91,13 +91,13 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table `AuditLog` ajoutée au schéma | [ ] | … | … |
-| Connexions échouées enregistrées | [ ] | … | … |
-| Suppressions (logiques et définitives) enregistrées | [ ] | … | … |
+| Table `AuditLog` ajoutée au schéma | [x] | 13/12/2026 | ETU 1 |
+| Connexions échouées enregistrées | [x] | 14/12/2026 | ETU 1 |
+| Suppressions (logiques et définitives) enregistrées | [x] | 14/12/2026 | ETU 1 |
 | Changements de rôle enregistrés | [ ] | … | … |
-| Écran `/admin/journal` réservé à l'administrateur | [ ] | … | … |
-| Liste paginée avec filtre par action, utilisateur et date | [ ] | … | … |
-| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [ ] | … | … |
+| Écran `/admin/journal` réservé à l'administrateur | [x] | 15/12/2026 | ETU 1 |
+| Liste paginée avec filtre par action, utilisateur et date | [x] | 15/12/2026 | ETU 1 |
+| Aucune donnée sensible écrite dans le journal (mots de passe, jetons) | [x] | 15/12/2026 | ETU 1 |
 
 **Liste des actions journalisées et justification de chacune :**
 

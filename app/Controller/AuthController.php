@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Model\UtilisateurModel;
 use App\Model\FicheClientModel;
+use App\Model\AuditLogModel;
 use App\Model\PasswordResetTokenModel;
 use App\Model\PasswordResetRequestModel;
 use App\Utils\Config;
@@ -76,6 +77,9 @@ class AuthController
             $utilisateur = (new UtilisateurModel($this->db))->findActiveByEmail($email);
 
             if (!$utilisateur || !password_verify($mot_de_passe, $utilisateur->mot_de_passe)) {
+                (new AuditLogModel($this->db))->recordLoginFailure(
+                    $utilisateur === null ? null : (int) $utilisateur->id
+                );
                 $this->app->render('auth/login', [
                     'errors' => ['mot_de_passe' => 'Adresse e-mail ou mot de passe incorrect.'],
                     'values' => ['email' => $email],

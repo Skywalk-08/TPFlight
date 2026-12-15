@@ -9,6 +9,7 @@
  */
 
 use App\Controller\ClientController;
+use App\Controller\AdminAuditLogController;
 use App\Controller\AuthController;
 use App\Controller\DashboardController;
 use App\Controller\AssetController;
@@ -59,6 +60,10 @@ $router->group('', function (Router $router) use ($config) {
     $router->get('/auth/verify-email', [AuthController::class, 'verifyEmail']);
     $router->get('/auth/resend-verification', [AuthController::class, 'resendVerification']);
     $router->post('/auth/resend-verification', [AuthController::class, 'resendVerification']);
+
+    $router->group('/admin', function (Router $router) {
+        $router->get('/journal', [AdminAuditLogController::class, 'index']);
+    }, [AuthenticatedMiddleware::class]);
 
     $router->group('', function (Router $router) {
         $router->get('/admin/dashboard', [DashboardController::class, 'admin']);
