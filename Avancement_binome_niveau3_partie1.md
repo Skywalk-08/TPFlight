@@ -103,7 +103,8 @@
 
 | Action | Raison de la journaliser |
 |---|---|
-| … | … |
+| Échec de connexion | Repérer les tentatives suspectes. |
+| Suppression d’un client ou d’un service | Garder une trace des suppressions effectuées. |
 
 ---
 
