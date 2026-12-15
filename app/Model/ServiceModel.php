@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\ActiveRecord;
+use flight\database\SimplePdo;
 
 /**
  * Active Record for services, including their category label in list queries.
@@ -19,10 +20,13 @@ use flight\ActiveRecord;
  */
 class ServiceModel extends ActiveRecord
 {
+    private SimplePdo $db;
+
     // private $databaseConnection;
 
-    public function __construct($databaseConnection)
+    public function __construct(SimplePdo $databaseConnection)
     {
+        $this->db = $databaseConnection;
         // $this->databaseConnection = $databaseConnection;
         parent::__construct($databaseConnection, 'service');
     }
@@ -121,7 +125,7 @@ class ServiceModel extends ActiveRecord
         if (!$service->delete()) {
             return false;
         }
-        (new AuditLogModel($this->databaseConnection))->recordDeletion($actorUserId, 'service', $id, true);
+        (new AuditLogModel($this->db))->recordDeletion($actorUserId, 'service', $id, true);
         return true;
     }
 }

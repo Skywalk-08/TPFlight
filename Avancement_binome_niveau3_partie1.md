@@ -147,10 +147,10 @@
 
 ## Étape 6 : Jalon de la partie 1
 
-- [ ] Dépôt Git propre, avec un historique de commits lisible
-- [ ] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
-- [ ] `schema.sql` et `seed.sql` à jour
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+- [X] Dépôt Git propre, avec un historique de commits lisible
+- [X] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
+- [X] `schema.sql` et `seed.sql` à jour
+- [X] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
 
 **Adresse du dernier commit : …**
 
