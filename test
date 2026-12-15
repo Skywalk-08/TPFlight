@@ -1,10 +1,40 @@
-compte de test
 
-E-mail : admin.local@dentexemple.test
-Mot de passe : 458ce18eb390c36193110f7e
+Admin :
+  E-mail : admin@dentexemple.test
+  Mot de passe : AdminMiora123!
 
-E-mail : secretaire@cabinet.mg
-Mot de passe : Secret123!
+Praticien :
+  E-mail : hery.andria@dentexemple.test
+  Mot de passe : PraticienHery123!
 
-E-mail : praticien@cabinet.mg
-Mot de passe : Praticien123!
+Secretaire :
+  E-mail : lalao.rasoanaivo@dentexemple.test
+  Mot de passe : SecretaireLalao123!
+
+Client :
+  E-mail : tiana.rakoto@exemple.test
+  Mot de passe : ClientTiana123!
+
+Client :
+  E-mail : niry.rabe@exemple.test
+  Mot de passe : ClientNiry123!
+
+Client :
+  E-mail : fara.andrianina@exemple.test
+  Mot de passe : ClientFara123!
+
+Client :
+  E-mail : mamy.razafindrakoto@exemple.test
+  Mot de passe : ClientMamy123!
+
+Client :
+  E-mail : soa.ranaivo@exemple.test
+  Mot de passe : ClientSoa123!
+
+Client :
+  E-mail : haja.rakotomalala@exemple.test
+  Mot de passe : ClientHaja123!
+
+Admin :
+  E-mail : admin.local@dentexemple.test
+  Mot de passe : AdminLocal123!

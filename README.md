@@ -67,13 +67,10 @@ Les comptes créés par `migrations/seed.sql` utilisent le mot de passe `passwor
 
 | Rôle | Adresse e-mail | Mot de passe |
 |---|---|---|
-| Client | `windy.adriane@gmail.com` | WinAdr123.|
-| Dentiste | praticien@cabinet.mg | Praticien123! | 
-| Secretaire | secretaire@cabinet.mg | Secret123!| 
-| Admin | admin.local@dentexemple.test | 458ce18eb390c36193110f7e | 
-
-Vérification d'email avant l'accés aux pages
-FLow : vérifier l'email -> log/ en local -> lien dans le fichier log -> email vérifié -> accés aux pages
+| Client | tiana.rakoto@exemple.test | ClientTiana123! |
+| Dentiste | hery.andria@dentexemple.test | PraticienHery123! | 
+| Secretaire | lalao.rasoanaivo@dentexemple.test | SecretaireLalao123!| 
+| Admin | admin@dentexemple.test | AdminMiora123! | 
 
 ## Pages et droits d’accès
 
