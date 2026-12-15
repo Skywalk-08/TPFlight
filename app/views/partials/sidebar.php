@@ -19,6 +19,7 @@ $navigationItems = [
 ];
 if ($sidebarRole !== 'client') {
     $navigationItems[] = ['key' => 'clients', 'label' => 'Clients', 'href' => '/clients'];
+    $navigationItems[] = ['key' => 'corbeille', 'label' => 'Corbeille', 'href' => '/corbeille'];
 }
 if ($sidebarRole === 'admin') {
     $navigationItems[] = ['key' => 'audit-log', 'label' => 'Journal des actions', 'href' => '/admin/journal'];
