@@ -257,4 +257,101 @@ class ClientModel
             throw $exception;
         }
     }
+
+    /**
+     * List soft-deleted clients (utilisateur with role_id='client' and deleted_at set).
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public function getDeletedClients(
+        int $limit,
+        int $offset,
+        string $sort,
+        string $direction,
+        string $search = ''
+    ): array {
+        $age = "(CAST(strftime('%Y', 'now') AS INTEGER) - CAST(strftime('%Y', f.date_naissance) AS INTEGER) - (strftime('%m-%d', 'now') < strftime('%m-%d', f.date_naissance)))";
+        $columns = [
+            'nom' => 'u.nom',
+            'prenom' => 'u.prenom',
+            'email' => 'u.email',
+            'genre' => 'f.genre',
+            'age' => 'age',
+            'description' => 'f.description',
+        ];
+        $orderBy = $columns[$sort] ?? $columns['nom'];
+        $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
+        $sql = 'SELECT u.id, u.nom, u.prenom, u.email, u.deleted_at, f.genre, f.date_naissance, ' . $age . ' AS age, f.description
+             FROM utilisateur u
+             INNER JOIN fiche_client f ON f.client_id = u.id
+             WHERE u.role_id = :role AND u.deleted_at IS NOT NULL';
+        $params = ['role' => 'client'];
+        if ($search !== '') {
+            $sql .= ' AND (u.nom LIKE :search OR u.prenom LIKE :search OR u.email LIKE :search OR f.description LIKE :search)';
+            $params['search'] = '%' . $search . '%';
+        }
+        $sql .= ' ORDER BY ' . $orderBy . ' ' . $direction . ', u.id ASC LIMIT :limit OFFSET :offset';
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, \PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, \PDO::PARAM_INT);
+        $stmt->execute();
+
+        return $stmt->fetchAll(\PDO::FETCH_ASSOC);
+    }
+
+    /** @return int */
+    public function countDeletedClients(string $search = ''): int
+    {
+        $sql = 'SELECT COUNT(*) FROM utilisateur u INNER JOIN fiche_client f ON f.client_id = u.id WHERE u.role_id = :role AND u.deleted_at IS NOT NULL';
+        $params = ['role' => 'client'];
+        if ($search !== '') {
+            $sql .= ' AND (u.nom LIKE :search OR u.prenom LIKE :search OR u.email LIKE :search OR f.description LIKE :search)';
+            $params['search'] = '%' . $search . '%';
+        }
+        $stmt = $this->db->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue(':' . $key, $value, is_int($value) ? \PDO::PARAM_INT : \PDO::PARAM_STR);
+        }
+        $stmt->execute();
+
+        return (int) $stmt->fetchColumn();
+    }
+
+    /**
+     * Restore a soft-deleted client (clears deleted_at).
+     */
+    public function restoreClient(int $id, ?int $actorUserId = null): bool
+    {
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare(
+                'UPDATE utilisateur SET deleted_at = NULL WHERE id = :id AND role_id = :role AND deleted_at IS NOT NULL'
+            );
+            $stmt->execute([
+                'id' => $id,
+                'role' => 'client',
+            ]);
+
+            if ($stmt->rowCount() === 0) {
+                $this->db->rollBack();
+                return false;
+            }
+
+            $this->db->commit();
+
+            if ($actorUserId !== null) {
+                (new AuditLogModel($this->db))->recordDeletion($actorUserId, 'client_restored', $id, false);
+            }
+
+            return true;
+        } catch (\Throwable $exception) {
+            if ($this->db->inTransaction()) {
+                $this->db->rollBack();
+            }
+            throw $exception;
+        }
+    }
 }

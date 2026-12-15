@@ -109,6 +109,58 @@ use flight\ActiveRecord;
     }
 
     /**
+     * List soft-deleted services with their category.
+     *
+     * @return array<int, ActiveRecord>
+     */
+    public function findDeleted(string $sort = 'libelle', string $direction = 'asc', string $search = ''): array
+    {
+        $columns = [
+            'libelle' => 'service.libelle',
+            'prix' => 'service.prix',
+            'categorie' => 'categorie.libelle',
+        ];
+        $orderBy = $columns[$sort] ?? $columns['libelle'];
+        $direction = strtolower($direction) === 'desc' ? 'DESC' : 'ASC';
+
+        $query = $this
+            ->select('service.id, service.libelle, service.prix, service.deleted_at, categorie.libelle AS categorie_libelle, categorie.description AS categorie_description')
+            ->join('categorie', 'categorie.id = service.categorie_id', 'INNER')
+            ->where('service.deleted_at IS NOT NULL')
+            ->order($orderBy . ' ' . $direction . ', service.id ASC');
+        if ($search !== '') {
+            $query->startWrap()
+                ->like('service.libelle', '%' . $search . '%', 'OR')
+                ->like('categorie.libelle', '%' . $search . '%', 'OR')
+                ->endWrap('AND');
+        }
+
+        return $query->findAll();
+    }
+
+    /**
+     * Restore a soft-deleted service (clears deleted_at).
+     */
+    public function restore(int $id, ?int $actorUserId = null): bool
+    {
+        $service = $this->find($id);
+        if (!$service->isHydrated()) {
+            return false;
+        }
+        if ($service->deleted_at === null) {
+            return true;
+        }
+        $service->deleted_at = null;
+        $service->save();
+
+        if ($actorUserId !== null) {
+            (new AuditLogModel($this->db))->recordDeletion($actorUserId, 'service_restored', $id, false);
+        }
+
+        return true;
+    }
+
+    /**
      * Suppression def d'un service reservé Amdin
      * supprime tout si aucun rendez vous n'y est associé
      */
