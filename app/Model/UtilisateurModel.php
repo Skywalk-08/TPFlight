@@ -157,6 +157,8 @@ class UtilisateurModel extends ActiveRecord
 
         return $statement->rowCount() === 1;
     }
+
+    public function issueEmailVerificationToken(
         string $email,
         string $tokenHash,
         string $expiresAt,
