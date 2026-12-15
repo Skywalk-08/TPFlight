@@ -93,8 +93,45 @@ $app->map('renderTwig', function (string $template, array $data = []) use ($app,
     $app->response()->write($twig->render($template, $data));
 });
 
+// ---------------------------------------------------------------------------
+// Session (flightphp/session)
+// ---------------------------------------------------------------------------
+$sessionOptions = [
+    'prefix' => (string) $config->get('session.prefix', 'flight_sess_'),
+    'auto_commit' => true,
+];
+$savePath = $config->get('session.save_path');
+if ($savePath !== null && $savePath !== '') {
+    $sessionOptions['save_path'] = (string) $savePath;
+}
+// Defer session start on CLI
+if (PHP_SAPI === 'cli') {
+    $sessionOptions['start_session'] = false;
+}
+$session = new Session($sessionOptions);
+
 // Optional PHP view renderer for projects that use PHP templates.
-$app->map('render', function (string $template, array $data = []) use ($app, $viewsPath) {
+$app->map('render', function (string $template, array $data = []) use ($app, $viewsPath, $db, $projectRoot, $session) {
+    // User preferences (language + notifications), stored server-side.
+    $locale = \App\Utils\Translator::DEFAULT_LOCALE;
+    $notificationsEnabled = true;
+    if ($db instanceof \flight\database\SimplePdo) {
+        $userId = (int) $session->get('user_id');
+        if ($userId > 0) {
+            try {
+                $preferences = new \App\Model\UserPreferenceModel($db);
+                $locale = \App\Utils\Translator::normalize((string) ($preferences->getValue($userId, 'langue') ?? $locale));
+                $notificationsEnabled = $preferences->getValue($userId, 'notifications') !== '0';
+            } catch (\Throwable $exception) {
+                // Table not migrated yet: fall back to defaults.
+            }
+        }
+    }
+    $data += [
+        't' => \App\Utils\Translator::load($locale, $projectRoot . DIRECTORY_SEPARATOR . 'app' . DIRECTORY_SEPARATOR . 'lang'),
+        'locale' => $locale,
+        'notificationsEnabled' => $notificationsEnabled,
+    ];
     if (preg_match('#^[a-zA-Z0-9_/-]+$#', $template) !== 1 || strpos($template, '..') !== false) {
         throw new InvalidArgumentException('Invalid PHP view name: ' . $template);
     }
@@ -149,22 +186,6 @@ $app->map('error', function (Throwable $exception) use ($app, $config) {
     ]);
 });
 
-// ---------------------------------------------------------------------------
-// Session (flightphp/session)
-// ---------------------------------------------------------------------------
-$sessionOptions = [
-    'prefix' => (string) $config->get('session.prefix', 'flight_sess_'),
-    'auto_commit' => true,
-];
-$savePath = $config->get('session.save_path');
-if ($savePath !== null && $savePath !== '') {
-    $sessionOptions['save_path'] = (string) $savePath;
-}
-// Defer session start on CLI
-if (PHP_SAPI === 'cli') {
-    $sessionOptions['start_session'] = false;
-}
-$session = new Session($sessionOptions);
 
 // ---------------------------------------------------------------------------
 // Dice + Engine substitutions (required — see Flight DI docs)

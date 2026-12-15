@@ -53,10 +53,10 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $genreFilte
         });
     </script>
 
-    <?php if ($updated): ?>
+    <?php if ((!isset($notificationsEnabled) || $notificationsEnabled) && $updated): ?>
         <p role="status">Le client a ete modifie avec succes.</p>
     <?php endif; ?>
-    <?php if ($deleted ?? false): ?>
+    <?php if ((!isset($notificationsEnabled) || $notificationsEnabled) && ($deleted ?? false)): ?>
         <p role="status">Le client a ete supprime.</p>
     <?php endif; ?>
     <?php if ($deleteError ?? false): ?>
