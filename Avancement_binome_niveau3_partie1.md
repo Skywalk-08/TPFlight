@@ -134,12 +134,12 @@ le client ne peut pas avoir acces a l'apllication si son adresse mail n'a pas en
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Réussi : « Ce lien est invalide ou a expiré. » |
+| Jeton de réinitialisation déjà utilisé | Refusé | Réussi : le premier usage change le mot de passe ; le lien réutilisé est refusé. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Le contrôleur affiche le même message pour les deux cas ; essai manuel à confirmer. |
+| Plusieurs demandes rapprochées | Limite appliquée | Réussi : la 2e demande à moins de 15 minutes n’a pas modifié l’horodatage ; message identique. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Réussi : le compte praticien reçoit HTTP 403 et « Accès réservé à l’administrateur. » |
+| Changement de statut non autorisé par un utilisateur | Refus | Réussi : le praticien reçoit le refus, et le statut du rendez-vous reste inchangé. |
 
 **Autres tests réalisés :** …
 
