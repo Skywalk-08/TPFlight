@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\ActiveRecord;
-use flight\database\SimplePdo;
 use PDO;
 use RuntimeException;
 
@@ -19,9 +18,9 @@ use RuntimeException;
  */
 class AuditLogModel extends ActiveRecord
 {
-    private SimplePdo $db;
+    private $db;
 
-    public function __construct(SimplePdo $databaseConnection)
+    public function __construct($databaseConnection)
     {
         $this->db = $databaseConnection;
         parent::__construct($databaseConnection, 'audit_logs');

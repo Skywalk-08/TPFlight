@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Model;
 
 use flight\ActiveRecord;
-use flight\database\SimplePdo;
 
 /**
  * Active Record for services, including their category label in list queries.
@@ -18,13 +17,13 @@ use flight\database\SimplePdo;
  * @property string|null $categorie_description
  * @property string|null $delete_at
  */
-class ServiceModel extends ActiveRecord
-{
-    private SimplePdo $db;
+   class ServiceModel extends ActiveRecord
+   {
+       private $db;
 
-    // private $databaseConnection;
+       // protected $databaseConnection;
 
-    public function __construct(SimplePdo $databaseConnection)
+       public function __construct($databaseConnection)
     {
         $this->db = $databaseConnection;
         // $this->databaseConnection = $databaseConnection;
