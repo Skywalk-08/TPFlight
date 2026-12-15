@@ -97,6 +97,7 @@ class RendezVousController
             [$timeFrom, $timeTo] = [$timeTo, $timeFrom];
         }
         $serviceOptions = (new ServiceModel($this->db))->findAllWithCategory();
+        $statutModel = new RendezVousStatutModel($this->db);
         $serviceIds = [];
         foreach ($serviceOptions as $serviceOption) {
             $serviceIds[] = (int) $serviceOption->id;
@@ -132,7 +133,7 @@ class RendezVousController
         foreach ($appointments as $appointment) {
             $currentStatus = $appointment->status;
             $currentLabel = $currentStatus ? (string) $currentStatus->libelle : '';
-            $allowedLabels = $this->allowedTransitions($currentLabel, (string) $role);
+            $allowedLabels = $statutModel->allowedNext($currentLabel, (string) $role);
             $availableStatuses = [];
             foreach ($allowedLabels as $label) {
                 if (isset($statusesByLabel[$label])) {
@@ -344,9 +345,10 @@ class RendezVousController
 
         $currentStatus = $appointment->status;
         $currentLabel = $currentStatus ? (string) $currentStatus->libelle : '';
+        $statutModel = new RendezVousStatutModel($this->db);
         $availableStatuses = [];
-        foreach ($this->allowedTransitions($currentLabel, (string) $role) as $label) {
-            $status = (new RendezVousStatutModel($this->db))->eq('libelle', $label)->find();
+        foreach ($statutModel->allowedNext($currentLabel, (string) $role) as $label) {
+            $status = $statutModel->eq('libelle', $label)->find();
             if ($status->isHydrated()) {
                 $availableStatuses[] = [
                     'id' => (int) $status->id,
@@ -439,15 +441,24 @@ class RendezVousController
             return;
         }
 
-        $allowed = $this->allowedTransitions((string) $currentStatus->libelle, $role);
-        if (!in_array((string) $targetStatus->libelle, $allowed, true)) {
+        $currentStatus = (new RendezVousStatutModel($this->db))->find((int) $appointment->rendez_vous_statut_id);
+        $targetStatus = (new RendezVousStatutModel($this->db))->find((int) $targetStatusId);
+        if (!$currentStatus->isHydrated() || !$targetStatus->isHydrated()) {
+            $this->setStatusFieldError($id, 'Le statut sélectionné est introuvable. Choisissez une autre option.', $submittedStatusId);
+            $this->app->redirect($returnTo);
+            return;
+        }
+
+        $statutModel = new RendezVousStatutModel($this->db);
+        if (!$statutModel->isTransitionAllowed((string) $currentStatus->libelle, (string) $targetStatus->libelle, $role)) {
             $this->setStatusFieldError($id, 'Cette transition n’est pas autorisée. Choisissez un statut proposé.', $submittedStatusId);
             $this->app->redirect($returnTo);
             return;
         }
 
         try {
-            $this->db->transaction(function () use ($appointment, $targetStatus, $id): void {
+            $this->db->transaction(function () use ($appointment, $currentStatus, $targetStatus, $id, $userId): void {
+                $ancienStatutId = (int) $appointment->rendez_vous_statut_id;
                 $appointment->rendez_vous_statut_id = (int) $targetStatus->id;
                 $appointment->save();
 
@@ -455,6 +466,8 @@ class RendezVousController
                 $history->rendez_vous_id = (int) $id;
                 $history->date_heure = (new DateTimeImmutable('now'))->format('Y-m-d H:i:s');
                 $history->rendez_vous_statut_id = (int) $targetStatus->id;
+                $history->ancien_rendez_vous_statut_id = $ancienStatutId;
+                $history->utilisateur_id = $userId;
                 $history->insert();
             });
         } catch (\Throwable $exception) {
@@ -592,24 +605,6 @@ class RendezVousController
         }
 
         return array_values(array_unique($serviceIds));
-    }
-
-    /** @return array<int, string> */
-    private function allowedTransitions(string $currentStatus, string $role): array
-    {
-        if ($role === 'client') {
-            return $currentStatus === 'Planifié' ? ['Annulé'] : [];
-        }
-
-        $transitions = [
-            'Planifié' => ['Confirmé', 'Annulé'],
-            'Confirmé' => ['Terminé', 'Annulé', 'Absent'],
-            'Terminé' => [],
-            'Annulé' => [],
-            'Absent' => [],
-        ];
-
-        return $transitions[$currentStatus] ?? [];
     }
 
     private function resolveSafeReturnTo(string $rawReturnTo, string $detailsPath): string

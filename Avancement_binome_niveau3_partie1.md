@@ -115,13 +115,18 @@
 | Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [X] | 15/12/2026 | ETU 2 |
 | Enregistrement automatique à chaque changement de statut | [X] | 15/12/2026 | ETU 2 |
 | Affichage chronologique dans le détail d'une commande | [X] | 15/12/2026 | ETU 2 |
-| Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |
+| Transitions de statut autorisées définies et contrôlées côté serveur | [X] | 15/12/2026 | ETU 2 |
 
 **Transitions autorisées (à compléter) :**
 
 | Statut de départ | Statuts possibles ensuite | Rôle autorisé |
 |---|---|---|
-| … | … | … |
+| PLanifié | Confirmé | Admin, dentiste, secretaire |
+| PLanifié | Annulé | client, Admin, dentiste, secretaire |
+| Confimé | Terminé | Admin, dentiste, secretaire |
+| Confirmé | Annulé | Admin, dentiste, secretaire |
+| Confirmé | Absent | Admin, dentiste, secretaire |
+
 
 ---
 
