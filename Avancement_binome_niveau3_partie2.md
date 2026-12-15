@@ -37,9 +37,9 @@
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
 | 1 | Corbeille et restauration | Terminé | 15/12/2026 |
-| 2 | Alertes du tableau de bord | À faire | … |
+| 2 | Alertes du tableau de bord | En cours | … |
 | 3 | Préférences de l'utilisateur | À faire | … |
-| 4 | Gestion de la perte de connexion | À faire | … |
+| 4 | Gestion de la perte de connexion | Terminé | 15/12/2026 |
 | 5 | Contrôle qualité final | À faire | … |
 | 6 | Jalon final du niveau 3 et démonstration | À faire | … |
 
@@ -108,19 +108,15 @@ il ne faut pas vider la corbeille automatiquement car elle sert de sécurité po
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Message clair lorsqu'une requête échoue faute de réseau | [ ] | … | … |
-| Saisie du formulaire conservée après l'échec | [ ] | … | … |
-| Bouton pour réessayer | [ ] | … | … |
-| Détection de l'état en ligne ou hors ligne | [ ] | … | … |
-| Aucun doublon créé lorsque l'utilisateur réessaie | [ ] | … | … |
+| Message clair lorsqu'une requête échoue faute de réseau | [X] | 15/12/2026 | ETU 2 |
+| Saisie du formulaire conservée après l'échec | [X] | 15/12/2026 | ETU 2 |
+| Bouton pour réessayer | [X] | 15/12/2026 | ETU 2 |
+| Détection de l'état en ligne ou hors ligne | [X] | 15/12/2026 | ETU 2 |
+| Aucun doublon créé lorsque l'utilisateur réessaie | [X] | 15/12/2026 | ETU 2 |
 
 **Méthode du test (par exemple coupure du réseau dans les outils du navigateur) et résultat :**
-
-…
-
-**Explication en 3 lignes : pourquoi un nouvel essai peut créer un doublon et comment l'éviter :**
-
-…
+ Tester l'application en coupant le réseau, ça afiche un message d'erreur
+ ce message s'enleve une fois la connexion au réseau rétablie
 
 ---
 
