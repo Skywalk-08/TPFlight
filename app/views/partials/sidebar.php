@@ -22,12 +22,8 @@ $navigationItems = [
     ['key' => 'profile', 'label' => $tr('nav.profile', 'Mon profil'), 'href' => '/profile'],
 ];
 if ($sidebarRole !== 'client') {
-<<<<<<< Updated upstream
     $navigationItems[] = ['key' => 'clients', 'label' => 'Clients', 'href' => '/clients'];
     $navigationItems[] = ['key' => 'corbeille', 'label' => 'Corbeille', 'href' => '/corbeille'];
-=======
-    $navigationItems[] = ['key' => 'clients', 'label' => $tr('nav.clients', 'Clients'), 'href' => '/clients'];
->>>>>>> Stashed changes
 }
 if ($sidebarRole === 'admin') {
     $navigationItems[] = ['key' => 'audit-log', 'label' => $tr('nav.audit_log', 'Journal des actions'), 'href' => '/admin/journal'];
