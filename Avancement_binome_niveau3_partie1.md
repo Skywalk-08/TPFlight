@@ -150,11 +150,7 @@ le client ne peut pas avoir acces a l'apllication si son adresse mail n'a pas en
 - [X] Dépôt Git propre, avec un historique de commits lisible
 - [X] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
 - [X] `schema.sql` et `seed.sql` à jour
-<<<<<<< HEAD
 - [X] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
-=======
-- [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
->>>>>>> 6d710728dc0510bd24e42a4de3e5f3e77d7aaf99
 
 **Adresse du dernier commit : …**
 
@@ -168,6 +164,7 @@ Une ligne par usage significatif (génération de code, correction d'erreur, exp
 |---|---|---|---|---|
 | Étape 1 | Codex | Ajouter la demande et le changement du mot de passe avec jeton temporaire | Vérification PHPStan ciblée ; explication à vérifier par le binôme | Lien simulé dans la boîte locale ignorée par Git ; jeton haché en base et supprimé après usage |
 | Étape 2 | Kilocode | Utilisation sur protocole smtp pour l'envoye d'un mail via l'application, avec la configuration du .env | Test d'envoye du lien de verification par mail |  |
+| Étape 3 | Codex |  | | |
 
 
 **Un exemple où la réponse de l'IA était fausse ou inadaptée, et la façon de le repérer :**
@@ -182,7 +179,10 @@ Une ligne par séance de travail.
 
 | Date | Durée | Réalisé | Reste à faire | Blocages |
 |---|---|---|---|---|
-|  | … | … | … | … |
+| 11/12/2026 | 2h | Étape1. Étape 2, débu : champ `email_verified_at`, lien de vérification envoyé à l'inscription et renvoi possible du lien. | Accès limité tant que l'adresse e-mail n'est pas vérifiée, changement d'adresse e-mail (étape 2, suite) ; étapes 3 et 4 ; tests de sécurité et jalon (étapes 5 et 6). | Aucun |
+| 13/12/2026 | 2h | Étape 2, suite: accès limité tant que l'adresse e-mail n'est pas vérifiée, envoi du vrai lien de vérification par e-mail (SMTP, configuration `.env`). Étape 3, début: table `AuditLog` ajoutée au schéma. | Changement d'adresse e-mail avec nouvelle adresse vérifiée avant remplacement (étape 2, fin) ; journalisation des connexions échouées et des suppressions, puis écran `/admin/journal` (étape 3, suite) ; étapes 4, 5 et 6. | Aucun |
+| 14/12/2026 | 2h | Étape 2, fin  :changement d'adresse e-mail — nouvelle adresse vérifiée avant remplacement, ancienne adresse conservée jusqu'à la confirmation. Étape 3, suite : connexions échouées enregistrées, suppressions logiques et définitives enregistrées. | Écran `/admin/journal` réservé à l'administrateur, liste paginée avec filtres, vérification qu'aucune donnée sensible n'est journalisée (étape 3, fin) ; étape 4 (historique des statuts) ; étapes 5 et 6. | Aucun |
+| 15/12/2026 | 2h | Étape 3, fin : écran `/admin/journal` réservé à l'administrateur, liste paginée avec filtre par action, utilisateur et date, aucune donnée sensible (mots de passe, jetons) écrite dans le journal. Étape 4 . Étape 5. Étape 6. | | Correction d'une erreur « undefined method » dans `AuditLogModel.php` et d'une erreur dans `UtilisateurModel.php`, et résolution d'un conflit Git sur le fichier d'avancement du binôme — corrigés le jour même. |
 
 ---
 
@@ -190,17 +190,17 @@ Une ligne par séance de travail.
 
 | Membre | Principales contributions |
 |---|---|
-| Membre 1 (ETU 1) | … |
-| Membre 2 (ETU 2) | … |
+| Membre 1 (ETU 1) | Mot de passe oublié, Journal des actions sensibles, Tests de sécurité de la partie 1 |
+| Membre 2 (ETU 2) | Vérification de l'adresse e-mail, Historique des changements de statut des commandes, Jalon de la partie 1 |
 
 ---
 
 ## Bilan de la partie 1
 
-**Points réussis :** …
+**Points réussis :** Mot de passe oublié, vérification de l'e-mail et journal des actions fonctionnent.
 
-**Difficultés principales :** …
+**Difficultés principales :** Configurer l'envoi d'e-mail (SMTP) et corriger des erreurs de modèles.
 
-**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** …
+**Notion de sécurité mieux comprise après cette partie, expliquée avec les mots du binôme :** Un jeton ne doit pas être en clair et doit expirer vite, sinon il peut être réutilisé par un autre.
 
-**Points à reprendre avec l'enseignant :** …
+**Points à reprendre avec l'enseignant :** Automatiser les tests de sécurité.
