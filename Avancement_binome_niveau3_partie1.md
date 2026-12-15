@@ -150,7 +150,11 @@ le client ne peut pas avoir acces a l'apllication si son adresse mail n'a pas en
 - [X] Dépôt Git propre, avec un historique de commits lisible
 - [X] `README` à jour (installation, lancement, comptes de démonstration, méthode d'envoi des e-mails)
 - [X] `schema.sql` et `seed.sql` à jour
+<<<<<<< HEAD
+- [X] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+=======
 - [ ] Les trois fonctions (mot de passe oublié, vérification de l'e-mail, journal) présentables en démonstration
+>>>>>>> 6d710728dc0510bd24e42a4de3e5f3e77d7aaf99
 
 **Adresse du dernier commit : …**
 
