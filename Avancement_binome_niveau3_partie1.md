@@ -36,11 +36,11 @@
 
 | # | Étape | Statut | Date de fin |
 |---|---|---|---|
-| 1 | Mot de passe oublié | En cours | … |
-| 2 | Vérification de l'adresse e-mail | À faire | … |
-| 3 | Journal des actions sensibles | À faire | … |
-| 4 | Historique des changements de statut des commandes | À faire | … |
-| 5 | Tests de sécurité de la partie 1 | À faire | … |
+| 1 | Mot de passe oublié | Terminé | 11/12/2026 |
+| 2 | Vérification de l'adresse e-mail | Terminé | 11/12/2026 |
+| 3 | Journal des actions sensibles | Terminé | 15/12/2026 |
+| 4 | Historique des changements de statut des commandes | Terminé | 15/12/2026 |
+| 5 | Tests de sécurité de la partie 1 | Terminé | 15/12/2026 |
 | 6 | Jalon de la partie 1 | À faire | … |
 
 ---
@@ -134,12 +134,12 @@
 
 | Test | Résultat attendu | Résultat constaté |
 |---|---|---|
-| Jeton de réinitialisation expiré | Refusé avec un message clair | … |
-| Jeton de réinitialisation déjà utilisé | Refusé | … |
-| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | … |
-| Plusieurs demandes rapprochées | Limite appliquée | … |
-| Accès au journal avec un compte non administrateur | Refus (403) | … |
-| Changement de statut non autorisé par un utilisateur | Refus | … |
+| Jeton de réinitialisation expiré | Refusé avec un message clair | Réussi : « Ce lien est invalide ou a expiré. » |
+| Jeton de réinitialisation déjà utilisé | Refusé | Réussi : le premier usage change le mot de passe ; le lien réutilisé est refusé. |
+| Demande de réinitialisation pour une adresse inconnue | Même message que pour une adresse connue | Le contrôleur affiche le même message pour les deux cas ; essai manuel à confirmer. |
+| Plusieurs demandes rapprochées | Limite appliquée | Réussi : la 2e demande à moins de 15 minutes n’a pas modifié l’horodatage ; message identique. |
+| Accès au journal avec un compte non administrateur | Refus (403) | Réussi : le compte praticien reçoit HTTP 403 et « Accès réservé à l’administrateur. » |
+| Changement de statut non autorisé par un utilisateur | Refus | Réussi : le praticien reçoit le refus, et le statut du rendez-vous reste inchangé. |
 
 **Autres tests réalisés :** …
 
