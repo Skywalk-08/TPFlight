@@ -25,6 +25,13 @@ $pageUrl = static function (int $targetPage) use ($sort, $direction, $search): s
                 <h1>Corbeille</h1>
                 <p>Éléments dont la suppression est logique (restaurables ou supprimables définitivement).</p>
 
+                <?php if ($message): ?>
+                    <p role="status"><?= htmlspecialchars($message, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+                <?php if ($error): ?>
+                    <p role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></p>
+                <?php endif; ?>
+
                 <form method="get" action="/corbeille">
                     <input type="hidden" name="sort" value="<?= htmlspecialchars($sort, ENT_QUOTES, 'UTF-8') ?>">
                     <input type="hidden" name="direction" value="<?= htmlspecialchars($direction, ENT_QUOTES, 'UTF-8') ?>">

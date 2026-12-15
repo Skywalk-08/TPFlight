@@ -60,6 +60,11 @@ class CorbeilleController
 
         $deletedServices = $this->services->findDeleted($sort, $direction, $search);
 
+        $message = $this->sessionPerson->get('corbeille_message');
+        $this->sessionPerson->delete('corbeille_message');
+        $error = $this->sessionPerson->get('corbeille_error');
+        $this->sessionPerson->delete('corbeille_error');
+
         $this->app->render('corbeille/index', [
             'deletedClients' => $deletedClients,
             'totalDeletedClients' => $totalDeletedClients,
@@ -72,6 +77,8 @@ class CorbeilleController
             'sidebarRole' => (string) $this->sessionPerson->get('user_role'),
             'activeNav' => 'corbeille',
             'csrfToken' => $this->getCsrfToken(),
+            'message' => is_string($message) ? $message : null,
+            'error' => is_string($error) ? $error : null,
         ]);
     }
 
