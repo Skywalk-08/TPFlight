@@ -112,7 +112,7 @@
 
 | Fonction | Fait | Date | Réalisé par (ETU 1, ETU 2 ou les deux) |
 |---|---|---|---|
-| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [ ] | … | … |
+| Table d'historique (commande, ancien statut, nouveau statut, utilisateur, date) | [X] | 15/12/2026 | ETU 2 |
 | Enregistrement automatique à chaque changement de statut | [ ] | … | … |
 | Affichage chronologique dans le détail d'une commande | [ ] | … | … |
 | Transitions de statut autorisées définies et contrôlées côté serveur | [ ] | … | … |

@@ -1,0 +1,4 @@
+ALTER TABLE historique_rendez_vous ADD COLUMN utilisateur_id INT;
+ALTER TABLE historique_rendez_vous ADD COLUMN ancien_rendez_vous_statut_id INT;
+CREATE INDEX IF NOT EXISTS idx_historique_rendez_vous_utilisateur ON historique_rendez_vous(utilisateur_id);
+CREATE INDEX IF NOT EXISTS idx_historique_rendez_vous_ancien_statut ON historique_rendez_vous(ancien_rendez_vous_statut_id);
