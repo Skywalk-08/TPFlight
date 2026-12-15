@@ -6,6 +6,8 @@ namespace App\Controller;
 
 use App\Utils\Config;
 use App\Utils\EmailSender;
+use App\Traits\CsrfTrait;
+use App\Model\UtilisateurModel;
 use flight\database\SimplePdo;
 use flight\Engine;
 use flight\Session;
